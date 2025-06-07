@@ -1,0 +1,37 @@
+/* —— CSS Variables & Global Styles —— */
+:root {
+    --row-height: 350px;
+    --row-count: 10;
+    --animation-time: 20s;
+    /* e.g. 4× the total carousel height for plenty of scroll */
+    --dummy-height: calc(var(--row-count) * var(--row-height) * 4);
+    --translate-y: calc(-1 * var(--row-count) * var(--row-height));
+}
+
+/* Hide scrollbars but keep page scrollable */
+html {
+    overflow-y: scroll;
+}
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE 10+ */
+}
+body::-webkit-scrollbar {
+    display: none;
+}
+
+/* @media (prefers-color-scheme: light) {
+    :root {
+        color: #213547;
+        background-color: #ffffff;
+    }
+    a:hover {
+        color: #747bff;
+    }
+    button {
+        background-color: #f9f9f9;
+    }
+} */

@@ -1,22 +1,6 @@
-import * as imgData from "./images/manifest";
+import { constants } from "../constants.js"
 
-let images = [
-	imgData.x2,
-	imgData.x4,
-	imgData.x8,
-	imgData.x16,
-	imgData.x32,
-	imgData.x64,
-];
-for (let i = 0; i < images.length; i++) {
-	const sample = images[i];
-	addImageToDiv(sample.index, "image-container", sample.x, sample.y);
-}
-console.log("");
-console.log(hexBigInt);
-console.log(imageDataArray);
-
-function bigIntToImageData(hexBigInt, width = 2, height = 2) {
+export function bigIntToImageData(hexBigInt = 0n, width = constants.imageWidth, height = constants.imageHeight) {
 	const pixelCount = width * height;
 	const pixelData = new Uint8ClampedArray(pixelCount * 4); // RGBA format
 
@@ -40,7 +24,26 @@ function bigIntToImageData(hexBigInt, width = 2, height = 2) {
 	return pixelData;
 }
 
-function imageDataToBlobURL(imageDataArray, width = 2, height = 2) {
+export function randomImageData(width = constants.imageWidth, height = constants.imageHeight){
+    const pixelCount = width * height;
+	const pixelData = new Uint8ClampedArray(pixelCount * 4); // RGBA format
+
+    for (let i = 0; i < pixelCount; i++) {
+		let r = Math.floor(Math.random()*255);
+		let g = Math.floor(Math.random()*255);
+		let b = Math.floor(Math.random()*255);
+
+		let j = i * 4;
+		pixelData[j + 0] = r;
+		pixelData[j + 1] = g;
+		pixelData[j + 2] = b;
+		pixelData[j + 3] = 255; // Full opacity
+	}
+
+	return pixelData;
+}
+
+export function imageDataToBlobURL( imageDataArray, width = constants.imageWidth, height = constants.imageHeight ) {
 	return new Promise((resolve, reject) => {
 		const canvas = document.createElement("canvas");
 		canvas.width = width;
@@ -60,22 +63,4 @@ function imageDataToBlobURL(imageDataArray, width = 2, height = 2) {
 		}
 		}, "image/png");
 	});
-}
-
-async function addImageToDiv(bigIntHex, targetDivId, width = 2, height = 2) {
-	const imageDataArray = bigIntToImageData(bigIntHex, width, height);
-	const blobURL = await imageDataToBlobURL(imageDataArray, width, height);
-
-	// Create an <img> element
-	const img = document.createElement("img");
-	img.src = blobURL;
-	// img.width = width * 50;
-	// img.height = height * 50;
-
-	const targetDiv = document.getElementById(targetDivId);
-	if (targetDiv) {
-		targetDiv.appendChild(img);
-	} else {
-		console.error("Target div not found");
-	}
 }

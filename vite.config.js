@@ -1,9 +1,11 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vite"
+import react from "@vitejs/plugin-react"
 
+// https://vite.dev/config/
 export default defineConfig({
-    root: "src", // Set the root directory to `src`
-    publicDir: "../public", // Point to the public directory relative to the project root
+    plugins: [react()],
     build: {
-        outDir: "../build" // Ensure the output is still in `dist`
-    }
-});
+        outDir: "./build", // Ensure the output is still in `dist`
+        emptyOutDir: true,
+    },
+})

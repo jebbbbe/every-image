@@ -1,0 +1,48 @@
+/* Fullscreen fixed carousel overlay */
+.carousel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  z-index: 100;
+}
+
+.carousel-track {
+  display: flex;
+  flex-direction: column;
+  /* use CSS var for animation time & start paused */
+  animation: scroll var(--animation-time) linear infinite paused;
+}
+
+.carousel-slide {
+  flex: 0 0 var(--row-height);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  background: #f0f0f0;
+  border-bottom: 1px solid #ccc;
+}
+.carousel-slide img{
+    image-rendering: pixelated;
+    width:300px;
+    height:300px;
+}
+
+@keyframes scroll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    /* move up by row-height × row-count */
+    transform: translateY(var(--translate-y));
+  }
+}
+
+/* Tall dummy element to force page scrolling */
+.dummy {
+  height: var(--dummy-height);
+}

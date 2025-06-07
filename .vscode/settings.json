@@ -1,3 +1,7 @@
 {
-    "liveServer.settings.root": "/build"
+    "liveServer.settings.root": "/build",
+    "liveServer.settings.port": 5501,
+    "editor.detectIndentation": false,
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
 }
