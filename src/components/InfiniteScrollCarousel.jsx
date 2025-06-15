@@ -82,11 +82,44 @@ function InfiniteScrollCarousel() {
         });
         */
 
+        function enqueueIndexes(imageIndex, rowIndex) {
+            // Mark loading immediately
+            // maybe swap url to null??
+            setLoading(load => {
+                const next = [...load]; next[rowIndex] = true; return next;
+            });
+
+            queue.enqueue(imageIndex, async signal => {
+                console.log(`Enqueue image ${rowIndex}, loading state was`, loading[rowIndex]);
+                const data = randomImageData(); // testing
+                // const data = randomImageData(imageIndex); 
+                // generate a Blob URL then fetch its blob
+                const tempUrl = await imageDataToBlobURL(data);
+                const blob = await fetch(tempUrl).then(res => res.blob());
+                URL.revokeObjectURL(tempUrl);
+                return blob;
+            })
+                .then(url => {
+                    setBlobURLs(bu => {
+                        const next = [...bu];
+                        next[rowIndex] = url;
+                        // console.log(url)
+                        return next;
+                    });
+                })
+                .finally(() => { // skip step when url null flag is implementeds
+                    setLoading(load => { const next = [...load]; next[rowIndex] = false; return next; });
+                });
+
+        }
+
 
 
         // Enqueue image generation
         Array.from({ length: 20 }).forEach((_, i) => {
             const idx = BigInt(i);
+            enqueueIndexes(i, idx)
+            /*
             // Mark loading immediately
             setLoading(load => {
                 const next = [...load]; next[i] = true; return next;
@@ -113,6 +146,7 @@ function InfiniteScrollCarousel() {
                 .finally(() => {
                     setLoading(load => { const next = [...load]; next[i] = false; return next; });
                 });
+            */
         });
 
 

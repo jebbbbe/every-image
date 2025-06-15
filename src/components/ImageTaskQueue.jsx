@@ -32,6 +32,7 @@ export default class ImageTaskQueue {
         if (cached) return Promise.resolve(cached);
 
         // If already pending, chain onto existing promise
+        // dont we want to cancel existing one and replace...?
         if (this.resolveMap.has(index)) {
             return new Promise(resolve => {
                 const prevResolve = this.resolveMap.get(index);
@@ -84,14 +85,13 @@ export default class ImageTaskQueue {
 
         this.activeCount++;
         const { index, generate, controller, reject } = task;
-
         console.log(`Starting task ${index}, activeCount is now`, this.activeCount);
         generate(controller.signal)
             .then(result => {
                 console.log(`Finished task ${index}`, result);
                 if (controller.signal.aborted) return;
                 // if your generator gave us a URL, use it; else create one from the blob
-                console.log("result",result)
+                // console.log("result",result)
                 const url = typeof result === 'string'
                     ? result
                     : URL.createObjectURL(result);
