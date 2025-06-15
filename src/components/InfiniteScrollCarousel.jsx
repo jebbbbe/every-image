@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { imageDataToBlobURL, randomImageData } from "../image/imageGenerator";
 import CacheManager from "./CacheManager";
 import ImageTaskQueue from "./ImageTaskQueue";
+import ImageLoader from "./ImageLoader";
 
 // Rough storage calc: 32x32 RGBA = 4KB per image; 20 MB budget => ~5120 entries
 const BYTES_PER_IMAGE = 32 * 32 * 4;
@@ -164,7 +165,7 @@ function InfiniteScrollCarousel() {
                     {Array.from({ length: 20 }, (_, i) => (
                         <div className="carousel-slide" key={i}>
                             {loading[i] ? (
-                                <div className="loading-spinner">Loading...</div> // You can style this
+                                <ImageLoader />
                             ) : (
                                 <img src={blobURLs[i]} alt={`Slide ${i + 1}`} />
                             )}
