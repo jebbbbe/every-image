@@ -4,15 +4,7 @@ import CacheManager from "./CacheManager";
 import ImageTaskQueue from "./ImageTaskQueue";
 import ImageLoader from "./ImageLoader";
 
-// Rough storage calc: 32x32 RGBA = 4KB per image; 20 MB budget => ~5120 entries
-const BYTES_PER_IMAGE = 32 * 32 * 4;
-const MAX_STORAGE_BYTES = 20 * 1024 * 1024;
-const MAX_ENTRIES = Math.floor(MAX_STORAGE_BYTES / BYTES_PER_IMAGE);
 
-// Singleton cache and queue
-const cache = new CacheManager(MAX_ENTRIES);
-const queue = new ImageTaskQueue({ maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4, cacheManager: cache });
-// const queue = new ImageTaskQueue({ maxConcurrency: 1, cacheManager: cache });
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null);
@@ -20,6 +12,16 @@ function InfiniteScrollCarousel() {
     const [loading, setLoading] = useState(Array(20).fill(true));   // Track loading state
 
     useEffect(() => {
+        // Rough storage calc: 32x32 RGBA = 4KB per image; 20 MB budget => ~5120 entries
+        const BYTES_PER_IMAGE = 32 * 32 * 4;
+        const MAX_STORAGE_BYTES = 20 * 1024 * 1024;
+        const MAX_ENTRIES = Math.floor(MAX_STORAGE_BYTES / BYTES_PER_IMAGE);
+
+
+        const cache = new CacheManager(MAX_ENTRIES);
+        // const queue = new ImageTaskQueue({ maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4, cacheManager: cache });
+        const queue = new ImageTaskQueue({ maxConcurrency: 3, cacheManager: cache });
+
         const track = trackRef.current;
 
         const rootStyles = getComputedStyle(document.documentElement);
@@ -66,18 +68,18 @@ function InfiniteScrollCarousel() {
         }
         reduceWheelScroll(0.2);
 
-        function enqueueIndexes(imageIndex, rowIndex) {
-            // Mark loading immediately
-            // maybe swap url to null??
+        function enqueueIndexes(rowIndex, imageIndex) { 
+            //rowIndex Number
+            //imageIndex BigInt
+
             setLoading(load => {
                 const next = [...load]; next[rowIndex] = true; return next;
             });
 
             queue.enqueue(imageIndex, async signal => {
-                console.log(`Enqueue image ${rowIndex}, loading state was`, loading[rowIndex]);
-                const data = randomImageData(); // testing
+                // const data = randomImageData(); // testing
                 // const data = bigIntToImageData();
-                // const data = bigIntToImageData(imageIndex);
+                const data = bigIntToImageData(imageIndex); // LOOK FUNNY BECAUSE OF RANDOMNESS...HAHA
 
                 const url = await imageDataToBlobURL(data);
                 // await delay(1000)// testing
@@ -95,23 +97,23 @@ function InfiniteScrollCarousel() {
                 });
 
         }
+
         function delay(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         }
 
         // Enqueue image generation
         Array.from({ length: 20 }).forEach((_, i) => {
-            const imageIndex = BigInt(i);
-            // const imageIndex = randomBigInt();
+            // const imageIndex = i; // error causer
+            // const imageIndex = BigInt(i);
+            const imageIndex = randomBigInt();
             enqueueIndexes(i, imageIndex)
         });
 
         // Cleanup: cancel all
         return () => {
             window.removeEventListener("scroll", onScroll);
-            Array.from({ length: 20 }).forEach((_, i) => {
-                queue.cancel(BigInt(i));
-            });
+            queue.clear();
         };
     }, []);
 

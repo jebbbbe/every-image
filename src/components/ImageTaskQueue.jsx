@@ -49,7 +49,7 @@ export default class ImageTaskQueue {
 
         const promise = new Promise((resolve, reject) => {
             this.resolveMap.set(index, resolve);
-            this.queue.push({ index, generate: generateBlobFn, controller, reject });
+            this.queue.push({ index:index, generate: generateBlobFn, controller, reject });
             this._next();
         });
 
@@ -85,10 +85,11 @@ export default class ImageTaskQueue {
 
         this.activeCount++;
         const { index, generate, controller, reject } = task;
-        console.log(`Starting task ${index}, activeCount is now`, this.activeCount);
+        console.log("task",task)
+        // console.log(`Starting task ${index}, activeCount is now`, this.activeCount);
         generate(controller.signal)
             .then(url => {
-                console.log(`Finished task ${index}`, url);
+                // console.log(`Finished task ${index}`, url);
                 if (controller.signal.aborted) return;
                 // if your generator gave us a URL, use it; else create one from the blob
                 this.cache.put(index, url);
@@ -97,15 +98,34 @@ export default class ImageTaskQueue {
             })
             .catch(err => {
                 if (controller.signal.aborted || err.name === 'AbortError') return;
-                console.error('Generation error', err);
+                // console.error('Generation error', err);
                 if (reject) reject(err);
             })
             .finally(() => {
-                console.log(`Task ${index} cleaned up`);
+                // console.log(`Task ${index} cleaned up`);
                 this.activeCount--;
                 this.abortControllers.delete(index);
                 this.resolveMap.delete(index);
                 this._next();
             });
+    }
+
+    /**
+     * Remove all queued and in-flight tasks, reset internal state.
+     */
+    clear() {
+        // Abort all running tasks
+        for (const controller of this.abortControllers.values()) {
+            controller.abort();
+        }
+        // Reset internal state
+        this.queue = [];
+        this.activeCount = 0;
+        this.abortControllers.clear();
+        this.resolveMap.clear();
+        // Optional: clear cache as well
+        if (typeof this.cache.clear === 'function') {
+            this.cache.clear();
+        }
     }
 }
