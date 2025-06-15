@@ -94,10 +94,8 @@ function InfiniteScrollCarousel() {
                 const data = randomImageData(); // testing
                 // const data = randomImageData(imageIndex); 
                 // generate a Blob URL then fetch its blob
-                const tempUrl = await imageDataToBlobURL(data);
-                const blob = await fetch(tempUrl).then(res => res.blob());
-                URL.revokeObjectURL(tempUrl);
-                return blob;
+                const url = await imageDataToBlobURL(data);
+                return url
             })
                 .then(url => {
                     setBlobURLs(bu => {

@@ -87,15 +87,10 @@ export default class ImageTaskQueue {
         const { index, generate, controller, reject } = task;
         console.log(`Starting task ${index}, activeCount is now`, this.activeCount);
         generate(controller.signal)
-            .then(result => {
-                console.log(`Finished task ${index}`, result);
+            .then(url => {
+                console.log(`Finished task ${index}`, url);
                 if (controller.signal.aborted) return;
                 // if your generator gave us a URL, use it; else create one from the blob
-                // console.log("result",result)
-                const url = typeof result === 'string'
-                    ? result
-                    : URL.createObjectURL(result);
-
                 this.cache.put(index, url);
                 const resolve = this.resolveMap.get(index);
                 if (resolve) resolve(url);
