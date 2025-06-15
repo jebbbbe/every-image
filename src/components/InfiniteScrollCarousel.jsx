@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { imageDataToBlobURL, randomImageData } from "../image/imageGenerator";
+import { imageDataToBlobURL, randomImageData, bigIntToImageData,randomBigInt } from "../image/imageGenerator";
 import CacheManager from "./CacheManager";
 import ImageTaskQueue from "./ImageTaskQueue";
 import ImageLoader from "./ImageLoader";
@@ -12,6 +12,7 @@ const MAX_ENTRIES = Math.floor(MAX_STORAGE_BYTES / BYTES_PER_IMAGE);
 // Singleton cache and queue
 const cache = new CacheManager(MAX_ENTRIES);
 const queue = new ImageTaskQueue({ maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4, cacheManager: cache });
+// const queue = new ImageTaskQueue({ maxConcurrency: 1, cacheManager: cache });
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null);
@@ -65,24 +66,6 @@ function InfiniteScrollCarousel() {
         }
         reduceWheelScroll(0.2);
 
-        /*
-        // Generate different images for each slide
-        Array.from({ length: 20 }).forEach(async (_, i) => {
-            const imageData = randomImageData(); // Or a function that uses `i`
-            const blobURL = await imageDataToBlobURL(imageData);
-            setBlobURLs(prev => {
-                const newURLs = [...prev];
-                newURLs[i] = blobURL;
-                return newURLs;
-            });
-            setLoading(prev => {
-                const newLoading = [...prev];
-                newLoading[i] = false;
-                return newLoading;
-            });
-        });
-        */
-
         function enqueueIndexes(imageIndex, rowIndex) {
             // Mark loading immediately
             // maybe swap url to null??
@@ -93,16 +76,17 @@ function InfiniteScrollCarousel() {
             queue.enqueue(imageIndex, async signal => {
                 console.log(`Enqueue image ${rowIndex}, loading state was`, loading[rowIndex]);
                 const data = randomImageData(); // testing
-                // const data = randomImageData(imageIndex); 
-                // generate a Blob URL then fetch its blob
+                // const data = bigIntToImageData();
+                // const data = bigIntToImageData(imageIndex);
+
                 const url = await imageDataToBlobURL(data);
+                // await delay(1000)// testing
                 return url
             })
                 .then(url => {
                     setBlobURLs(bu => {
                         const next = [...bu];
                         next[rowIndex] = url;
-                        // console.log(url)
                         return next;
                     });
                 })
@@ -111,43 +95,16 @@ function InfiniteScrollCarousel() {
                 });
 
         }
-
-
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
 
         // Enqueue image generation
         Array.from({ length: 20 }).forEach((_, i) => {
-            const idx = BigInt(i);
-            enqueueIndexes(i, idx)
-            /*
-            // Mark loading immediately
-            setLoading(load => {
-                const next = [...load]; next[i] = true; return next;
-            });
-
-            queue.enqueue(idx, async signal => {
-                console.log(`Enqueue image ${i}, loading state was`, loading[i]);
-                const data = randomImageData();
-                // const data = randomImageData(idx);
-                // generate a Blob URL then fetch its blob
-                const tempUrl = await imageDataToBlobURL(data);
-                const blob = await fetch(tempUrl).then(res => res.blob());
-                URL.revokeObjectURL(tempUrl);
-                return blob;
-            })
-                .then(url => {
-                    setBlobURLs(bu => {
-                        const next = [...bu];
-                        next[i] = url;
-                        // console.log(url)
-                        return next;
-                    });
-                })
-                .finally(() => {
-                    setLoading(load => { const next = [...load]; next[i] = false; return next; });
-                });
-            */
+            const imageIndex = BigInt(i);
+            // const imageIndex = randomBigInt();
+            enqueueIndexes(i, imageIndex)
         });
-
 
         // Cleanup: cancel all
         return () => {
