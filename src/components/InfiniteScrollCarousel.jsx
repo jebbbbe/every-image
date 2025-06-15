@@ -1,5 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { imageDataToBlobURL, randomImageData } from "../image/imageGenerator";
+import React, { useEffect, useRef, useState } from "react";
+import { imageDataToBlobURL, randomImageData, bigIntToImageData, randomBigInt } from "../image/imageGenerator";
+import CacheManager from "./CacheManager";
+import ImageTaskQueue from "./ImageTaskQueue";
+import ImageLoader from "./ImageLoader";
+
+
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null);
@@ -7,6 +12,16 @@ function InfiniteScrollCarousel() {
     const [loading, setLoading] = useState(Array(20).fill(true));   // Track loading state
 
     useEffect(() => {
+        // Rough storage calc: 32x32 RGBA = 4KB per image; 20 MB budget => ~5120 entries
+        const BYTES_PER_IMAGE = 32 * 32 * 4;
+        const MAX_STORAGE_BYTES = 20 * 1024 * 1024;
+        const MAX_ENTRIES = Math.floor(MAX_STORAGE_BYTES / BYTES_PER_IMAGE);
+
+
+        const cache = new CacheManager(MAX_ENTRIES);
+        // const queue = new ImageTaskQueue({ maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4, cacheManager: cache });
+        const queue = new ImageTaskQueue({ maxConcurrency: 3, cacheManager: cache });
+
         const track = trackRef.current;
 
         const rootStyles = getComputedStyle(document.documentElement);
@@ -35,6 +50,14 @@ function InfiniteScrollCarousel() {
             }
         }
 
+        const onKeyDown = (e) => {
+            if (e.key === 'ArrowRight') {
+                enqueueIndexes(0, randomBigInt());
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+
         window.addEventListener("scroll", onScroll);
         updateCarousel();
 
@@ -53,24 +76,53 @@ function InfiniteScrollCarousel() {
         }
         reduceWheelScroll(0.2);
 
-        // Generate different images for each slide
-        Array.from({ length: 20 }).forEach(async (_, i) => {
-            const imageData = randomImageData(); // Or a function that uses `i`
-            const blobURL = await imageDataToBlobURL(imageData);
-            setBlobURLs(prev => {
-                const newURLs = [...prev];
-                newURLs[i] = blobURL;
-                return newURLs;
+        function enqueueIndexes(rowIndex, imageIndex) {
+            //rowIndex Number
+            //imageIndex BigInt
+
+            setLoading(load => {
+                const next = [...load]; next[rowIndex] = true; return next;
             });
-            setLoading(prev => {
-                const newLoading = [...prev];
-                newLoading[i] = false;
-                return newLoading;
-            });
+
+            queue.enqueue(imageIndex, async signal => {
+                // const data = randomImageData(); // testing
+                // const data = bigIntToImageData();
+                const data = bigIntToImageData(imageIndex); // LOOK FUNNY BECAUSE OF RANDOMNESS...HAHA
+
+                const url = await imageDataToBlobURL(data);
+                // await delay(1000)// testing
+                return url
+            })
+                .then(url => {
+                    setBlobURLs(bu => {
+                        const next = [...bu];
+                        next[rowIndex] = url;
+                        return next;
+                    });
+                })
+                .finally(() => { // skip step when url null flag is implementeds
+                    setLoading(load => { const next = [...load]; next[rowIndex] = false; return next; });
+                });
+
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Enqueue image generation
+        Array.from({ length: 20 }).forEach((_, i) => {
+            // const imageIndex = i; // error causer
+            // const imageIndex = BigInt(i);
+            const imageIndex = randomBigInt();
+            enqueueIndexes(i, imageIndex)
         });
 
+        // Cleanup: cancel all
         return () => {
             window.removeEventListener("scroll", onScroll);
+            window.removeEventListener('keydown', onKeyDown);
+            queue.clear();
         };
     }, []);
 
@@ -81,7 +133,7 @@ function InfiniteScrollCarousel() {
                     {Array.from({ length: 20 }, (_, i) => (
                         <div className="carousel-slide" key={i}>
                             {loading[i] ? (
-                                <div className="loading-spinner">Loading...</div> // You can style this
+                                <ImageLoader />
                             ) : (
                                 <img src={blobURLs[i]} alt={`Slide ${i + 1}`} />
                             )}
