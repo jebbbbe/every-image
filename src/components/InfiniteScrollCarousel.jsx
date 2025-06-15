@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { imageDataToBlobURL, randomImageData, bigIntToImageData,randomBigInt } from "../image/imageGenerator";
+import { imageDataToBlobURL, randomImageData, bigIntToImageData, randomBigInt } from "../image/imageGenerator";
 import CacheManager from "./CacheManager";
 import ImageTaskQueue from "./ImageTaskQueue";
 import ImageLoader from "./ImageLoader";
@@ -50,6 +50,14 @@ function InfiniteScrollCarousel() {
             }
         }
 
+        const onKeyDown = (e) => {
+            if (e.key === 'ArrowRight') {
+                enqueueIndexes(0, randomBigInt());
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+
         window.addEventListener("scroll", onScroll);
         updateCarousel();
 
@@ -68,7 +76,7 @@ function InfiniteScrollCarousel() {
         }
         reduceWheelScroll(0.2);
 
-        function enqueueIndexes(rowIndex, imageIndex) { 
+        function enqueueIndexes(rowIndex, imageIndex) {
             //rowIndex Number
             //imageIndex BigInt
 
@@ -113,6 +121,7 @@ function InfiniteScrollCarousel() {
         // Cleanup: cancel all
         return () => {
             window.removeEventListener("scroll", onScroll);
+            window.removeEventListener('keydown', onKeyDown);
             queue.clear();
         };
     }, []);
