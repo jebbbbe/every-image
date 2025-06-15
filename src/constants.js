@@ -3,11 +3,6 @@ export const channelFormat = {
     rgba: 4294967296, //256^4
 }
 
-export const image = {
-    width: 32,
-    height: 32,
-}
-
 export const constants = {
     startRow: 0,
     maxRows: 100,
