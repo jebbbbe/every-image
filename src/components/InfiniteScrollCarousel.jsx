@@ -1,5 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { imageDataToBlobURL, randomImageData } from "../image/imageGenerator";
+import CacheManager from "./CacheManager";
+import ImageTaskQueue from "./ImageTaskQueue";
+
+// Rough storage calc: 32x32 RGBA = 4KB per image; 20 MB budget => ~5120 entries
+const BYTES_PER_IMAGE = 32 * 32 * 4;
+const MAX_STORAGE_BYTES = 20 * 1024 * 1024;
+const MAX_ENTRIES = Math.floor(MAX_STORAGE_BYTES / BYTES_PER_IMAGE);
+
+// Singleton cache and queue
+const cache = new CacheManager(MAX_ENTRIES);
+const queue = new ImageTaskQueue({ maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4, cacheManager: cache });
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null);
@@ -53,6 +64,7 @@ function InfiniteScrollCarousel() {
         }
         reduceWheelScroll(0.2);
 
+        /*
         // Generate different images for each slide
         Array.from({ length: 20 }).forEach(async (_, i) => {
             const imageData = randomImageData(); // Or a function that uses `i`
@@ -68,9 +80,48 @@ function InfiniteScrollCarousel() {
                 return newLoading;
             });
         });
+        */
 
+
+
+        // Enqueue image generation
+        Array.from({ length: 20 }).forEach((_, i) => {
+            const idx = BigInt(i);
+            // Mark loading immediately
+            setLoading(load => {
+                const next = [...load]; next[i] = true; return next;
+            });
+
+            queue.enqueue(idx, async signal => {
+                console.log(`Enqueue image ${i}, loading state was`, loading[i]);
+                const data = randomImageData();
+                // const data = randomImageData(idx);
+                // generate a Blob URL then fetch its blob
+                const tempUrl = await imageDataToBlobURL(data);
+                const blob = await fetch(tempUrl).then(res => res.blob());
+                URL.revokeObjectURL(tempUrl);
+                return blob;
+            })
+                .then(url => {
+                    setBlobURLs(bu => {
+                        const next = [...bu];
+                        next[i] = url;
+                        // console.log(url)
+                        return next;
+                    });
+                })
+                .finally(() => {
+                    setLoading(load => { const next = [...load]; next[i] = false; return next; });
+                });
+        });
+
+
+        // Cleanup: cancel all
         return () => {
             window.removeEventListener("scroll", onScroll);
+            Array.from({ length: 20 }).forEach((_, i) => {
+                queue.cancel(BigInt(i));
+            });
         };
     }, []);
 
