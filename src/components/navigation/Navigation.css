@@ -1,9 +1,119 @@
-nav{
+header {
+    position: fixed;
+    top: 0 ;
+    min-width: var(--min-width);
+    width: var(--max-width);
     height: var(--header-height);
-    color: blue;
+    background-color: var(--header-color);
+    border-bottom: 1px solid #ccc;
+    z-index: 1000;
+}
+header h1 {
+    white-space: nowrap;
+    margin-top: 4px;
+    margin-bottom: 0px;
+    height: calc(var(--title-height) - 4px);
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    color: var(--header-text-color);
+
+    font-family: var(--font-family);
+    font-optical-sizing: auto;
+    font-weight: 800;
+    font-style: normal;
+    font-size: 42px;
+    padding-left: var(--side-padding-left);
+    /* padding-top: 10px; */
 }
 
-h1{
-    margin-top: 0px;
-    margin-bottom: 0px;
+/* flex holder*/
+.row-box {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+}
+
+/* Icon Tray */
+.icon-tray {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    /* height: var(--icon-tray-height); */
+    padding-right: var(--side-padding-right);
+}
+.icon-tray a {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+.icon-tray svg {
+    pointer-events: none;
+    height: 25px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+@media (hover: hover) and (pointer: fine) {
+    .icon-tray a:hover svg {
+        opacity: 0.5;
+    }
+}
+@media (hover: hover) and (pointer: fine) {
+    .icon-tray a:hover svg {
+        opacity: 0.5;
+    }
+}
+.settings-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0px;
+}
+.settings-btn svg {
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+.settings-btn:hover svg {
+    transform: rotate(30deg);
+    /* filter: hue-rotate(200deg); */
+}
+
+/* media queries */
+@media only screen and (max-width: 750px) {
+    :root {
+        --header-height: calc(var(--title-height) + var(--icon-tray-height));
+        --side-padding-left: 0px;
+        --side-padding-right: 0px;
+    }
+    header .row-box {
+        flex-direction: column;
+    }
+    .title {
+        font-size: 38px;
+    }
+}
+@media only screen and (max-width: 600px) {
+    :root {
+        --title-height: 42px;
+    }
+    .title {
+        font-size: 30px;
+        padding-left: 0px;
+    }
+}
+@media only screen and (max-width: 400px) {
+    :root {
+        --title-height: 38px;
+    }
+    .title {
+        font-size: 28px;
+        padding-left: 0px;
+    }
 }
