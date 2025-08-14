@@ -1,10 +1,12 @@
 /* —— CSS Variables & Global Styles —— */
 :root {
+    --header-height: 60px;
+    --footer-height: 0px;
     --row-height: 350px;
     --row-count: 10;
     --animation-time: 20s;
     /* e.g. 4× the total carousel height for plenty of scroll */
-    --dummy-height: calc(var(--row-count) * var(--row-height) * 4);
+    --dummy-height: calc(var(--row-count) * var(--row-height) * 400);
     --translate-y: calc(-1 * var(--row-count) * var(--row-height));
 }
 

@@ -1,0 +1,9 @@
+nav{
+    height: var(--header-height);
+    color: blue;
+}
+
+h1{
+    margin-top: 0px;
+    margin-bottom: 0px;
+}

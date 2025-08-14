@@ -1,7 +1,7 @@
 /* Fullscreen fixed carousel overlay */
 .carousel {
   position: fixed;
-  top: 0;
+  top: var( --header-height);
   left: 0;
   width: 100vw;
   height: 100vh;
