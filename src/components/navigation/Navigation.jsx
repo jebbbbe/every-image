@@ -5,6 +5,9 @@ import descriptionIcon from "/assets/description.svg"
 import codeIcon from "/assets/code.svg"
 import settingsIcon from "/assets/settings.svg"
 
+import NavIcon from "./NavIcon"
+import NavButton from "./NavButton"
+
 function Navigation() {
     return (
         <>
@@ -12,21 +15,10 @@ function Navigation() {
                 <div className="row-box">
                     <h1 className="title">EVERY IMAGE</h1>
                     <nav className="icon-tray">
-                        {/* <a id="play-button" alt="Play Icon" aria-label="Play Color Animation"></a> */}
-                        {/* <a id="fullscreen-button" alt="Fullscreen Icon" aria-label="Enter FullScreen"></a> */}
-                        {/* <a id="hide-text-button" alt="Hide Text Icon" aria-label="Hide Text"></a> */}
-                        <a id="search-images" alt="Search Button" aria-label="Search">
-                            <img src={searchIcon} alt="" />
-                        </a>
-                        <a id="desciption-button" target="_blank" rel="noopener noreferrer" href="https://jessebassett.com" alt="Desciption Icon" aria-label="Enter FullScreen">
-                            <img src={descriptionIcon} alt="" />
-                        </a>
-                        <a id="code-button" target="_blank" rel="noopener noreferrer" href="https://github.com/jebbbbe/every-color" alt="Code Icon" aria-label="View Code Source">
-                            <img src={codeIcon} alt="" />
-                        </a>
-                        <button id="openSettings" className="settings-btn" aria-label="Open Settings" alt="Settings Icon">
-                            <img src={settingsIcon} alt="" />
-                        </button>
+                        <NavIcon src={searchIcon} id="search-images" alt="Search Button" aria-label="Search" />
+                        <NavIcon src={descriptionIcon} id="desciption-button" target="_blank" rel="noopener noreferrer" href="https://jessebassett.com" alt="Desciption Icon" aria-label="Enter FullScreen" />
+                        <NavIcon src={codeIcon} id="code-button" target="_blank" rel="noopener noreferrer" href="https://github.com/jebbbbe/every-color" alt="Code Icon" aria-label="View Code Source" />
+                        <NavButton src={settingsIcon} id="openSettings" className="settings-btn" aria-label="Open Settings" alt="Settings Icon" />
                     </nav>
                 </div>
             </header>
