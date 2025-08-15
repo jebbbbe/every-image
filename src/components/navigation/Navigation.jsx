@@ -8,9 +8,9 @@ import settingsIcon from '/assets/settings.svg';
 function Navigation() {
     return <>
         <header >
-            <div class="row-box">
-                <h1 class="title">EVERY IMAGE</h1>
-                <nav class="icon-tray">
+            <div className="row-box">
+                <h1 className="title">EVERY IMAGE</h1>
+                <nav className="icon-tray">
                     {/* <a id="play-button" alt="Play Icon" aria-label="Play Color Animation"></a> */}
                     {/* <a id="fullscreen-button" alt="Fullscreen Icon" aria-label="Enter FullScreen"></a> */}
                     {/* <a id="hide-text-button" alt="Hide Text Icon" aria-label="Hide Text"></a> */}
@@ -23,7 +23,7 @@ function Navigation() {
                     <a id="code-button" target="_blank" rel="noopener noreferrer" href="https://github.com/jebbbbe/every-color" alt="Code Icon" aria-label="View Code Source">
                         <img src={codeIcon} alt="" />
                     </a>
-                    <button id="openSettings" class="settings-btn" aria-label="Open Settings" alt="Settings Icon">
+                    <button id="openSettings" className="settings-btn" aria-label="Open Settings" alt="Settings Icon">
                         <img src={settingsIcon} alt="" />
                     </button>
                 </nav>

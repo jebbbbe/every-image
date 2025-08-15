@@ -1,7 +1,7 @@
 import "./ImageLoader.css"
 
 function ImageLoader() {
-    <div className="loading-spinner">Loading...</div> 
+    return <div className="loading-spinner"></div> 
 }
 
 export default ImageLoader
