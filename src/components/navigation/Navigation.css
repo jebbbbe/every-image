@@ -1,6 +1,6 @@
 header {
     position: fixed;
-    top: 0 ;
+    top: 0;
     min-width: var(--min-width);
     width: var(--max-width);
     height: var(--header-height);

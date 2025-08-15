@@ -1,21 +1,21 @@
 /* —— CSS Variables & Global Styles —— */
 :root {
-    --vw:100vw;
-    --vh:100vh;
+    --vw: 100vw;
+    --vh: 100vh;
     --max-width: calc(var(--vw));
-    --min-width:300px;
+    --min-width: 300px;
     --header-height: 60px;
     --header-color: #f0f0f0;
     --footer-height: 0px;
 
-    --font-family:"Alexandria", serif;
+    --font-family: "Alexandria", serif;
 
-    --scroll-width:0px;
-    --side-padding-left:40px;
-    --side-padding-right:calc( var(--side-padding-left) + var(--scroll-width) );
+    --scroll-width: 0px;
+    --side-padding-left: 40px;
+    --side-padding-right: calc(var(--side-padding-left) + var(--scroll-width));
 
-    --title-height:60px;
-    --icon-tray-height:50px;
+    --title-height: 60px;
+    --icon-tray-height: 50px;
 
     --row-height: 350px;
     --row-count: 10;

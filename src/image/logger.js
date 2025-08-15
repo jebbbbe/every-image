@@ -1,13 +1,13 @@
-export class AverageLogger{
-    constructor(){
-        this.count = 0 
+export class AverageLogger {
+    constructor() {
+        this.count = 0
         this.average = 0
     }
-    addSample(x){
+    addSample(x) {
         this.count++
-        this.average += (x-this.average) / this.count
+        this.average += (x - this.average) / this.count
     }
-    log(){
+    log() {
         console.log(this.average)
     }
 }

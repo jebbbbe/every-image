@@ -6,9 +6,9 @@ import Footer from "./components/navigation/Footer.jsx"
 function App() {
     return (
         <>
-            <Navigation/>
-            <InfiniteScrollCarousel/>
-            <Footer/>
+            <Navigation />
+            <InfiniteScrollCarousel />
+            <Footer />
         </>
     )
 }

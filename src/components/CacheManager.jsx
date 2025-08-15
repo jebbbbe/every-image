@@ -16,15 +16,14 @@
 // const MAX_ENTRIES = Number(MAX_STORAGE_BYTES / BYTES_PER_IMAGE);
 // const cache = new CacheManager(MAX_ENTRIES);
 
-
 export default class CacheManager {
     /**
      * @param {number} maxEntries - maximum number of images to cache
      */
     constructor(maxEntries) {
-        this.maxEntries = maxEntries;
+        this.maxEntries = maxEntries
         /** @type {Map<bigint, string>} */
-        this.map = new Map();
+        this.map = new Map()
     }
 
     /**
@@ -33,12 +32,12 @@ export default class CacheManager {
      * @returns {string | undefined}
      */
     get(key) {
-        if (!this.map.has(key)) return undefined;
-        const value = this.map.get(key);
+        if (!this.map.has(key)) return undefined
+        const value = this.map.get(key)
         // Refresh order: delete and re-set
-        this.map.delete(key);
-        this.map.set(key, value);
-        return value;
+        this.map.delete(key)
+        this.map.set(key, value)
+        return value
     }
 
     /**
@@ -49,16 +48,16 @@ export default class CacheManager {
     put(key, url) {
         if (this.map.has(key)) {
             // Remove old binding before re-inserting
-            URL.revokeObjectURL(this.map.get(key));
-            this.map.delete(key);
+            URL.revokeObjectURL(this.map.get(key))
+            this.map.delete(key)
         }
-        this.map.set(key, url);
+        this.map.set(key, url)
         // Evict LRU entries
         while (this.map.size > this.maxEntries) {
-            const oldestKey = this.map.keys().next().value;
-            const oldestUrl = this.map.get(oldestKey);
-            if (oldestUrl) URL.revokeObjectURL(oldestUrl);
-            this.map.delete(oldestKey);
+            const oldestKey = this.map.keys().next().value
+            const oldestUrl = this.map.get(oldestKey)
+            if (oldestUrl) URL.revokeObjectURL(oldestUrl)
+            this.map.delete(oldestKey)
         }
     }
 
@@ -68,9 +67,9 @@ export default class CacheManager {
      */
     delete(key) {
         if (this.map.has(key)) {
-            const url = this.map.get(key);
-            if (url) URL.revokeObjectURL(url);
-            this.map.delete(key);
+            const url = this.map.get(key)
+            if (url) URL.revokeObjectURL(url)
+            this.map.delete(key)
         }
     }
 
@@ -79,8 +78,8 @@ export default class CacheManager {
      */
     clear() {
         for (const url of this.map.values()) {
-            if (url) URL.revokeObjectURL(url);
+            if (url) URL.revokeObjectURL(url)
         }
-        this.map.clear();
+        this.map.clear()
     }
 }
