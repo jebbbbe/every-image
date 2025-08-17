@@ -1,12 +1,12 @@
+import "./InfiniteScrollCarousel.css"
 import React, { useEffect, useRef, useState } from "react"
-import { imageDataToBlobURL, randomImageData, bigIntToImageData, randomBigInt } from "../image/imageGenerator"
-import CacheManager from "./CacheManager"
-import ImageTaskQueue from "./ImageTaskQueue"
-import LoadingSpinner from "./loader/LoadingSpinner"
+import { imageDataToBlobURL, randomImageData, bigIntToImageData, randomBigInt } from "../imageGen/imageGenerator"
+import CacheManager from "../imageGen/CacheManager"
+import ImageTaskQueue from "../imageGen/ImageTaskQueue"
 import LoadingSkeleton from "./loader/LoadingSkeleton"
 
 function InfiniteScrollCarousel() {
-    const trackRef = useRef(null)
+    const trackRef = useRef(null) 
     const [blobURLs, setBlobURLs] = useState(Array(20).fill(null)) // Store URLs for 20 slides
     const [loading, setLoading] = useState(Array(20).fill(true)) // Track loading state
 
