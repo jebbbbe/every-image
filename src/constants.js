@@ -16,7 +16,7 @@ export const constants = {
     // Rough storage calc: 32x32 RGBA = 4KB per image; 20 MB budget => ~5120 entries
     bytesPerImage: 32 * 32 * 4,
     maxStorageBytes: 20 * 1024 * 1024,
-    maxEntries: Math.floor(4096 / (20 * 1024 * 1024)),
+    maxEntries: Math.floor((20 * 1024 * 1024) / 4096),
 
     // for image generation
     // maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4,
