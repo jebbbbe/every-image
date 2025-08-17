@@ -7,7 +7,7 @@
     "editor.insertSpaces": true,
     "editor.detectIndentation": false,
 
-    "editor.formatOnSave": true,
+    // "editor.formatOnSave": true,
 
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     // make sure JS/TS/JSON files definitely use Prettier

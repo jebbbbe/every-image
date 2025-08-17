@@ -1,0 +1,17 @@
+.loading-skeleton {
+    width: 275px;
+    height: 275px;
+    border-radius: 20px;
+    margin: none;
+    background-color: rgba(0, 0, 0, 0.175);
+    animation: fadeBackground 0.4s infinite alternate;
+}
+
+@keyframes fadeBackground {
+    from {
+        background-color: rgba(0, 0, 0, 0.175);
+    }
+    to {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+}

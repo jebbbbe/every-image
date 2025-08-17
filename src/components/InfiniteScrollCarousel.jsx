@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react"
 import { imageDataToBlobURL, randomImageData, bigIntToImageData, randomBigInt } from "../image/imageGenerator"
 import CacheManager from "./CacheManager"
 import ImageTaskQueue from "./ImageTaskQueue"
-import ImageLoader from "./ImageLoader"
+import LoadingSpinner from "./loader/LoadingSpinner"
+import LoadingSkeleton from "./loader/LoadingSkeleton"
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null)
@@ -83,8 +84,7 @@ function InfiniteScrollCarousel() {
                 return next
             })
 
-            queue
-                .enqueue(imageIndex, async (signal) => {
+            queue.enqueue(imageIndex, async (signal) => {
                     // const data = randomImageData(); // testing
                     // const data = bigIntToImageData();
                     const data = bigIntToImageData(imageIndex) // LOOK FUNNY BECAUSE OF RANDOMNESS...HAHA
@@ -136,7 +136,7 @@ function InfiniteScrollCarousel() {
                 <div className="carousel-track" ref={trackRef}>
                     {Array.from({ length: 20 }, (_, i) => (
                         <div className="carousel-slide" key={i}>
-                            {loading[i] ? <ImageLoader /> : <img src={blobURLs[i]} alt={`Slide ${i + 1}`} />}
+                            {loading[i] ? <LoadingSkeleton/> : <img src={blobURLs[i]} alt={`Slide ${i + 1}`} />}
                         </div>
                     ))}
                 </div>
