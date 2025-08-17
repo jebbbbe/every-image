@@ -1,5 +1,5 @@
 import CacheManager from "./CacheManager"
-
+const verbose = false
 /**
  * Concurrency-limited queue for generating and caching Blob URLs.
  */
@@ -85,7 +85,7 @@ export default class ImageTaskQueue {
 
         this.activeCount++
         const { index, generate, controller, reject } = task
-        console.log("task", task)
+        verbose ?? console.log("task", task)
         // console.log(`Starting task ${index}, activeCount is now`, this.activeCount);
         generate(controller.signal)
             .then((url) => {

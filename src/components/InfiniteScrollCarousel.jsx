@@ -6,13 +6,12 @@ import ImageTaskQueue from "../imageGen/ImageTaskQueue"
 import LoadingSkeleton from "./loader/LoadingSkeleton"
 import { constants } from "../constants"
 import { imageBigInts, getNearestImgFromPercent } from "../imageGen/selectedImages"
+import ImageItem from "./imageItem/ImageItem"
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null)
     const [blobURLs, setBlobURLs] = useState(Array(constants.maxRows).fill(null)) // Store URLs for  slides
-    const [computing, setCompute] = useState(Array(constants.maxRows).fill(false)) // Track computing state
-    const [loaded, setLoaded] = useState(Array(constants.maxRows).fill(false)) // Track loading state
-    const [erring, setError] = useState(Array(constants.maxRows).fill(false)) // Track erring state
+    const [loading, setLoading] = useState(Array(constants.maxRows).fill(true)) // Track loading state
 
     useEffect(() => {
         const cache = new CacheManager(constants.maxEntries)
@@ -31,7 +30,6 @@ function InfiniteScrollCarousel() {
             maxOnscreenImages: 4,
             imagesPerRow: 3,
         }
-        window.camera = camera
 
         updateCarousel()
         function updateCarousel() {
@@ -52,6 +50,7 @@ function InfiniteScrollCarousel() {
             const imageIndex = randomBigInt()
             enqueueIndex(i, imageIndex)
         }
+        console.log("__________")
 
         //window
         resize()
@@ -77,11 +76,13 @@ function InfiniteScrollCarousel() {
 
                     ticking = false
                 })
+                /*
                 const tmpNum = getNearestImgFromPercent(camera.scrollPercentage)
                 for (let i = 0; i < constants.maxRows; i++) {
                     // const imageIndex = BigInt(i)
                     enqueueIndex(i, tmpNum)
                 }
+                */
             }
         }
 
@@ -110,10 +111,42 @@ function InfiniteScrollCarousel() {
             switch (e.key) {
                 case "ArrowRight":
                     enqueueIndex(0, randomBigInt())
+
+                    setLoading((load) => {
+                        const next = [...load]
+                        next[1] = true
+                        return next
+                    })
+                    setBlobURLs((bu) => {
+                        const next = [...bu]
+                        next[1] = "https://picsum.photos/32/32"
+                        return next
+                    })
+                    setLoading((load) => {
+                        const next = [...load]
+                        next[1] = false
+                        return next
+                    })
+
+                    setLoading((load) => {
+                        const next = [...load]
+                        next[2] = true
+                        return next
+                    })
+                    setBlobURLs((bu) => {
+                        const next = [...bu]
+                        next[2] = "https://example.invalid/test.png"
+                        return next
+                    })
+                    setLoading((load) => {
+                        const next = [...load]
+                        next[2] = false
+                        return next
+                    })
+                    enqueueIndex(3, 0n)
                     break
                 case "ArrowLeft":
                     for (let i = 0; i < constants.maxRows; i++) {
-                        // const imageIndex = i; // error causer
                         // const imageIndex = BigInt(i);
                         const imageIndex = randomBigInt()
                         enqueueIndex(i, imageIndex)
@@ -150,8 +183,10 @@ function InfiniteScrollCarousel() {
         function enqueueIndex(rowIndex, imageIndex) {
             //rowIndex Number
             //imageIndex BigInt
+            // console.log(cache.get(imageIndex))
+            // chould we see if the blob is cached first then return...?
 
-            setCompute((load) => {
+            setLoading((load) => {
                 const next = [...load]
                 next[rowIndex] = true
                 return next
@@ -164,7 +199,7 @@ function InfiniteScrollCarousel() {
                     const data = bigIntToImageData(imageIndex) // LOOK FUNNY BECAUSE OF RANDOMNESS...HAHA
 
                     const url = await imageDataToBlobURL(data)
-                    // await delay(1000)// testing
+                    await delay(1000)// testing
                     return url
                 })
                 .then((url) => {
@@ -177,9 +212,9 @@ function InfiniteScrollCarousel() {
                 })
                 .finally(() => {
                     // skip step when url null flag is implementeds
-                    setCompute((load) => {
+                    setLoading((load) => {
                         const next = [...load]
-                        next[rowIndex] = true
+                        next[rowIndex] = false
                         return next
                     })
                 })
@@ -188,7 +223,13 @@ function InfiniteScrollCarousel() {
         function delay(ms) {
             return new Promise((resolve) => setTimeout(resolve, ms))
         }
-
+        window.settings = {
+            constants: constants,
+            cache: cache,
+            queue: queue,
+            camera: camera,
+        }
+        console.log(window.settings)
         // Cleanup: cancel all
         return () => {
             window.removeEventListener("scroll", onScroll)
@@ -196,6 +237,7 @@ function InfiniteScrollCarousel() {
             window.removeEventListener("keydown", onKeyDown)
             window.addEventListener("resize", resize)
             queue.clear()
+            window.settings = {}
         }
     }, [])
 
@@ -205,31 +247,7 @@ function InfiniteScrollCarousel() {
                 <div className="carousel-track" ref={trackRef}>
                     {Array.from({ length: constants.maxRows }, (_, i) => (
                         <div className="carousel-slide" key={i}>
-                            {/* {!computing[i] ? <LoadingSkeleton /> : <img src={blobURLs[i]} alt={`Slide ${i + 1}`} />} */}
-                            <div className="carousel-item">
-                                <div className="carousel-card">
-                                    <LoadingSkeleton className="" />
-                                    <img
-                                        src={blobURLs[i]}
-                                        alt={`Slide ${i + 1}`}
-                                        className="carousel-img"
-                                        onLoad={() =>
-                                            setLoaded((load) => {
-                                                const next = [...load]
-                                                next[i] = true
-                                                return next
-                                            })
-                                        }
-                                        onError={() =>
-                                            setError((load) => {
-                                                const next = [...load]
-                                                next[i] = true
-                                                return next
-                                            })
-                                        }
-                                    />
-                                </div>
-                            </div>
+                            <ImageItem src={blobURLs[i]} alt={`Slide ${i + 1}`} blobLoading={loading[i]} i={i} />
                         </div>
                     ))}
                 </div>

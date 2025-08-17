@@ -27,26 +27,6 @@
     border-bottom: 1px solid #ccc;
     gap: 20px;
 }
-.carousel-item{
-    width: 300px;
-    height: 300px;
-}
-.carousel-card{
-    position: relative; 
-    width: 100%;
-    aspect-ratio: 1 / 1;
-}
-.carousel-img {
-    position: absolute;
-    width: 300px;
-    height: 300px;
-    image-rendering: pixelated;
-    transition: opacity 200ms ease;
-    opacity: 1;
-}
-.carousel-img.is-hidden {
-    opacity: 0;
-}
 
 @keyframes scroll {
     from {

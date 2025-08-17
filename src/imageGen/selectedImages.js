@@ -3,6 +3,10 @@ import { constants } from "../constants"
     Writing them out like this lets me:
     overwrite with specific images,
     deal with scroll percentage mapping
+    I think we load them into cache manager? 
+    and have no state here?
+     how to map scrolls tho...? 
+
 */
 const sampleCount = 2000
 export let imageBigInts = new Array(sampleCount)

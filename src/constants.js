@@ -14,16 +14,16 @@ export const constants = {
     absoluteMin: 0,
     absoluteMax: BigInt(channelFormat.rgb) ** BigInt(32 * 32),
 
-    // Rough storage calc: 32x32 RGBA = 4KB per image; 500 MB budget => ~5120 entries
+    // Rough storage calc: 32x32 RGBA = 4KB per image; 500/2 MB budget => ~64000 entries
+    // must divide by 2 as use big int as key, so image data is used twice... not counting runtime....
     bytesPerImage: 32 * 32 * 4,
-    maxStorageBytes: 500 * (1024 * 1024),
-    maxEntries: Math.floor((20 * 1024 * 1024) / 4096),
+    maxStorageBytes: 250 * (1024 * 1024),
+    maxEntries: Math.floor((250 * 1024 * 1024) / 4096),
 
     // for image generation
     // maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4,
     maxConcurrency: 3,
 }
-window.constants = constants
 
 export function updateImageDimentions({ width = 32, height = 32 }) {
     constants.imageWidth = width

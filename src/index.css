@@ -1,31 +1,35 @@
-/* —— CSS Variables & Global Styles —— */
 :root {
+    /* page */
     --vw: 100vw;
     --vh: 100vh;
     --max-width: calc(var(--vw));
     --min-width: 300px;
+    --font-family: "Alexandria", serif;
+
+    /* header */
     --header-height: 60px;
     --header-color: #f0f0f0;
     --footer-height: 0px;
-
-    --font-family: "Alexandria", serif;
-
     --scroll-width: 0px;
     --side-padding-left: 40px;
     --side-padding-right: calc(var(--side-padding-left) + var(--scroll-width));
-
     --title-height: 60px;
     --icon-tray-height: 50px;
 
+    /* carousel */
     --row-height: 350px;
     --row-count: 10;
     --animation-time: 20s;
     /* e.g. 4× the total carousel height for plenty of scroll */
     --dummy-height: calc(var(--row-count) * var(--row-height) * 400);
     --translate-y: calc(-1 * var(--row-count) * var(--row-height));
+
+    /* Image Size */
+    --image-width: 300px;
+    --image-height: 300px;
+    --image-aspect: 1/1;
 }
 
-/* Hide scrollbars but keep page scrollable */
 html {
     overflow-y: scroll;
 }

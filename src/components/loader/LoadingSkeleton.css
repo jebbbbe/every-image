@@ -1,10 +1,28 @@
 .loading-skeleton {
+    position: absolute;
+    top: calc(var(--image-width) * .05);
+    left: calc(var(--image-width) * .05);
+    width: calc(var(--image-width) * .9);
+    height: calc(var(--image-width) * .9);
+    border-radius: calc(var(--image-width) * .05);
+    margin: none;
+    background-color: rgba(0, 0, 0, 0.175);
+    animation: fadeBackground 0.4s infinite alternate;
+    /* transition: opacity 200ms ease; */
+}
+
+.loading-skeleton.is-hidden {
+    opacity: 0;
+}
+
+.loading-skeleton.is-error {
     width: 275px;
     height: 275px;
     border-radius: 20px;
     margin: none;
-    background-color: rgba(0, 0, 0, 0.175);
-    animation: fadeBackground 0.4s infinite alternate;
+    background-color: rgba(223, 142, 142, 0.747);
+    animation: unset;
+    /* transition: unset; */
 }
 
 @keyframes fadeBackground {

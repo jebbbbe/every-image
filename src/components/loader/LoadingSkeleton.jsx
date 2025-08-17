@@ -1,7 +1,7 @@
 import "./LoadingSkeleton.css"
 
-function LoadingSkeleton() {
-    return <div className="loading-skeleton"></div>
+function LoadingSkeleton({ additionalClasses }) {
+    return <div className={"loading-skeleton " + additionalClasses}></div>
 }
 
 export default LoadingSkeleton

@@ -1,0 +1,21 @@
+.carousel-item {
+    width: var(--image-width);
+    height: var(--image-height);
+}
+.carousel-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--image-aspect);
+}
+.carousel-img {
+    position: absolute;
+    width: var(--image-width);
+    height: var(--image-height);
+    aspect-ratio: var(--image-aspect);
+    image-rendering: pixelated;
+    /* transition: opacity 200ms ease; */
+    opacity: 1;
+}
+.carousel-img.is-hidden {
+    opacity: 0;
+}
