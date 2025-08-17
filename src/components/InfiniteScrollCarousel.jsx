@@ -10,8 +10,8 @@ import ImageItem from "./imageItem/ImageItem"
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null)
-    const [blobURLs, setBlobURLs] = useState(Array(constants.maxRows).fill(null)) // Store URLs for  slides
-    const [loading, setLoading] = useState(Array(constants.maxRows).fill(true)) // Track loading state
+    const [blobURLs, setBlobURLs] = useState(Array(constants.maxImgElem).fill(null)) // Store URLs for  slides
+    const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
 
     useEffect(() => {
         const cache = new CacheManager(constants.maxEntries)
@@ -44,7 +44,7 @@ function InfiniteScrollCarousel() {
         }
 
         // Enqueue image generation
-        for (let i = 0; i < constants.maxRows; i++) {
+        for (let i = 0; i < constants.maxActiveImg; i++) {
             // const imageIndex = i; // error causer
             // const imageIndex = BigInt(i);
             const imageIndex = randomBigInt()
@@ -78,7 +78,7 @@ function InfiniteScrollCarousel() {
                 })
                 /*
                 const tmpNum = getNearestImgFromPercent(camera.scrollPercentage)
-                for (let i = 0; i < constants.maxRows; i++) {
+                for (let i = 0; i < constants.maxActiveImg; i++) {
                     // const imageIndex = BigInt(i)
                     enqueueIndex(i, tmpNum)
                 }
@@ -146,7 +146,7 @@ function InfiniteScrollCarousel() {
                     enqueueIndex(3, 0n)
                     break
                 case "ArrowLeft":
-                    for (let i = 0; i < constants.maxRows; i++) {
+                    for (let i = 0; i < constants.maxActiveImg; i++) {
                         // const imageIndex = BigInt(i);
                         const imageIndex = randomBigInt()
                         enqueueIndex(i, imageIndex)
@@ -199,7 +199,7 @@ function InfiniteScrollCarousel() {
                     const data = bigIntToImageData(imageIndex) // LOOK FUNNY BECAUSE OF RANDOMNESS...HAHA
 
                     const url = await imageDataToBlobURL(data)
-                    await delay(1000)// testing
+                    // await delay(100) // testing
                     return url
                 })
                 .then((url) => {
@@ -242,12 +242,18 @@ function InfiniteScrollCarousel() {
     }, [])
 
     return (
+        /*
+        this seems sloe, doesnt react have to go over the entire loop everythime? even if no changes are made...?
+        */
         <>
             <div className="carousel">
                 <div className="carousel-track" ref={trackRef}>
-                    {Array.from({ length: constants.maxRows }, (_, i) => (
+                    {Array.from({ length: constants.rowCount }, (_, i) => (
                         <div className="carousel-slide" key={i}>
-                            <ImageItem src={blobURLs[i]} alt={`Slide ${i + 1}`} blobLoading={loading[i]} i={i} />
+                            {Array.from({ length: constants.colCount }, (_, j) => {
+                                const idx = i * constants.colCount + j
+                                return <ImageItem key={idx} src={blobURLs[idx]} alt={`Slide ${idx}`} blobLoading={loading[idx]} index={idx} />
+                            })}
                         </div>
                     ))}
                 </div>

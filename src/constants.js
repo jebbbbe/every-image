@@ -5,8 +5,11 @@ export const channelFormat = {
 
 export const constants = {
     startRow: 0n,
-    maxRows: 20,
-    maxCols: 1,
+    rowCount: 20,
+    colCount: 4,
+    maxActiveImg: 80,
+    maxImgElem: 100, // dont update...?
+
     imageWidth: 32,
     imageHeight: 32,
     imageAspect: 1,
@@ -38,6 +41,12 @@ export function updateChannelFormat({ format = channelFormat.rgb }) {
     }
     constants.channelFormat = format
     caculateAbsoluteMax()
+}
+export function updateActiveImgCount(row, col) {
+    constants.rowCount = row
+    constants.colCount = col
+    constants.maxActiveImg = constants.rowCount * constants.colCount
+    constants.maxActiveImg = Math.min(constants.maxActiveImg, constants.maxImgElem)
 }
 function caculateAbsoluteMax() {
     constants.absoluteMax = BigInt(constants.channelFormat) ** BigInt(constants.width * constants.height)

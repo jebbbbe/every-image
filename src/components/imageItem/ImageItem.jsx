@@ -6,7 +6,7 @@ const statusLoading = "loading"
 const statusLoaded = "loaded"
 const statusError = "error"
 
-function ImageItem({ src = undefined, alt = undefined, blobLoading = true, i = -1 }) {
+function ImageItem({ src = undefined, alt = undefined, blobLoading = true, index = -1 }) {
     const [staus, setStatus] = useState(statusLoading)
 
     useEffect(() => {
@@ -26,7 +26,7 @@ function ImageItem({ src = undefined, alt = undefined, blobLoading = true, i = -
 
     useEffect(() => {
         // set to loading when src changes
-        console.log(i, staus)
+        console.log(index, staus)
     }, [staus])
 
     let loaderClass = ""
