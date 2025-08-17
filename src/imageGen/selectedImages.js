@@ -1,0 +1,37 @@
+import { constants } from "../constants"
+/*
+    Writing them out like this lets me:
+    overwrite with specific images,
+    deal with scroll percentage mapping
+*/
+const sampleCount = 2000
+export let imageBigInts = new Array(sampleCount)
+
+genBigInts()
+function genBigInts() {
+    imageBigInts = new Array(sampleCount)
+    for (let i = 0; i <= sampleCount; i++) {
+        imageBigInts[i] = BigInt( parseInt(i / sampleCount * 10_000) ) * constants.absoluteMax / BigInt(10_000)
+    }
+}
+
+function overwriteImages(precomputed, replaced = undefined) {
+    // i dont have a way to prevent collisions yet.. def a smart way to do this.
+    // might be faster to run this during genBigInts? idk yet
+    if (replaced !== undefined) {
+        replaced = new Array.from({ length: sampleCount }).fill(false)
+    }
+    for (let i = 0; i < precomputed.length; i++) {
+        const p = Number(precomputed[i] / constants.absoluteMax)
+        const idx = getNearestIndex(p)
+        imageBigInts[idx] = precomputed[i]
+    }
+}
+
+function getNearestIndex(percent) {
+    return Math.trunc(percent * sampleCount)
+}
+export function getNearestImgFromPercent(percent) {
+    const idx = Math.trunc(percent * sampleCount)
+    return imageBigInts[idx]
+}

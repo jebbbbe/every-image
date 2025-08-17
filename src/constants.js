@@ -4,8 +4,9 @@ export const channelFormat = {
 }
 
 export const constants = {
-    startRow: 0,
-    maxRows: 100,
+    startRow: 0n,
+    maxRows: 20,
+    maxCols: 1,
     imageWidth: 32,
     imageHeight: 32,
     imageAspect: 1,
@@ -13,15 +14,16 @@ export const constants = {
     absoluteMin: 0,
     absoluteMax: BigInt(channelFormat.rgb) ** BigInt(32 * 32),
 
-    // Rough storage calc: 32x32 RGBA = 4KB per image; 20 MB budget => ~5120 entries
+    // Rough storage calc: 32x32 RGBA = 4KB per image; 500 MB budget => ~5120 entries
     bytesPerImage: 32 * 32 * 4,
-    maxStorageBytes: 20 * 1024 * 1024,
+    maxStorageBytes: 500 * (1024 * 1024),
     maxEntries: Math.floor((20 * 1024 * 1024) / 4096),
 
     // for image generation
     // maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4,
     maxConcurrency: 3,
 }
+window.constants = constants
 
 export function updateImageDimentions({ width = 32, height = 32 }) {
     constants.imageWidth = width
