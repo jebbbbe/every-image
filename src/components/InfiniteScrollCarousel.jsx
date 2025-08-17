@@ -9,8 +9,10 @@ import { imageBigInts, getNearestImgFromPercent } from "../imageGen/selectedImag
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null)
-    const [blobURLs, setBlobURLs] = useState(Array(constants.maxRows).fill(null)) // Store URLs for 20 slides
-    const [loading, setLoading] = useState(Array(constants.maxRows).fill(true)) // Track loading state
+    const [blobURLs, setBlobURLs] = useState(Array(constants.maxRows).fill(null)) // Store URLs for  slides
+    const [computing, setCompute] = useState(Array(constants.maxRows).fill(false)) // Track computing state
+    const [loaded, setLoaded] = useState(Array(constants.maxRows).fill(false)) // Track loading state
+    const [erring, setError] = useState(Array(constants.maxRows).fill(false)) // Track erring state
 
     useEffect(() => {
         const cache = new CacheManager(constants.maxEntries)
@@ -72,13 +74,14 @@ function InfiniteScrollCarousel() {
             if (!ticking) {
                 window.requestAnimationFrame(() => {
                     updateCarousel()
+
                     ticking = false
                 })
-                // const tmpNum = getNearestIndex(camera.)
-                // for (let i = 0; i < constants.maxRows; i++) {
-                //     const imageIndex = BigInt(i)
-                //     enqueueIndex(i, imageIndex)
-                // }
+                const tmpNum = getNearestImgFromPercent(camera.scrollPercentage)
+                for (let i = 0; i < constants.maxRows; i++) {
+                    // const imageIndex = BigInt(i)
+                    enqueueIndex(i, tmpNum)
+                }
             }
         }
 
@@ -148,7 +151,7 @@ function InfiniteScrollCarousel() {
             //rowIndex Number
             //imageIndex BigInt
 
-            setLoading((load) => {
+            setCompute((load) => {
                 const next = [...load]
                 next[rowIndex] = true
                 return next
@@ -168,14 +171,15 @@ function InfiniteScrollCarousel() {
                     setBlobURLs((bu) => {
                         const next = [...bu]
                         next[rowIndex] = url
+                        // next[rowIndex] = "https://picsum.photos/32/32"
                         return next
                     })
                 })
                 .finally(() => {
                     // skip step when url null flag is implementeds
-                    setLoading((load) => {
+                    setCompute((load) => {
                         const next = [...load]
-                        next[rowIndex] = false
+                        next[rowIndex] = true
                         return next
                     })
                 })
@@ -201,7 +205,31 @@ function InfiniteScrollCarousel() {
                 <div className="carousel-track" ref={trackRef}>
                     {Array.from({ length: constants.maxRows }, (_, i) => (
                         <div className="carousel-slide" key={i}>
-                            {loading[i] ? <LoadingSkeleton /> : <img src={blobURLs[i]} alt={`Slide ${i + 1}`} />}
+                            {/* {!computing[i] ? <LoadingSkeleton /> : <img src={blobURLs[i]} alt={`Slide ${i + 1}`} />} */}
+                            <div className="carousel-item">
+                                <div className="carousel-card">
+                                    <LoadingSkeleton className="" />
+                                    <img
+                                        src={blobURLs[i]}
+                                        alt={`Slide ${i + 1}`}
+                                        className="carousel-img"
+                                        onLoad={() =>
+                                            setLoaded((load) => {
+                                                const next = [...load]
+                                                next[i] = true
+                                                return next
+                                            })
+                                        }
+                                        onError={() =>
+                                            setError((load) => {
+                                                const next = [...load]
+                                                next[i] = true
+                                                return next
+                                            })
+                                        }
+                                    />
+                                </div>
+                            </div>
                         </div>
                     ))}
                 </div>
