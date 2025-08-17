@@ -16,10 +16,6 @@
 }
 
 .loading-skeleton.is-error {
-    width: 275px;
-    height: 275px;
-    border-radius: 20px;
-    margin: none;
     background-color: rgba(223, 142, 142, 0.747);
     animation: unset;
     /* transition: unset; */
