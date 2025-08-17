@@ -8,15 +8,26 @@ export const constants = {
     maxRows: 100,
     imageWidth: 32,
     imageHeight: 32,
+    imageAspect: 1,
     channelFormat: channelFormat.rgb,
     absoluteMin: 0,
     absoluteMax: BigInt(channelFormat.rgb) ** BigInt(32 * 32),
+
+    // Rough storage calc: 32x32 RGBA = 4KB per image; 20 MB budget => ~5120 entries
+    bytesPerImage: 32 * 32 * 4,
+    maxStorageBytes: 20 * 1024 * 1024,
+    maxEntries: Math.floor(4096 / (20 * 1024 * 1024)),
+
+    // for image generation
+    // maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4,
+    maxConcurrency: 3,
 }
 
 export function updateImageDimentions({ width = 32, height = 32 }) {
     constants.imageWidth = width
     constants.imageHeight = height
     caculateAbsoluteMax()
+    caculateMaxEntries() // not gonna worry about this edge case
 }
 export function updateChannelFormat({ format = channelFormat.rgb }) {
     if (format !== channelFormat.rgb || format !== channelFormat.rgba) {
@@ -28,4 +39,12 @@ export function updateChannelFormat({ format = channelFormat.rgb }) {
 }
 function caculateAbsoluteMax() {
     constants.absoluteMax = BigInt(constants.channelFormat) ** BigInt(constants.width * constants.height)
+    constants.imageAspect = constants.width / constants.height
+}
+function caculateMaxEntries() {
+    constants.bytesPerImage = 4
+    constants.bytesPerImage *= constants.imageWidth
+    constants.bytesPerImage *= constants.imageHeight
+    // constants.maxStorageBytes just update the prob
+    constants.maxEntries = Math.floor(constants.bytesPerImage / constants.maxStorageBytes)
 }

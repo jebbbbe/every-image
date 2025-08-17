@@ -4,21 +4,17 @@ import { imageDataToBlobURL, randomImageData, bigIntToImageData, randomBigInt } 
 import CacheManager from "../imageGen/CacheManager"
 import ImageTaskQueue from "../imageGen/ImageTaskQueue"
 import LoadingSkeleton from "./loader/LoadingSkeleton"
+import { constants } from "../constants"
 
 function InfiniteScrollCarousel() {
-    const trackRef = useRef(null) 
+    const trackRef = useRef(null)
     const [blobURLs, setBlobURLs] = useState(Array(20).fill(null)) // Store URLs for 20 slides
     const [loading, setLoading] = useState(Array(20).fill(true)) // Track loading state
 
     useEffect(() => {
-        // Rough storage calc: 32x32 RGBA = 4KB per image; 20 MB budget => ~5120 entries
-        const BYTES_PER_IMAGE = 32 * 32 * 4
-        const MAX_STORAGE_BYTES = 20 * 1024 * 1024
-        const MAX_ENTRIES = Math.floor(MAX_STORAGE_BYTES / BYTES_PER_IMAGE)
-
-        const cache = new CacheManager(MAX_ENTRIES)
+        const cache = new CacheManager(constants.maxEntries)
         // const queue = new ImageTaskQueue({ maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4, cacheManager: cache });
-        const queue = new ImageTaskQueue({ maxConcurrency: 3, cacheManager: cache })
+        const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
 
         const track = trackRef.current
 
@@ -84,7 +80,8 @@ function InfiniteScrollCarousel() {
                 return next
             })
 
-            queue.enqueue(imageIndex, async (signal) => {
+            queue
+                .enqueue(imageIndex, async (signal) => {
                     // const data = randomImageData(); // testing
                     // const data = bigIntToImageData();
                     const data = bigIntToImageData(imageIndex) // LOOK FUNNY BECAUSE OF RANDOMNESS...HAHA
@@ -136,7 +133,7 @@ function InfiniteScrollCarousel() {
                 <div className="carousel-track" ref={trackRef}>
                     {Array.from({ length: 20 }, (_, i) => (
                         <div className="carousel-slide" key={i}>
-                            {loading[i] ? <LoadingSkeleton/> : <img src={blobURLs[i]} alt={`Slide ${i + 1}`} />}
+                            {loading[i] ? <LoadingSkeleton /> : <img src={blobURLs[i]} alt={`Slide ${i + 1}`} />}
                         </div>
                     ))}
                 </div>
