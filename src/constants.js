@@ -1,4 +1,4 @@
-export const channelFormat = {
+export const channelFormats = {
     rgb: 16777216, //256^3
     rgba: 4294967296, //256^4
 }
@@ -13,9 +13,10 @@ export const constants = {
     imageWidth: 32,
     imageHeight: 32,
     imageAspect: 1,
-    channelFormat: channelFormat.rgb,
+    channelFormat: channelFormats.rgb,
     absoluteMin: 0,
-    absoluteMax: BigInt(channelFormat.rgb) ** BigInt(32 * 32) - 1n,
+    absoluteMax: BigInt(channelFormats.rgb) ** BigInt(32 * 32) - 1n, // 256^(3(32*32)) === 2^(24(32*32)) === 2^24576
+    absoluteMaxBitLength: 24576, // this might need to be a big int at some point 
 
     // Rough storage calc: 32x32 RGBA = 4KB per image; 500/2 MB budget => ~64000 entries
     // must divide by 2 as use big int as key, so image data is used twice... not counting runtime....
@@ -42,8 +43,8 @@ export function updateImageDimentions(width = 32, height = 32) {
     caculateAbsoluteMax()
     caculateMaxEntries() // not gonna worry about this edge case
 }
-export function updateChannelFormat(format = channelFormat.rgb) {
-    if (!(format !== channelFormat.rgb || format !== channelFormat.rgba)) {
+export function updateChannelFormat(format = channelFormats.rgb) {
+    if (!(format !== channelFormats.rgb || format !== channelFormats.rgba)) {
         console.error("unknown channel format")
         return
     }
@@ -59,6 +60,11 @@ export function updateActiveImgCount(row = 20, col = 1) {
 function caculateAbsoluteMax() {
     constants.absoluteMax = BigInt(constants.channelFormat) ** BigInt(constants.imageWidth * constants.imageHeight) - 1n
     constants.imageAspect = constants.imageWidth / constants.imageHeight
+    if(constants.channelFormat === channelFormats.rgb){
+        constants.absoluteMaxBitLength = 3 * 8 * constants.imageWidth * constants.imageHeight
+    }else{
+        constants.absoluteMaxBitLength = 4 * 8 * constants.imageWidth * constants.imageHeight
+    }
 }
 function caculateMaxEntries() {
     constants.bytesPerImage = 4
