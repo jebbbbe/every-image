@@ -9,7 +9,7 @@ import { imageBigInts, getNearestImgFromPercent } from "../imageGen/selectedImag
 import ImageItem from "./imageItem/ImageItem"
 import { ScrollCamera } from "../camera"
 
-function InfiniteCarousel() {
+function InfiniteScrollCarousel() {
     const trackRef = useRef(null)
     const [blobURLs, setBlobURLs] = useState(Array(constants.maxImgElem).fill(null)) // Store URLs for  slides
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
