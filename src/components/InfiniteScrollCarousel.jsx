@@ -7,8 +7,9 @@ import LoadingSkeleton from "./loader/LoadingSkeleton"
 import { constants } from "../constants"
 import { imageBigInts, getNearestImgFromPercent } from "../imageGen/selectedImages"
 import ImageItem from "./imageItem/ImageItem"
+import { ScrollCamera } from "../camera"
 
-function InfiniteScrollCarousel() {
+function InfiniteCarousel() {
     const trackRef = useRef(null)
     const [blobURLs, setBlobURLs] = useState(Array(constants.maxImgElem).fill(null)) // Store URLs for  slides
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
@@ -24,16 +25,11 @@ function InfiniteScrollCarousel() {
         const durationSec = parseFloat(animTimeStr)
         track.style.animationPlayState = "paused"
 
-        const camera = {
-            scrollPercentage: Number(constants.startRow / constants.absoluteMax),
-            position: constants.startRow,
-            maxOnscreenImages: 4,
-            imagesPerRow: 3,
-        }
+        const camera = new ScrollCamera()
         function percentToBigIntRange(p = camera.scrollPercentage) {
             return (BigInt(Math.floor(p * 10_000_000_000)) * constants.absoluteMax) / 10_000_000_000n
         }
-        function bigIntToPercent(numerator = camera.index, denominator = camera.absoluteMax, k = constants.absoluteMaxBitLength) {
+        function bigIntToPercent(numerator = camera.position, denominator = constants.absoluteMax, k = constants.absoluteMaxBitLength) {
             const shift = k > 53 ? BigInt(k - 53) : 0n
             const numScaled = Number(numerator >> shift)
             const denScaled = Number(denominator >> shift)
@@ -47,9 +43,8 @@ function InfiniteScrollCarousel() {
             let pct = docHeight > 0 ? scrollTop / docHeight : 0
             const repeat = 1_000_000
             pct = (pct * repeat) % 1
-            camera.scrollPercentage = pct
+            camera.updateScroll(pct)
             track.style.animationDelay = `-${(camera.scrollPercentage * durationSec).toFixed(3)}s`
-            camera.index = percentToBigIntRange()
         }
 
         // Enqueue image generation
@@ -57,7 +52,7 @@ function InfiniteScrollCarousel() {
             // const imageIndex = i; // error causer
             // const imageIndex = BigInt(i);
             // const imageIndex = randomBigInt()
-            const imageIndex = BigInt(i) + camera.index
+            const imageIndex = BigInt(i) + camera.position
             enqueueIndex(i, imageIndex)
         }
         console.log("__________")
@@ -80,19 +75,18 @@ function InfiniteScrollCarousel() {
             }
             if (typeof num === "bigint") {
                 // scroll as Int
-                camera.index = num
-                camera.scrollPercentage = bigIntToPercent()
+                camera.updatePosition(num)
 
                 for (let i = 0; i < constants.maxActiveImg; i++) {
-                    const imageIndex = camera.index
+                    const imageIndex = camera.position
                     enqueueIndex(i, imageIndex)
                 }
             } else {
                 // scroll as percentage
-                camera.scrollPercentage = num
-                camera.index = percentToBigIntRange()
+                camera.updateScroll(num)
+
                 for (let i = 0; i < constants.maxActiveImg; i++) {
-                    const imageIndex = camera.index
+                    const imageIndex = camera.position
                     enqueueIndex(i, imageIndex)
                 }
             }
@@ -114,12 +108,12 @@ function InfiniteScrollCarousel() {
                 */
 
                 // for (let i = 0; i < constants.maxActiveImg; i++) {
-                //     const imageIndex = BigInt(i) + camera.index
+                //     const imageIndex = BigInt(i) + camera.position
                 //     enqueueIndex(i, imageIndex)
                 // }
-                console.log(camera.index)
+                console.log(camera.position)
                 for (let i = 0; i < constants.maxActiveImg; i++) {
-                    const imageIndex = camera.index
+                    const imageIndex = camera.position
                     enqueueIndex(i, imageIndex)
                 }
             }
@@ -269,7 +263,7 @@ function InfiniteScrollCarousel() {
                 .then((url) => {
                     // testing camera updates.. prob need a stack as well...
                     // const range = 1_000_000n
-                    // const diff = camera.index - imageIndex
+                    // const diff = camera.position - imageIndex
                     // if(  diff < -range || range < diff ){
                     //     console.log("no flickr")
                     //     return

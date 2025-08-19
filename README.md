@@ -2,15 +2,27 @@
 
 -   [x] Cache Manager
 -   [x] JS doc setup?
--   [ ] Navigation
+-   [x] Navigation
+-   [x] settings, change image size
+-   [x] multiple images per row
+-   [x] image renderer
+
+-   [x] make constants a class for methods
+-   [x] make camera a class for methods
+-   [ ] figure out css sizes + animation snyc
+-   [ ] get KBM interaction set up
+-   [ ] get mouse wheel interaction set up
+-   [ ] get scroll bar interaction set up
+-   [ ] get mobile interaction set up
+-   [ ] task stack...?
+-   [ ] react rendering fix
+-   [ ] sitemap with pages
+-   [ ] url pages? url share?
+-   [ ] scroll images...?
 -   [ ] SVG
+-   [ ] settings menu
 -   [ ] write up
--   [ ] write up
--   [ ] preset iamges
--   [ ] settings, change image size
--   [ ] multiple images per row?
--   [ ] weird css size
--   [ ] img alts...
+-   [ ] web styles
 
 # links
 
