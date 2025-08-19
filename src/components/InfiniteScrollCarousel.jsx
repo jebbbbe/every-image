@@ -26,9 +26,18 @@ function InfiniteScrollCarousel() {
 
         const camera = {
             scrollPercentage: Number(constants.startRow / constants.absoluteMax),
-            index: constants.startRow,
+            position: constants.startRow,
             maxOnscreenImages: 4,
             imagesPerRow: 3,
+        }
+        function percentToBigIntRange(p = camera.scrollPercentage) {
+            return (BigInt(Math.floor(p * 10_000_000_000)) * constants.absoluteMax) / 10_000_000_000n
+        }
+        function bigIntToPercent(numerator = camera.index, denominator = camera.absoluteMax, k = constants.absoluteMaxBitLength) {
+            const shift = k > 53 ? BigInt(k - 53) : 0n
+            const numScaled = Number(numerator >> shift)
+            const denScaled = Number(denominator >> shift)
+            return numScaled / denScaled
         }
 
         updateCarousel()
@@ -40,14 +49,15 @@ function InfiniteScrollCarousel() {
             pct = (pct * repeat) % 1
             camera.scrollPercentage = pct
             track.style.animationDelay = `-${(camera.scrollPercentage * durationSec).toFixed(3)}s`
-            // console.log(camera)
+            camera.index = percentToBigIntRange()
         }
 
         // Enqueue image generation
         for (let i = 0; i < constants.maxActiveImg; i++) {
             // const imageIndex = i; // error causer
             // const imageIndex = BigInt(i);
-            const imageIndex = randomBigInt()
+            // const imageIndex = randomBigInt()
+            const imageIndex = BigInt(i) + camera.index
             enqueueIndex(i, imageIndex)
         }
         console.log("__________")
@@ -60,11 +70,31 @@ function InfiniteScrollCarousel() {
         }
 
         // Interaction
+        window.scrollAppTo = scrollAppTo
         function scrollAppTo(num) {
+            if (typeof num === "number") {
+                // Coerce  to BigInt if not a percentage
+                if (num > 1) {
+                    num = BigInt(num)
+                }
+            }
             if (typeof num === "bigint") {
-                // scroll as index
+                // scroll as Int
+                camera.index = num
+                camera.scrollPercentage = bigIntToPercent()
+
+                for (let i = 0; i < constants.maxActiveImg; i++) {
+                    const imageIndex = camera.index
+                    enqueueIndex(i, imageIndex)
+                }
             } else {
                 // scroll as percentage
+                camera.scrollPercentage = num
+                camera.index = percentToBigIntRange()
+                for (let i = 0; i < constants.maxActiveImg; i++) {
+                    const imageIndex = camera.index
+                    enqueueIndex(i, imageIndex)
+                }
             }
         }
         let ticking = false
@@ -73,7 +103,6 @@ function InfiniteScrollCarousel() {
             if (!ticking) {
                 window.requestAnimationFrame(() => {
                     updateCarousel()
-
                     ticking = false
                 })
                 /*
@@ -83,12 +112,25 @@ function InfiniteScrollCarousel() {
                     enqueueIndex(i, tmpNum)
                 }
                 */
+
+                // for (let i = 0; i < constants.maxActiveImg; i++) {
+                //     const imageIndex = BigInt(i) + camera.index
+                //     enqueueIndex(i, imageIndex)
+                // }
+                console.log(camera.index)
+                for (let i = 0; i < constants.maxActiveImg; i++) {
+                    const imageIndex = camera.index
+                    enqueueIndex(i, imageIndex)
+                }
             }
         }
 
-        window.addEventListener("wheel", onWheel)
-        function onWheel() {
+        window.addEventListener("wheel", onWheel, { passive: false })
+        function onWheel(e) {
+            // e.preventDefault()
+            // console.log(e)
             console.log("wheel")
+            // onScroll()
         }
         // reduceWheelScroll(0.2)
         function reduceWheelScroll(factor = 0.2) {
@@ -105,8 +147,15 @@ function InfiniteScrollCarousel() {
             )
         }
 
+        // touch events...
+        window.addEventListener("touchmove", onTouchmove, { passive: false })
+        function onTouchmove(e) {
+            e.preventDefault()
+            // console.log(e);
+        }
+
         // Keyboard
-        window.addEventListener("keydown", onKeyDown)
+        window.addEventListener("keydown", onKeyDown, { passive: false })
         function onKeyDown(e) {
             switch (e.key) {
                 case "ArrowRight":
@@ -192,6 +241,21 @@ function InfiniteScrollCarousel() {
                 return next
             })
 
+            // src sketch
+            // const srcVal = srcCollection.get(imageIndex)
+            // if ( srcVal !== undefined ) {
+            //     setBlobURLs((bu) => {
+            //         const next = [...bu]
+            //         next[rowIndex] = srcVal
+            //         return next
+            //     })
+            //     setLoading((load) => {
+            //         const next = [...load]
+            //         next[rowIndex] = false
+            //         return next
+            //     })
+            // }
+
             queue
                 .enqueue(imageIndex, async (signal) => {
                     // const data = randomImageData(); // testing
@@ -203,15 +267,19 @@ function InfiniteScrollCarousel() {
                     return url
                 })
                 .then((url) => {
+                    // testing camera updates.. prob need a stack as well...
+                    // const range = 1_000_000n
+                    // const diff = camera.index - imageIndex
+                    // if(  diff < -range || range < diff ){
+                    //     console.log("no flickr")
+                    //     return
+                    // }
                     setBlobURLs((bu) => {
                         const next = [...bu]
                         next[rowIndex] = url
                         // next[rowIndex] = "https://picsum.photos/32/32"
                         return next
                     })
-                })
-                .finally(() => {
-                    // skip step when url null flag is implementeds
                     setLoading((load) => {
                         const next = [...load]
                         next[rowIndex] = false
@@ -243,7 +311,7 @@ function InfiniteScrollCarousel() {
 
     return (
         /*
-        this seems sloe, doesnt react have to go over the entire loop everythime? even if no changes are made...?
+        this seems sloq, doesnt react have to go over the entire loop everytime? even if no changes are made...?
         */
         <>
             <div className="carousel">
