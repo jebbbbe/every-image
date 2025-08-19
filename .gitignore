@@ -22,3 +22,8 @@ tmp
 *.njsproj
 *.sln
 *.sw?
+
+# Img
+*.png
+*.jpg
+*.jpeg
