@@ -16,6 +16,12 @@
 // const MAX_ENTRIES = Number(MAX_STORAGE_BYTES / BYTES_PER_IMAGE);
 // const cache = new CacheManager(MAX_ENTRIES);
 
+// what do do about overwritten urls?
+// we want to specify some urls as strings instead of bloburls.
+// these shouldnt take up as much memory as the blob url images
+// do we need to even worry about removal?
+// maybe jsut have a seperate map before enqueueing new iamges for generation?
+
 export default class CacheManager {
     /**
      * @param {number} maxEntries - maximum number of images to cache

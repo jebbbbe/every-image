@@ -1,4 +1,5 @@
-import CacheManager from "./CacheManager"
+// i think we will need a stack for faster scroll bar interaciton? 
+// waiting oon the queue works for smaller scroll interacitons (KBM, MOUSEWHEEL) but for scrollign the queue can easily explode and not load the current image fast enough. 
 const verbose = false
 /**
  * Concurrency-limited queue for generating and caching Blob URLs.
