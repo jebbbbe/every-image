@@ -5,6 +5,12 @@ export class ScrollCamera {
         this.position = constants.startRow
         this.scrollPercentage = Number(constants.startRow / constants.absoluteMax)
         this.maxOnscreenImages = 4
+        try{ // try to disable scroll restoration
+            history.scrollRestoration = "manual";
+        }catch(e){
+
+        }
+
     }
     updateScroll(p){
         this.scrollPercentage = p

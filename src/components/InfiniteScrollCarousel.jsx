@@ -15,17 +15,17 @@ function InfiniteScrollCarousel() {
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
 
     useEffect(() => {
-        const cache = new CacheManager(constants.maxEntries)
-        // const queue = new ImageTaskQueue({ maxConcurrency: navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4, cacheManager: cache });
-        const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
-        const track = trackRef.current
 
         const rootStyles = getComputedStyle(document.documentElement)
         const animTimeStr = rootStyles.getPropertyValue("--animation-time").trim()
         const durationSec = parseFloat(animTimeStr)
+        const track = trackRef.current
         track.style.animationPlayState = "paused"
 
         const camera = new ScrollCamera()
+        const cache = new CacheManager(constants.maxEntries)
+        const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
+
 
         updateCarousel()
         function updateCarousel() {
@@ -206,7 +206,7 @@ function InfiniteScrollCarousel() {
                     camera.updatePosition(camera.position + 30n)
                     break
                 case "End":
-                    camera.updatePosition(constants.absoluteMax - constants.maxActiveImg)
+                    camera.updatePosition(constants.absoluteMax - BigInt(constants.maxActiveImg))
                     break
                 case "F11":
                     // e.preventDefault()
@@ -224,7 +224,9 @@ function InfiniteScrollCarousel() {
             //imageIndex BigInt
             // console.log(cache.get(imageIndex))
             // chould we see if the blob is cached first then return...?
-
+            if(rowIndex === 0){ // some type of error here?
+                console.log( "cache", cache.get(imageIndex))
+            }
             setLoading((load) => {
                 const next = [...load]
                 next[rowIndex] = true

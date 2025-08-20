@@ -15,7 +15,7 @@ class settingsManager {
         this.imageHeight = 32
         this.imageAspect = 1
         this.channelFormat = channelFormats.rgb
-        this.absoluteMin = 0
+        this.absoluteMin = 0n
         this.absoluteMax = BigInt(channelFormats.rgb) ** BigInt(32 * 32) - 1n // 256^(3(32*32)) === 2^(24(32*32)) === 2^24576
         this.absoluteMaxBitLength = 24576 // this might need to be a big int at some point
 
