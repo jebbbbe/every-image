@@ -26,15 +26,6 @@ function InfiniteScrollCarousel() {
         track.style.animationPlayState = "paused"
 
         const camera = new ScrollCamera()
-        function percentToBigIntRange(p = camera.scrollPercentage) {
-            return (BigInt(Math.floor(p * 10_000_000_000)) * constants.absoluteMax) / 10_000_000_000n
-        }
-        function bigIntToPercent(numerator = camera.position, denominator = constants.absoluteMax, k = constants.absoluteMaxBitLength) {
-            const shift = k > 53 ? BigInt(k - 53) : 0n
-            const numScaled = Number(numerator >> shift)
-            const denScaled = Number(denominator >> shift)
-            return numScaled / denScaled
-        }
 
         updateCarousel()
         function updateCarousel() {
@@ -47,16 +38,16 @@ function InfiniteScrollCarousel() {
             track.style.animationDelay = `-${(camera.scrollPercentage * durationSec).toFixed(3)}s`
         }
 
-        // Enqueue image generation
-        for (let i = 0; i < constants.maxActiveImg; i++) {
-            // const imageIndex = i; // error causer
-            // const imageIndex = BigInt(i);
-            // const imageIndex = randomBigInt()
-            const imageIndex = BigInt(i) + camera.position
-            enqueueIndex(i, imageIndex)
+        resetActiveImgQueue()
+        function resetActiveImgQueue() {
+            for (let i = 0; i < constants.maxActiveImg; i++) {
+                // const imageIndex = i; // error causer
+                // const imageIndex = BigInt(i);
+                // const imageIndex = randomBigInt()
+                const imageIndex = BigInt(i) + camera.position
+                enqueueIndex(i, imageIndex)
+            }
         }
-        console.log("__________")
-
         //window
         resize()
         window.addEventListener("resize", resize)
@@ -91,6 +82,7 @@ function InfiniteScrollCarousel() {
                 }
             }
         }
+
         let ticking = false
         window.addEventListener("scroll", onScroll)
         function onScroll() {
@@ -151,6 +143,7 @@ function InfiniteScrollCarousel() {
         // Keyboard
         window.addEventListener("keydown", onKeyDown, { passive: false })
         function onKeyDown(e) {
+            e.preventDefault()
             switch (e.key) {
                 case "ArrowRight":
                     enqueueIndex(0, randomBigInt())
@@ -187,6 +180,7 @@ function InfiniteScrollCarousel() {
                         return next
                     })
                     enqueueIndex(3, 0n)
+                    return
                     break
                 case "ArrowLeft":
                     for (let i = 0; i < constants.maxActiveImg; i++) {
@@ -194,24 +188,25 @@ function InfiniteScrollCarousel() {
                         const imageIndex = randomBigInt()
                         enqueueIndex(i, imageIndex)
                     }
+                    return
                     break
                 case "ArrowUp":
-                    // pos = camera.position - 1
+                    camera.updatePosition(camera.position - BigInt(constants.rowCount))
                     break
                 case "PageUp":
-                    // pos = camera.position - camera.visibleIndex.curr + 1
+                    camera.updatePosition(camera.position - 30n)
                     break
                 case "Home":
-                    // pos = constants.absoluteMin
+                    camera.updatePosition(constants.absoluteMin)
                     break
                 case "ArrowDown":
-                    // pos = camera.position + 1
+                    camera.updatePosition(camera.position + BigInt(constants.rowCount) )
                     break
                 case "PageDown":
-                    // pos = camera.position + camera.visibleIndex.curr - 1
+                    camera.updatePosition(camera.position + 30n)
                     break
                 case "End":
-                    // pos = constants.absoluteMax
+                    camera.updatePosition(constants.absoluteMax - constants.maxActiveImg)
                     break
                 case "F11":
                     // e.preventDefault()
@@ -220,6 +215,7 @@ function InfiniteScrollCarousel() {
                 default:
                     return
             }
+            resetActiveImgQueue()
         }
 
         // Send image to queue
