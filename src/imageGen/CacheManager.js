@@ -68,10 +68,20 @@ export default class CacheManager {
     }
 
     /**
+     * add a url to the cache
+     * @param {bigint} key
+     * @param {string} url - img URL
+     */
+    putString(key, urlString) {
+        this.map.set(key, urlString)
+        // Evict LRU entries - skip this, we only will add strings on the start, well before needing to delete anything
+    }
+
+    /**
      * Check if entry in cache
      * @param {bigint} key
      */
-    has(key){
+    has(key) {
         return this.map.has(key)
     }
 

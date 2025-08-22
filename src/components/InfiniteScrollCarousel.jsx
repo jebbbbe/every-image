@@ -24,6 +24,14 @@ function InfiniteScrollCarousel() {
 
         const camera = new ScrollCamera()
         const cache = new CacheManager(constants.maxEntries)
+        initCache()
+        function initCache() {
+            cache.putString(0n, "./rendered/output_1.png")
+            cache.putString(1n, "./rendered/output_2.png")
+            cache.putString(2n, "./rendered/output_3.png")
+            cache.putString(3n, "./rendered/output_4.png")
+            cache.putString(4n, "https://picsum.photos/32/32")
+        }
         const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
 
 
