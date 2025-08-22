@@ -2,6 +2,7 @@ import "./ImageItem.css"
 import LoadingSkeleton from "../loader/LoadingSkeleton.jsx"
 import React, { useEffect, useRef, useState } from "react"
 
+const verbose = false;
 const statusLoading = "loading"
 const statusLoaded = "loaded"
 const statusError = "error"
@@ -24,10 +25,12 @@ function ImageItem({ src = undefined, alt = undefined, blobLoading = true, index
         */
     }, [src, blobLoading])
 
-    useEffect(() => {
-        // set to loading when src changes
-        console.log(index, staus)
-    }, [staus])
+    if(verbose){
+        useEffect(() => {
+            // set to loading when src changes
+            console.log(index, staus)
+        }, [staus])
+    }
 
     let loaderClass = ""
     // let loaderClass = "is-hidden"
