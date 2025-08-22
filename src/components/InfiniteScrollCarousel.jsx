@@ -15,7 +15,7 @@ function InfiniteScrollCarousel() {
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
 
     useEffect(() => {
-
+        
         const rootStyles = getComputedStyle(document.documentElement)
         const animTimeStr = rootStyles.getPropertyValue("--animation-time").trim()
         const durationSec = parseFloat(animTimeStr)
@@ -228,62 +228,39 @@ function InfiniteScrollCarousel() {
 
         // Send image to queue
         function enqueueIndex(rowIndex, imageIndex) {
-            //rowIndex Number
-            //imageIndex BigInt
-            // console.log(cache.get(imageIndex))
-            // chould we see if the blob is cached first then return...?
-            if(rowIndex === 0){ // some type of error here?
-                console.log( "cache", cache.get(imageIndex))
+            // check cache for URl
+            const cached = cache.get(imageIndex)
+            if (cached !== undefined) {
+                setBlobURLs((bu) => {
+                    const next = [...bu]
+                    next[rowIndex] = cached
+                    return next
+                })
+                setLoading((load) => {
+                    const next = [...load]
+                    next[rowIndex] = false
+                    return next
+                })
+                return
             }
+
+            // set img component to loading
             setLoading((load) => {
                 const next = [...load]
                 next[rowIndex] = true
                 return next
             })
 
-            // src sketch
-            // const srcVal = srcCollection.get(imageIndex)
-            // if ( srcVal !== undefined ) {
-            //     setBlobURLs((bu) => {
-            //         const next = [...bu]
-            //         next[rowIndex] = srcVal
-            //         return next
-            //     })
-            //     setLoading((load) => {
-            //         const next = [...load]
-            //         next[rowIndex] = false
-            //         return next
-            //     })
-            // }
-
             queue
                 .enqueue(imageIndex, async (signal) => {
                     // const data = randomImageData(); // testing
                     // const data = bigIntToImageData();
                     const data = bigIntToImageData(imageIndex) // LOOK FUNNY BECAUSE OF RANDOMNESS...HAHA
-
                     const url = await imageDataToBlobURL(data)
                     // await delay(100) // testing
                     return url
                 })
                 .then((url) => {
-                    // console.log("HERE")
-                    // console.log(camera.position.toString())
-                    // console.log(imageIndex.toString())
-                    // console.log(Math.abs(Number(camera.position - imageIndex)))
-                    // console.log(rowIndex)
-                    // if(Math.abs(Number(camera.position - imageIndex)) !== rowIndex){
-                    //     console.error("stale")
-                    //     return
-                    // }
-
-                    // testing camera updates.. prob need a stack as well...
-                    // const range = 1_000_000n
-                    // const diff = camera.position - imageIndex
-                    // if(  diff < -range || range < diff ){
-                    //     console.log("no flickr")
-                    //     return
-                    // }
                     setBlobURLs((bu) => {
                         const next = [...bu]
                         next[rowIndex] = url
