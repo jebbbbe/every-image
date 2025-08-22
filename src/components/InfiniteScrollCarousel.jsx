@@ -143,7 +143,6 @@ function InfiniteScrollCarousel() {
         // Keyboard
         window.addEventListener("keydown", onKeyDown, { passive: false })
         function onKeyDown(e) {
-            e.preventDefault()
             switch (e.key) {
                 case "ArrowRight":
                     enqueueIndex(0, randomBigInt())
@@ -215,6 +214,7 @@ function InfiniteScrollCarousel() {
                 default:
                     return
             }
+            e.preventDefault()
             resetActiveImgQueue()
         }
 
@@ -259,6 +259,16 @@ function InfiniteScrollCarousel() {
                     return url
                 })
                 .then((url) => {
+                    // console.log("HERE")
+                    // console.log(camera.position.toString())
+                    // console.log(imageIndex.toString())
+                    // console.log(Math.abs(Number(camera.position - imageIndex)))
+                    // console.log(rowIndex)
+                    // if(Math.abs(Number(camera.position - imageIndex)) !== rowIndex){
+                    //     console.error("stale")
+                    //     return
+                    // }
+
                     // testing camera updates.. prob need a stack as well...
                     // const range = 1_000_000n
                     // const diff = camera.position - imageIndex
