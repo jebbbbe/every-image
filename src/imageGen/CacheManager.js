@@ -68,6 +68,14 @@ export default class CacheManager {
     }
 
     /**
+     * Check if entry in cache
+     * @param {bigint} key
+     */
+    has(key){
+        return this.map.has(key)
+    }
+
+    /**
      * Remove one entry and revoke its Blob URL.
      * @param {bigint} key
      */
