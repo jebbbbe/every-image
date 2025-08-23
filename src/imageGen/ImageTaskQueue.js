@@ -1,8 +1,7 @@
-// i think we will need a stack for faster scroll bar interaciton? 
-// waiting oon the queue works for smaller scroll interacitons (KBM, MOUSEWHEEL) but for scrollign the queue can easily explode and not load the current image fast enough. 
-const verbose = false
+const verbose = true
 /**
  * Concurrency-limited queue for generating and caching Blob URLs.
+ * primary and secondary queue for snappy interaction
  */
 export default class ImageTaskQueue {
     /**
@@ -23,28 +22,30 @@ export default class ImageTaskQueue {
     /**
      * Enqueue an image-generation task, or return a cached URL.
      * @param {bigint} index
-     * @param {(signal: AbortSignal) => Promise<Blob>} generateBlobFn
-     * @returns {Promise<string>}
+     * @param {() => Promise<Blob|any>} generateBlob  // produces the data that cache.put expects (often a Blob)
+     * @param {(url: string, index: bigint) => void|Promise<void>} updateUI  // only called for PRIMARY runs
+     * @returns {Promise<string>} resolves to the final cached URL
      */
-    enqueue(index, generateBlobFn, cacheUpdateFn) {
-        // Return cached URL if available
-        const cached = this.cache.get(index)
-        if (cached) return Promise.resolve(cached)
+    enqueue(index, generateBlob, updateUI) {
+        // Return cached URL if available, we always do this fisrt ouside of this call
+        // const cached = this.cache.get(index)
+        // if (cached) return Promise.resolve(cached)
 
         // If already pending, chain onto existing promise
         if (this.resolveMap.has(index)) {
             return new Promise((resolve) => {
                 const prevResolve = this.resolveMap.get(index)
                 this.resolveMap.set(index, (url) => {
-                    prevResolve(url)
+                    if (prevResolve) prevResolve(url)
                     resolve(url)
                 })
             })
         }
 
+        // Otherwise enqueue a new primary task
         const promise = new Promise((resolve, reject) => {
             this.resolveMap.set(index, resolve)
-            this.primaryQueue.push({ index: index, generate: generateBlobFn, reject })
+            this.primaryQueue.push({ index, generateBlob, updateUI, reject })
             this._next()
         })
 
@@ -52,10 +53,20 @@ export default class ImageTaskQueue {
     }
 
     /**
-     * move Primary tasks to secondary queue with cahce update only fn
+     * Move all primary tasks to secondary; when they run, they will NOT call updateUI.
      */
-    clearPrimaryQueue(){
-
+    clearPrimaryQueue() {
+        if (this.primaryQueue.length === 0) return
+        while (this.primaryQueue.length) {
+            const t = this.primaryQueue.shift()
+            if (!t) break
+            this.secondaryQueue.push(t)
+        }
+        if(verbose){
+            console.log("clearPrimaryQueue", )
+            console.log("primary: ", this.primaryQueue.length )
+            console.log("secondary: ", this.secondaryQueue.length)
+        }
     }
 
     /**
@@ -63,18 +74,27 @@ export default class ImageTaskQueue {
      */
     _next() {
         if (this.activeCount >= this.maxConcurrency) return
-        const task = this.primaryQueue.shift()
+
+        const usePrimary = this.primaryQueue.length > 0
+        const task = usePrimary ? this.primaryQueue.shift() : this.secondaryQueue.shift()
         if (!task) return
 
         this.activeCount++
-        const { index, generate, reject } = task
-        verbose ?? console.log("task", task)
-        // console.log(`Starting task ${index}, activeCount is now`, this.activeCount);
-        generate()
+        const { index, generateBlob, updateUI, reject } = task
+
+        if(verbose){
+            const lane = usePrimary ? "primary" : "secondary"
+            console.log("task", { index, lane })
+        }
+
+        generateBlob()
             .then((url) => {
                 this.cache.put(index, url)
                 const resolve = this.resolveMap.get(index)
                 if (resolve) resolve(url)
+                if(usePrimary){
+                    updateUI(url)
+                }
             })
             .catch((err) => {
                 if (reject) reject(err)

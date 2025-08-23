@@ -15,7 +15,6 @@ function InfiniteScrollCarousel() {
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
 
     useEffect(() => {
-        
         const rootStyles = getComputedStyle(document.documentElement)
         const animTimeStr = rootStyles.getPropertyValue("--animation-time").trim()
         const durationSec = parseFloat(animTimeStr)
@@ -34,7 +33,6 @@ function InfiniteScrollCarousel() {
         }
         const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
 
-
         updateCarousel()
         function updateCarousel() {
             const scrollTop = window.scrollY
@@ -48,6 +46,7 @@ function InfiniteScrollCarousel() {
 
         resetActiveImgQueue()
         function resetActiveImgQueue() {
+            queue.clearPrimaryQueue()
             for (let i = 0; i < constants.maxActiveImg; i++) {
                 // const imageIndex = i; // error causer
                 // const imageIndex = BigInt(i);
@@ -111,7 +110,8 @@ function InfiniteScrollCarousel() {
                 //     const imageIndex = BigInt(i) + camera.position
                 //     enqueueIndex(i, imageIndex)
                 // }
-                console.log(camera.position)
+                // console.log(camera.position)
+                resetActiveImgQueue()
                 for (let i = 0; i < constants.maxActiveImg; i++) {
                     const imageIndex = camera.position
                     enqueueIndex(i, imageIndex)
@@ -207,7 +207,7 @@ function InfiniteScrollCarousel() {
                     camera.updatePosition(constants.absoluteMin)
                     break
                 case "ArrowDown":
-                    camera.updatePosition(camera.position + BigInt(constants.rowCount) )
+                    camera.updatePosition(camera.position + BigInt(constants.rowCount))
                     break
                 case "PageDown":
                     camera.updatePosition(camera.position + 30n)
@@ -251,20 +251,17 @@ function InfiniteScrollCarousel() {
                 return next
             })
 
-            queue
-                .enqueue(imageIndex, async (signal) => {
-                    // const data = randomImageData(); // testing
-                    // const data = bigIntToImageData();
-                    const data = bigIntToImageData(imageIndex) // LOOK FUNNY BECAUSE OF RANDOMNESS...HAHA
-                    const url = await imageDataToBlobURL(data)
-                    // await delay(100) // testing
-                    return url
-                })
-                .then((url) => {
+            queue.enqueue(
+                imageIndex,
+                async () => {
+                    const data = bigIntToImageData(imageIndex)
+                    // await delay(1000)
+                    return imageDataToBlobURL(data)
+                },
+                (url) => {
                     setBlobURLs((bu) => {
                         const next = [...bu]
                         next[rowIndex] = url
-                        // next[rowIndex] = "https://picsum.photos/32/32"
                         return next
                     })
                     setLoading((load) => {
@@ -272,7 +269,8 @@ function InfiniteScrollCarousel() {
                         next[rowIndex] = false
                         return next
                     })
-                })
+                }
+            )
         }
 
         function delay(ms) {
