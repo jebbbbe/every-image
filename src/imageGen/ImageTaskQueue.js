@@ -1,4 +1,4 @@
-const verbose = true
+const verbose = !true
 /**
  * Concurrency-limited queue for generating and caching Blob URLs.
  * primary and secondary queue for snappy interaction
@@ -43,9 +43,10 @@ export default class ImageTaskQueue {
         }
 
         // Otherwise enqueue a new primary task
+        const isPrimary = true
         const promise = new Promise((resolve, reject) => {
             this.resolveMap.set(index, resolve)
-            this.primaryQueue.push({ index, generateBlob, updateUI, reject })
+            this.primaryQueue.push({ index, isPrimary, generateBlob, updateUI, reject, })
             this._next()
         })
 
@@ -60,6 +61,8 @@ export default class ImageTaskQueue {
         while (this.primaryQueue.length) {
             const t = this.primaryQueue.shift()
             if (!t) break
+            t.isPrimary = false
+            console.log(t)
             this.secondaryQueue.push(t)
         }
         if(verbose){
@@ -67,6 +70,7 @@ export default class ImageTaskQueue {
             console.log("primary: ", this.primaryQueue.length )
             console.log("secondary: ", this.secondaryQueue.length)
         }
+        debugger
     }
 
     /**

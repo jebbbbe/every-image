@@ -6,7 +6,7 @@ export const channelFormats = {
 class settingsManager {
     constructor() {
         this.startRow = 0n
-        this.rowCount = 20
+        this.rowCount = 10
         this.colCount = 2
         this.maxActiveImg = 20
         this.maxImgElem = 100 // dont update...?

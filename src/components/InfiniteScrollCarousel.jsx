@@ -11,45 +11,41 @@ import { ScrollCamera } from "../camera"
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null)
+    const dummyRef = useRef(null)
     const [blobURLs, setBlobURLs] = useState(Array(constants.maxImgElem).fill(null)) // Store URLs for  slides
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
 
     useEffect(() => {
-        const rootStyles = getComputedStyle(document.documentElement)
-        const animTimeStr = rootStyles.getPropertyValue("--animation-time").trim()
-        const durationSec = parseFloat(animTimeStr)
-        const track = trackRef.current
-        track.style.animationPlayState = "paused"
-
-        const camera = new ScrollCamera()
+        const camera = new ScrollCamera(trackRef.current, dummyRef.current)
         const cache = new CacheManager(constants.maxEntries)
+
         initCache()
         function initCache() {
             cache.putString(0n, "./rendered/output_1.png")
-            cache.putString(1n, "./rendered/output_2.png")
-            cache.putString(2n, "./rendered/output_3.png")
-            cache.putString(3n, "./rendered/output_4.png")
-            cache.putString(4n, "https://picsum.photos/32/32")
+            // cache.putString(1n, "./rendered/output_2.png")
+            // cache.putString(2n, "./rendered/output_3.png")
+            // cache.putString(3n, "./rendered/output_4.png")
+            cache.putString(18n, "https://picsum.photos/32/32")
+            cache.putString(19n, "https://picsum.photos/32/32")
         }
         const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
 
         updateCarousel()
         function updateCarousel() {
+            const currTrack = trackRef.current
             const scrollTop = window.scrollY
             const docHeight = document.documentElement.scrollHeight - window.innerHeight
             let pct = docHeight > 0 ? scrollTop / docHeight : 0
             const repeat = 1_000_000
             pct = (pct * repeat) % 1
             camera.updateScroll(pct)
-            track.style.animationDelay = `-${(camera.scrollPercentage * durationSec).toFixed(3)}s`
+            // currTrack.style.animationDelay = `-${camera.scrollPercentage.toFixed(3)}s`
         }
 
         resetActiveImgQueue()
         function resetActiveImgQueue() {
             queue.clearPrimaryQueue()
             for (let i = 0; i < constants.maxActiveImg; i++) {
-                // const imageIndex = i; // error causer
-                // const imageIndex = BigInt(i);
                 // const imageIndex = randomBigInt()
                 const imageIndex = BigInt(i) + camera.position
                 enqueueIndex(i, imageIndex)
@@ -57,9 +53,9 @@ function InfiniteScrollCarousel() {
         }
         //window
         resize()
-        window.addEventListener("resize", resize)
+        // window.addEventListener("resize", resize)
         function resize() {
-            console.log("resize")
+            camera.resize()
         }
 
         // Interaction
@@ -90,55 +86,33 @@ function InfiniteScrollCarousel() {
             }
         }
 
-        let ticking = false
         window.addEventListener("scroll", onScroll)
         function onScroll() {
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    updateCarousel()
-                    ticking = false
-                })
-                /*
-                const tmpNum = getNearestImgFromPercent(camera.scrollPercentage)
-                for (let i = 0; i < constants.maxActiveImg; i++) {
-                    // const imageIndex = BigInt(i)
-                    enqueueIndex(i, tmpNum)
-                }
-                */
-
-                // for (let i = 0; i < constants.maxActiveImg; i++) {
-                //     const imageIndex = BigInt(i) + camera.position
-                //     enqueueIndex(i, imageIndex)
-                // }
-                // console.log(camera.position)
-                resetActiveImgQueue()
-                for (let i = 0; i < constants.maxActiveImg; i++) {
-                    const imageIndex = camera.position
-                    enqueueIndex(i, imageIndex)
-                }
+            updateCarousel()
+            resetActiveImgQueue()
+            for (let i = 0; i < constants.maxActiveImg; i++) {
+                const imageIndex = camera.position
+                enqueueIndex(i, imageIndex)
             }
         }
 
+        let ctrlPressed = false
         window.addEventListener("wheel", onWheel, { passive: false })
         function onWheel(e) {
-            // e.preventDefault()
-            // console.log(e)
-            console.log("wheel")
-            // onScroll()
-        }
-        // reduceWheelScroll(0.2)
-        function reduceWheelScroll(factor = 0.2) {
-            window.addEventListener(
-                "wheel",
-                (e) => {
-                    e.preventDefault()
-                    window.scrollBy({
-                        top: e.deltaY * factor,
-                        left: e.deltaX * factor,
-                    })
-                },
-                { passive: false }
-            )
+            if (ctrlPressed) return
+            e.preventDefault()
+            const enqueueView = camera.processWheelEvent(e)
+            if(!enqueueView)return; // imgs alread rendered in view so we can exit
+
+            // // updateCarousel()
+            // camera.updatePosition(camera.position + 1n)
+
+            // resetActiveImgQueue()
+            // for (let i = 0; i < constants.maxActiveImg; i++) {
+            //     const imageIndex = camera.position
+            //     enqueueIndex(i, imageIndex)
+            // }
+            // console.log(camera.position)
         }
 
         // touch events...
@@ -215,15 +189,27 @@ function InfiniteScrollCarousel() {
                 case "End":
                     camera.updatePosition(constants.absoluteMax - BigInt(constants.maxActiveImg))
                     break
-                case "F11":
-                    // e.preventDefault()
-                    // toggleFullscreen.fn()
+                case "Control":
+                    ctrlPressed = true
                     break
+                case "F11":
+                    ctrlPressed
+                default:
+                    console.log(e.key)
+                    return
+            }
+            resetActiveImgQueue()
+            e.preventDefault()
+        }
+
+        window.addEventListener("keyup", onKeyUp, { passive: false })
+        function onKeyUp(e) {
+            switch (e.key) {
+                case "Control":
+                    ctrlPressed = false
                 default:
                     return
             }
-            e.preventDefault()
-            resetActiveImgQueue()
         }
 
         // Send image to queue
@@ -255,7 +241,7 @@ function InfiniteScrollCarousel() {
                 imageIndex,
                 async () => {
                     const data = bigIntToImageData(imageIndex)
-                    // await delay(1000)
+                    await delay(500 * Math.random())
                     return imageDataToBlobURL(data)
                 },
                 (url) => {
@@ -288,6 +274,7 @@ function InfiniteScrollCarousel() {
             window.removeEventListener("scroll", onScroll)
             window.removeEventListener("wheel", onWheel)
             window.removeEventListener("keydown", onKeyDown)
+            window.removeEventListener("keyup", onKeyUp)
             window.addEventListener("resize", resize)
             queue.clear()
             window.settings = {}
@@ -303,6 +290,7 @@ function InfiniteScrollCarousel() {
                 <div className="carousel-track" ref={trackRef}>
                     {Array.from({ length: constants.rowCount }, (_, i) => (
                         <div className="carousel-slide" key={i}>
+                        <a>{i}</a>
                             {Array.from({ length: constants.colCount }, (_, j) => {
                                 const idx = i * constants.colCount + j
                                 return <ImageItem key={idx} src={blobURLs[idx]} alt={`Slide ${idx}`} blobLoading={loading[idx]} index={idx} />
@@ -311,7 +299,7 @@ function InfiniteScrollCarousel() {
                     ))}
                 </div>
             </div>
-            <div className="dummy" />
+            <div className="dummy" ref={dummyRef} />
         </>
     )
 }
