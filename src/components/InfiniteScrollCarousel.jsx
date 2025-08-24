@@ -45,6 +45,7 @@ function InfiniteScrollCarousel() {
         resetActiveImgQueue()
         function resetActiveImgQueue() {
             queue.clearPrimaryQueue()
+            // we must use the ccamera.trackIndex to determine bes starting point for generation here...
             for (let i = 0; i < constants.maxActiveImg; i++) {
                 // const imageIndex = randomBigInt()
                 const imageIndex = BigInt(i) + camera.position
@@ -96,12 +97,14 @@ function InfiniteScrollCarousel() {
             }
         }
 
+        // camera.processWheelEvent(2440) // DEBUG 
         let ctrlPressed = false
         window.addEventListener("wheel", onWheel, { passive: false })
         function onWheel(e) {
-            if (ctrlPressed) return
+            if (ctrlPressed) return // keep cntril + szoom behavior?
             e.preventDefault()
-            const enqueueView = camera.processWheelEvent(e)
+            if (e.deltaY === undefined) return
+            const enqueueView = camera.processWheelEvent(e.deltaY)
             if(!enqueueView)return; // imgs alread rendered in view so we can exit
 
             // // updateCarousel()

@@ -52,6 +52,8 @@ export class ScrollCamera {
         this.viewBounds.height = this.viewBounds.count * this.rowHeight
         this.viewBounds.usableRatio = this.viewBounds.height / this.trackHeight
 
+        // mmust increase constants.rowCount if not enough in view...
+
         console.log("")
         console.log(this.viewHeight)
         console.log(this.rowsInView)
@@ -89,33 +91,92 @@ export class ScrollCamera {
         this.track.style.animationDelay = `-${p.toFixed(3)}s`
     }
 
-    processWheelEvent(e) {
-        if (e.deltaY === undefined) return
-        // need logic for absolute min and max
-        const deltaYNeg = e.deltaY < 0
-        if (this.position === 0n && this.trackIndex === 0 && deltaYNeg) {
-            return
-        }
-        const indexDelta = 0;
+    processWheelEvent(deltaY) {
+        let positionShift = 0
+        /*
+            -1 
+            0
+            1
+        */
+        let trackScrollHeight = this.trackScrollHeight
+        let trackIndex = this.trackIndex
+
+
+        // from event deterrmine new height in range, adjust positionShift if we need to update the cameras position
+        trackScrollHeight += deltaY
+        if (trackScrollHeight < 0) positionShift = -1
+        if (trackScrollHeight > this.viewBounds.height) positionShift = 1
+        trackScrollHeight += this.viewBounds.height
+        // if (trackScrollHeight > 2 * this.viewBounds.height) positionShift = 1
+        trackScrollHeight %= this.viewBounds.height
+        //percent and new index
+        let p = trackScrollHeight / this.trackHeight
+        trackIndex = Math.floor((p * this.trackHeight) / this.rowHeight)
+
+        let indexDelta = 0
         let enqueueView = false
-        this.trackScrollHeight += e.deltaY
-        enqueueView ||= this.trackScrollHeight < 0
-        this.trackScrollHeight += this.viewBounds.height
-        enqueueView ||= this.trackScrollHeight > 2 * this.viewBounds.height
-        this.trackScrollHeight %= this.viewBounds.height
-        const p = this.trackScrollHeight / this.trackHeight
+        let delta = 0
 
-        const idx = Math.floor((p * this.trackHeight) / this.rowHeight)
-        this.trackIndex = idx
+        //TODO
+        // test with multi row deltas.
+        // test with multi view deltas like move 10000000 pixels
+        // simplify delta logic
+        if (positionShift === 0){
+            delta = trackIndex - this.trackIndex
+        }else if (positionShift === 1){
+            delta =  this.viewBounds.count - this.trackIndex + trackIndex
+        }else if (positionShift === -1){
+            delta =  -( this.viewBounds.count + trackIndex - this.trackIndex ) 
+        }
 
-        console.log(this.trackScrollHeight)
-        console.log(p)
-        console.log(idx, this.viewBounds.count)
+        let newPos = this.position + BigInt(delta)
+
+        console.log({
+            // p,
+            // h:this.trackScrollHeight,
+            e:deltaY,
+            i:trackIndex,
+            shift:positionShift,
+            delta,
+            newPos,
+        })
+
+
+        if (newPos < constants.absoluteMin) {
+            console.log("out of pos range")
+            trackScrollHeight = 0
+            p = trackScrollHeight / this.trackHeight
+            trackIndex = 0
+            newPos = 0n
+        }
+
+        
+        
+        this.trackScrollHeight = trackScrollHeight
+        this.trackIndex = trackIndex
+
+        this.updatePosition(newPos)
+        // console.log(this.position)
+
+
+
+        // console.log(this.trackScrollHeight)
+        // console.log(p)
+        // console.log(idx, this.viewBounds.count)
+
+        if (positionShift !== 0) {
+            enqueueView = true
+        }
 
         this.setTrackAnimationDelay(p)
-        if(enqueueView){
-            this.updatePosition(this.position + indexDelta)
+        if (enqueueView) {
+            this.updatePosition(this.position + BigInt(indexDelta))
         }
         return enqueueView // scrolling to outside current view
+    }
+
+    processScrollBarEvent(e) {
+        if (e.deltaY === undefined) return
+        const deltaY = e.deltaY
     }
 }
