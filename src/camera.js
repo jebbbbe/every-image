@@ -114,10 +114,8 @@ export class ScrollCamera {
             delta = slideIndex - this.slideIndex
         } else if (positionShift === 1) {
             delta = this.viewBounds.count - this.slideIndex + slideIndex
-            console.log(`${delta} = ${this.viewBounds.count} - ${this.slideIndex} + ${slideIndex}`)
         } else if (positionShift === -1) {
             delta = -(this.viewBounds.count - slideIndex + this.slideIndex)
-            console.log(`-(${this.viewBounds.count} - ${slideIndex} + ${this.slideIndex})`)
         }
 
         let newPos = this.position + BigInt(delta * constants.colCount)

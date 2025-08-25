@@ -102,8 +102,10 @@ function InfiniteScrollCarousel() {
             }
         }
 
-        const id = requestAnimationFrame(() => { // DEBUG
+        const id = requestAnimationFrame(() => {
+            // DEBUG
             // camera.processWheelEvent(350)
+            // camera.processWheelEvent(43*80)
         })
 
         let ctrlPressed = false
@@ -203,10 +205,16 @@ function InfiniteScrollCarousel() {
                     // camera.updatePosition(camera.position + BigInt(constants.rowCount))
                     break
                 case "PageUp":
-                    enqueueView = camera.processWheelEvent(-(camera.rowHeight * camera.rowsInView) - camera.getFloorTrackHeightDelta())
+                    console.log(camera.rowsInView)
+                    camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
+                    camera.updatePosition(camera.position - BigInt(camera.rowsInView))
+                    // enqueueView = camera.processWheelEvent(-(camera.rowHeight * camera.rowsInView) - camera.getFloorTrackHeightDelta())
                     break
                 case "PageDown":
-                    enqueueView = camera.processWheelEvent((camera.rowHeight * camera.rowsInView) - camera.getFloorTrackHeightDelta())
+                    console.log(camera.rowsInView)
+                    camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
+                    camera.updatePosition(camera.position + BigInt(camera.rowsInView))
+                    // enqueueView = camera.processWheelEvent((camera.rowHeight * camera.rowsInView) - camera.getFloorTrackHeightDelta())
                     break
                 case "Home":
                     camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
@@ -273,7 +281,7 @@ function InfiniteScrollCarousel() {
                 async () => {
                     const data = bigIntToImageData(imageIndex)
                     // await delay(500 * Math.random())
-                    await delay(500)
+                    // await delay(500)
                     return imageDataToBlobURL(data)
                 },
                 (url) => {

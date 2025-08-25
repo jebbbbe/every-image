@@ -17,7 +17,7 @@
     --icon-tray-height: 50px;
 
     /* carousel */
-    --row-height: 350px;
+    --row-height: 325px;
     --row-count: 10;
     /* e.g. 4× the total carousel height for plenty of scroll */
     --translate-y: calc(-1 * var(--row-count) * var(--row-height));
