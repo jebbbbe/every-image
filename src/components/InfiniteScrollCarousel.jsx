@@ -92,7 +92,7 @@ function InfiniteScrollCarousel() {
             updateCarousel()
             resetActiveImgQueue()
             for (let i = 0; i < constants.maxActiveImg; i++) {
-                let shift = camera.rowIndex + i
+                let shift = camera.slideIndex + i
                 if (shift > constants.maxActiveImg) {
                     shift -= constants.maxActiveImg
                 }
@@ -222,7 +222,9 @@ function InfiniteScrollCarousel() {
                     enqueueView = true
                     break
                 case "End":
-                    camera.updatePosition(constants.absoluteMax - BigInt(constants.maxActiveImg))
+                    camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
+                    camera.updatePosition(constants.absoluteMax - BigInt(camera.rowsInView))
+                    enqueueView = true
                     break
                 // other
                 case "Control":
@@ -235,9 +237,8 @@ function InfiniteScrollCarousel() {
                     return
             }
             if (enqueueView) {
-                let i = 1
+                resetActiveImgQueue()
             }
-            // resetActiveImgQueue()
             e.preventDefault()
         }
 
