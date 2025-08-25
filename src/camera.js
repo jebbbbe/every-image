@@ -4,7 +4,6 @@ export class ScrollCamera {
     constructor(track, dummy) {
         this.position = constants.startRow
         this.scrollPercentage = Number(constants.startRow / constants.absoluteMax)
-        this.maxOnscreenImages = 4
         try {
             // try to disable scroll restoration
             history.scrollRestoration = "manual"
@@ -12,7 +11,7 @@ export class ScrollCamera {
         this.track = track
         this.dummy = dummy
 
-        this.trackIndex = 0
+        this.slideIndex = 0
         this.trackScrollHeight = 0
 
         this.viewBounds = {
@@ -40,25 +39,17 @@ export class ScrollCamera {
         return numScaled / denScaled
     }
     resize() {
-        console.log("resize")
         this.viewHeight = this.getViewHeight()
         this.trackHeight = this.getTrackHeight()
         this.rowHeight = this.getRowHeight()
         this.dummyHeight = this.getDummyHeight()
 
         const rowCount = constants.rowCount
+        console.log({ rowCount })
         this.rowsInView = Math.ceil(this.viewHeight / this.rowHeight)
         this.viewBounds.count = rowCount - this.rowsInView
         this.viewBounds.height = this.viewBounds.count * this.rowHeight
         this.viewBounds.usableRatio = this.viewBounds.height / this.trackHeight
-
-        // mmust increase constants.rowCount if not enough in view...
-
-        console.log("")
-        console.log(this.viewHeight)
-        console.log(this.rowsInView)
-        console.log(rowCount)
-        console.log(this.viewBounds)
     }
 
     getViewHeight() {
@@ -88,44 +79,45 @@ export class ScrollCamera {
     }
     setTrackAnimationDelay(p) {
         // animation should run from 0 to 1 second
-        this.track.style.animationDelay = `-${p.toFixed(3)}s`
+        this.track.style.animationDelay = `-${p}s`
+    }
+
+    getFloorTrackHeightDelta() {
+        return this.trackScrollHeight - this.slideIndex * this.rowHeight
     }
 
     processWheelEvent(deltaY) {
         let positionShift = 0
-        /*
-            -1 
-            0
-            1
-        */
         let trackScrollHeight = this.trackScrollHeight
-        let trackIndex = this.trackIndex
+        let slideIndex = this.slideIndex
 
-        // from event deterrmine new height in range, adjust positionShift if we need to update the cameras position
+        // clamp
+        // const range = this.viewBounds.height
+        // const range = 1050
+        const range = this.trackHeight
+        deltaY = Math.min(deltaY, range)
+        deltaY = Math.max(deltaY, -range)
+
+        // from event deterrmine new height in range, adjust positionShift if we need to update the cam position
         trackScrollHeight += deltaY
         if (trackScrollHeight < 0) positionShift = -1
         if (trackScrollHeight > this.viewBounds.height) positionShift = 1
         trackScrollHeight += this.viewBounds.height
-        // if (trackScrollHeight > 2 * this.viewBounds.height) positionShift = 1
         trackScrollHeight %= this.viewBounds.height
+
         //percent and new index
         let p = trackScrollHeight / this.trackHeight
-        trackIndex = Math.floor((p * this.trackHeight) / this.rowHeight)
-
-        let indexDelta = 0
-        let enqueueView = false
+        slideIndex = Math.floor((p * this.trackHeight) / this.rowHeight)
         let delta = 0
 
-        //TODO
-        // test with multi row deltas.
-        // test with multi view deltas like move 10000000 pixels
-        // simplify delta logic
         if (positionShift === 0) {
-            delta = trackIndex - this.trackIndex
+            delta = slideIndex - this.slideIndex
         } else if (positionShift === 1) {
-            delta = this.viewBounds.count - this.trackIndex + trackIndex
+            delta = this.viewBounds.count - this.slideIndex + slideIndex
+            console.log(`${delta} = ${this.viewBounds.count} - ${this.slideIndex} + ${slideIndex}`)
         } else if (positionShift === -1) {
-            delta = -(this.viewBounds.count + trackIndex - this.trackIndex)
+            delta = -(this.viewBounds.count - slideIndex + this.slideIndex)
+            console.log(`-(${this.viewBounds.count} - ${slideIndex} + ${this.slideIndex})`)
         }
 
         let newPos = this.position + BigInt(delta * constants.colCount)
@@ -135,7 +127,7 @@ export class ScrollCamera {
             positionShift = 0
             trackScrollHeight = 0
             p = trackScrollHeight / this.trackHeight
-            trackIndex = 0
+            slideIndex = 0
             newPos = 0n
         }
 
@@ -143,31 +135,22 @@ export class ScrollCamera {
             // p,
             // h:this.trackScrollHeight,
             e: deltaY,
-            i: trackIndex,
+            i: slideIndex,
             shift: positionShift,
             delta,
             newPos,
         })
 
         this.trackScrollHeight = trackScrollHeight
-        this.trackIndex = trackIndex
+        this.slideIndex = slideIndex
         this.updatePosition(newPos)
+        this.setTrackAnimationDelay(p)
 
-        // console.log(this.position)
-
-        // console.log(this.trackScrollHeight)
-        // console.log(p)
-        // console.log(idx, this.viewBounds.count)
-
+        let enqueueView = false
         if (positionShift !== 0) {
             enqueueView = true
         }
-
-        this.setTrackAnimationDelay(p)
-        // if (enqueueView) {
-        //     this.updatePosition(this.position + BigInt(indexDelta))
-        // }
-        return enqueueView // scrolling to outside current view
+        return enqueueView
     }
 
     processScrollBarEvent(e) {

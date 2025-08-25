@@ -8,8 +8,8 @@ class settingsManager {
         this.startRow = 0n
         this.rowCount = 10
         this.colCount = 2
-        this.maxActiveImg = 20
-        this.maxImgElem = 100 // dont update...?
+        this.maxActiveImg = undefined
+        this.maxImgElem = 500 // dont update...?
 
         this.imageWidth = 32
         this.imageHeight = 32
@@ -26,7 +26,7 @@ class settingsManager {
         this.maxEntries = Math.floor((250 * 1024 * 1024) / 4096)
 
         // for image generation
-        this.maxConcurrency = 3//navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4
+        this.maxConcurrency = 3 //navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4
         // this.maxConcurrency = 3
         this.updateSettings()
     }
@@ -53,6 +53,7 @@ class settingsManager {
     updateActiveImgCount(row = this.rowCount, col = this.colCount) {
         this.rowCount = row
         this.colCount = col
+        document.documentElement.style.setProperty("--row-count", this.rowCount)
         this.maxActiveImg = this.rowCount * this.colCount
         this.maxActiveImg = Math.min(this.maxActiveImg, this.maxImgElem)
     }

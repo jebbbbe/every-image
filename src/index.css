@@ -20,8 +20,9 @@
     --row-height: 350px;
     --row-count: 10;
     /* e.g. 4× the total carousel height for plenty of scroll */
-    --dummy-height: calc(var(--row-count) * var(--row-height) * 400);
     --translate-y: calc(-1 * var(--row-count) * var(--row-height));
+    /* --dummy-height: calc(var(--row-count) * var(--row-height) * 400); */
+    --dummy-height: 1400000px;
 
     /* Image Size */
     --image-width: 300px;

@@ -21,12 +21,12 @@ function InfiniteScrollCarousel() {
 
         initCache()
         function initCache() {
-            cache.putString(0n, "./rendered/output_1.png")
+            // cache.putString(0n, "./rendered/output_1.png")
             // cache.putString(1n, "./rendered/output_2.png")
             // cache.putString(2n, "./rendered/output_3.png")
             // cache.putString(3n, "./rendered/output_4.png")
-            cache.putString(18n, "https://picsum.photos/32/32")
-            cache.putString(19n, "https://picsum.photos/32/32")
+            // cache.putString(18n, "https://picsum.photos/32/32")
+            // cache.putString(19n, "https://picsum.photos/32/32")
         }
         const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
 
@@ -54,7 +54,7 @@ function InfiniteScrollCarousel() {
         }
         //window
         resize()
-        // window.addEventListener("resize", resize)
+        window.addEventListener("resize", resize)
         function resize() {
             camera.resize()
         }
@@ -92,23 +92,19 @@ function InfiniteScrollCarousel() {
             updateCarousel()
             resetActiveImgQueue()
             for (let i = 0; i < constants.maxActiveImg; i++) {
-                const imageIndex = camera.position
+                let shift = camera.rowIndex + i
+                if (shift > constants.maxActiveImg) {
+                    shift -= constants.maxActiveImg
+                }
+                // const imageIndex = camera.position
+                const imageIndex = camera.position + BigInt(shift)
                 enqueueIndex(i, imageIndex)
             }
         }
 
-        // camera.processWheelEvent(2440) // DEBUG 
-        const id = requestAnimationFrame(() => {
-            console.log("")
-            camera.processWheelEvent(2440);
-            // camera.processWheelEvent(200440);
-            // camera.processWheelEvent(-200440/2);
-            // camera.processWheelEvent(-200440/2);
-            // camera.processWheelEvent(-2440);
-
-            // camera.processWheelEvent(500);
-            // camera.processWheelEvent(10_000);
-        });
+        const id = requestAnimationFrame(() => { // DEBUG
+            // camera.processWheelEvent(350)
+        })
 
         let ctrlPressed = false
         window.addEventListener("wheel", onWheel, { passive: false })
@@ -117,15 +113,16 @@ function InfiniteScrollCarousel() {
             e.preventDefault()
             if (e.deltaY === undefined) return
             const enqueueView = camera.processWheelEvent(e.deltaY)
-            if (!enqueueView) return; // imgs alread rendered in view so we can exit
+            if (!enqueueView) return // imgs alread rendered in view so we can exit
             console.log("reroll")
-
+            /*
             queue.clearPrimaryQueue()
-            // we must use the camera.trackIndex to determine bes starting point for generation here...
+            // we must use the camera.slideIndex to determine bes starting point for generation here...
             for (let i = 0; i < constants.maxActiveImg; i++) {
                 const imageIndex = BigInt(i) + camera.position 
                 enqueueIndex(i, imageIndex)
             }
+            */
 
             // // updateCarousel()
             // camera.updatePosition(camera.position + 1n)
@@ -148,7 +145,10 @@ function InfiniteScrollCarousel() {
         // Keyboard
         window.addEventListener("keydown", onKeyDown, { passive: false })
         function onKeyDown(e) {
+            let enqueueView = false
+            console.log(e.key)
             switch (e.key) {
+                //debug
                 case "ArrowRight":
                     enqueueIndex(0, randomBigInt())
 
@@ -194,26 +194,29 @@ function InfiniteScrollCarousel() {
                     }
                     return
                     break
+                // interaction
                 case "ArrowUp":
-                    camera.processWheelEvent(-camera.rowHeight)
-                    // camera.updatePosition(camera.position - BigInt(constants.rowCount))
-                    break
-                case "PageUp":
-                    camera.updatePosition(camera.position - 30n)
-                    break
-                case "Home":
-                    camera.updatePosition(constants.absoluteMin)
+                    enqueueView = camera.processWheelEvent(-camera.rowHeight - camera.getFloorTrackHeightDelta())
                     break
                 case "ArrowDown":
-                    camera.processWheelEvent(camera.rowHeight)
+                    enqueueView = camera.processWheelEvent(camera.rowHeight - camera.getFloorTrackHeightDelta())
                     // camera.updatePosition(camera.position + BigInt(constants.rowCount))
                     break
+                case "PageUp":
+                    enqueueView = camera.processWheelEvent(-(camera.rowHeight * camera.rowsInView) - camera.getFloorTrackHeightDelta())
+                    break
                 case "PageDown":
-                    camera.updatePosition(camera.position + 30n)
+                    enqueueView = camera.processWheelEvent((camera.rowHeight * camera.rowsInView) - camera.getFloorTrackHeightDelta())
+                    break
+                case "Home":
+                    camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
+                    camera.updatePosition(constants.absoluteMin)
+                    enqueueView = true
                     break
                 case "End":
                     camera.updatePosition(constants.absoluteMax - BigInt(constants.maxActiveImg))
                     break
+                // other
                 case "Control":
                     ctrlPressed = true
                     break
@@ -222,6 +225,9 @@ function InfiniteScrollCarousel() {
                 default:
                     console.log(e.key)
                     return
+            }
+            if (enqueueView) {
+                let i = 1
             }
             // resetActiveImgQueue()
             e.preventDefault()
@@ -266,7 +272,8 @@ function InfiniteScrollCarousel() {
                 imageIndex,
                 async () => {
                     const data = bigIntToImageData(imageIndex)
-                    await delay(500 * Math.random())
+                    // await delay(500 * Math.random())
+                    await delay(500)
                     return imageDataToBlobURL(data)
                 },
                 (url) => {
