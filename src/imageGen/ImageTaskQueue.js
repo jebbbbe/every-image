@@ -65,12 +65,12 @@ export default class ImageTaskQueue {
             console.log(t)
             this.secondaryQueue.push(t)
         }
-        if(verbose){
-            console.log("clearPrimaryQueue", )
-            console.log("primary: ", this.primaryQueue.length )
-            console.log("secondary: ", this.secondaryQueue.length)
-        }
-        debugger
+        // if(verbose){
+        //     console.log("clearPrimaryQueue", )
+        //     console.log("primary: ", this.primaryQueue.length )
+        //     console.log("secondary: ", this.secondaryQueue.length)
+        // }
+        // debugger
     }
 
     /**

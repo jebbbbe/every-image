@@ -98,6 +98,18 @@ function InfiniteScrollCarousel() {
         }
 
         // camera.processWheelEvent(2440) // DEBUG 
+        const id = requestAnimationFrame(() => {
+            console.log("")
+            camera.processWheelEvent(2440);
+            // camera.processWheelEvent(200440);
+            // camera.processWheelEvent(-200440/2);
+            // camera.processWheelEvent(-200440/2);
+            // camera.processWheelEvent(-2440);
+
+            // camera.processWheelEvent(500);
+            // camera.processWheelEvent(10_000);
+        });
+
         let ctrlPressed = false
         window.addEventListener("wheel", onWheel, { passive: false })
         function onWheel(e) {
@@ -105,7 +117,15 @@ function InfiniteScrollCarousel() {
             e.preventDefault()
             if (e.deltaY === undefined) return
             const enqueueView = camera.processWheelEvent(e.deltaY)
-            if(!enqueueView)return; // imgs alread rendered in view so we can exit
+            if (!enqueueView) return; // imgs alread rendered in view so we can exit
+            console.log("reroll")
+
+            queue.clearPrimaryQueue()
+            // we must use the camera.trackIndex to determine bes starting point for generation here...
+            for (let i = 0; i < constants.maxActiveImg; i++) {
+                const imageIndex = BigInt(i) + camera.position 
+                enqueueIndex(i, imageIndex)
+            }
 
             // // updateCarousel()
             // camera.updatePosition(camera.position + 1n)
@@ -175,7 +195,8 @@ function InfiniteScrollCarousel() {
                     return
                     break
                 case "ArrowUp":
-                    camera.updatePosition(camera.position - BigInt(constants.rowCount))
+                    camera.processWheelEvent(-camera.rowHeight)
+                    // camera.updatePosition(camera.position - BigInt(constants.rowCount))
                     break
                 case "PageUp":
                     camera.updatePosition(camera.position - 30n)
@@ -184,7 +205,8 @@ function InfiniteScrollCarousel() {
                     camera.updatePosition(constants.absoluteMin)
                     break
                 case "ArrowDown":
-                    camera.updatePosition(camera.position + BigInt(constants.rowCount))
+                    camera.processWheelEvent(camera.rowHeight)
+                    // camera.updatePosition(camera.position + BigInt(constants.rowCount))
                     break
                 case "PageDown":
                     camera.updatePosition(camera.position + 30n)
@@ -201,7 +223,7 @@ function InfiniteScrollCarousel() {
                     console.log(e.key)
                     return
             }
-            resetActiveImgQueue()
+            // resetActiveImgQueue()
             e.preventDefault()
         }
 
@@ -293,7 +315,7 @@ function InfiniteScrollCarousel() {
                 <div className="carousel-track" ref={trackRef}>
                     {Array.from({ length: constants.rowCount }, (_, i) => (
                         <div className="carousel-slide" key={i}>
-                        <a>{i}</a>
+                            <a>{i}</a>
                             {Array.from({ length: constants.colCount }, (_, j) => {
                                 const idx = i * constants.colCount + j
                                 return <ImageItem key={idx} src={blobURLs[idx]} alt={`Slide ${idx}`} blobLoading={loading[idx]} index={idx} />

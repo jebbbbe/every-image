@@ -101,7 +101,6 @@ export class ScrollCamera {
         let trackScrollHeight = this.trackScrollHeight
         let trackIndex = this.trackIndex
 
-
         // from event deterrmine new height in range, adjust positionShift if we need to update the cameras position
         trackScrollHeight += deltaY
         if (trackScrollHeight < 0) positionShift = -1
@@ -121,44 +120,40 @@ export class ScrollCamera {
         // test with multi row deltas.
         // test with multi view deltas like move 10000000 pixels
         // simplify delta logic
-        if (positionShift === 0){
+        if (positionShift === 0) {
             delta = trackIndex - this.trackIndex
-        }else if (positionShift === 1){
-            delta =  this.viewBounds.count - this.trackIndex + trackIndex
-        }else if (positionShift === -1){
-            delta =  -( this.viewBounds.count + trackIndex - this.trackIndex ) 
+        } else if (positionShift === 1) {
+            delta = this.viewBounds.count - this.trackIndex + trackIndex
+        } else if (positionShift === -1) {
+            delta = -(this.viewBounds.count + trackIndex - this.trackIndex)
         }
 
-        let newPos = this.position + BigInt(delta)
-
-        console.log({
-            // p,
-            // h:this.trackScrollHeight,
-            e:deltaY,
-            i:trackIndex,
-            shift:positionShift,
-            delta,
-            newPos,
-        })
-
+        let newPos = this.position + BigInt(delta * constants.colCount)
 
         if (newPos < constants.absoluteMin) {
             console.log("out of pos range")
+            positionShift = 0
             trackScrollHeight = 0
             p = trackScrollHeight / this.trackHeight
             trackIndex = 0
             newPos = 0n
         }
 
-        
-        
+        console.log({
+            // p,
+            // h:this.trackScrollHeight,
+            e: deltaY,
+            i: trackIndex,
+            shift: positionShift,
+            delta,
+            newPos,
+        })
+
         this.trackScrollHeight = trackScrollHeight
         this.trackIndex = trackIndex
-
         this.updatePosition(newPos)
+
         // console.log(this.position)
-
-
 
         // console.log(this.trackScrollHeight)
         // console.log(p)
@@ -169,9 +164,9 @@ export class ScrollCamera {
         }
 
         this.setTrackAnimationDelay(p)
-        if (enqueueView) {
-            this.updatePosition(this.position + BigInt(indexDelta))
-        }
+        // if (enqueueView) {
+        //     this.updatePosition(this.position + BigInt(indexDelta))
+        // }
         return enqueueView // scrolling to outside current view
     }
 
