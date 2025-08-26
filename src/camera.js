@@ -1,5 +1,5 @@
 import { constants } from "./constants"
-
+const verbose = false
 export class ScrollCamera {
     constructor(track, dummy) {
         this.position = constants.startRow
@@ -21,7 +21,7 @@ export class ScrollCamera {
         }
         this.resize()
     }
-    updateScroll(p) {
+    updateScroll(p = this.getScroll()) {
         this.scrollPercentage = p
         this.position = this.percentToBigIntRange()
     }
@@ -45,7 +45,6 @@ export class ScrollCamera {
         this.dummyHeight = this.getDummyHeight()
 
         const rowCount = constants.rowCount
-        console.log({ rowCount })
         this.rowsInView = Math.ceil(this.viewHeight / this.rowHeight)
         this.viewBounds.count = rowCount - this.rowsInView
         this.viewBounds.height = this.viewBounds.count * this.rowHeight
@@ -70,7 +69,7 @@ export class ScrollCamera {
         const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
         let pct = docHeight > 0 ? scrollTop / docHeight : 0
         if (pct > 0.999999) pct = 1
-        console.log(pct)
+        return pct
     }
     setScroll(pct) {
         const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
@@ -129,15 +128,16 @@ export class ScrollCamera {
             newPos = 0n
         }
 
-        console.log({
-            // p,
-            // h:this.trackScrollHeight,
-            e: deltaY,
-            i: slideIndex,
-            shift: positionShift,
-            delta,
-            newPos,
-        })
+        verbose ??
+            console.log({
+                // p,
+                // h:this.trackScrollHeight,
+                e: deltaY,
+                i: slideIndex,
+                shift: positionShift,
+                delta,
+                newPos,
+            })
 
         this.trackScrollHeight = trackScrollHeight
         this.slideIndex = slideIndex

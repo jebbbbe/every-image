@@ -7,12 +7,12 @@ class settingsManager {
     constructor() {
         this.startRow = 0n
         this.rowCount = 10
-        this.colCount = 2
+        this.colCount = 3
         this.maxActiveImg = undefined
         this.maxImgElem = 500 // dont update...?
 
-        this.imageWidth = 32
-        this.imageHeight = 32
+        this.imageWidth = 2
+        this.imageHeight = 2
         this.imageAspect = 1
         this.channelFormat = channelFormats.rgb
         this.absoluteMin = 0n
@@ -26,7 +26,7 @@ class settingsManager {
         this.maxEntries = Math.floor((250 * 1024 * 1024) / 4096)
 
         // for image generation
-        this.maxConcurrency = 3 //navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4
+        this.maxConcurrency = navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4
         // this.maxConcurrency = 3
         this.updateSettings()
     }

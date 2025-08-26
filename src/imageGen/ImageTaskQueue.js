@@ -27,26 +27,38 @@ export default class ImageTaskQueue {
      * @returns {Promise<string>} resolves to the final cached URL
      */
     enqueue(index, generateBlob, updateUI) {
+        // console.log(index)
         // Return cached URL if available, we always do this fisrt ouside of this call
         // const cached = this.cache.get(index)
         // if (cached) return Promise.resolve(cached)
 
         // If already pending, chain onto existing promise
         if (this.resolveMap.has(index)) {
-            return new Promise((resolve) => {
-                const prevResolve = this.resolveMap.get(index)
-                this.resolveMap.set(index, (url) => {
-                    if (prevResolve) prevResolve(url)
-                    resolve(url)
-                })
-            })
+            console.warn("index found in resolveMap", index)
+            const taskInfo = this.resolveMap.get(index)
+            console.log(taskInfo)
+            taskInfo.isPrimary = true
+            taskInfo.updateUI = updateUI // row index has changed
+            taskInfo.index = index
+            return
+            // return new Promise((resolve) => {
+            //     const taskInfo = this.resolveMap.get(index)
+            //     console.log(taskInfo)
+            //     taskInfo.isPrimary = true
+            // const prevResolve = taskInfo.resolve
+            // this.resolveMap.set(index, (url) => {
+            //     if (prevResolve) prevResolve(url)
+            //     resolve(url)
+            // })
+            // })
         }
 
         // Otherwise enqueue a new primary task
         const isPrimary = true
         const promise = new Promise((resolve, reject) => {
-            this.resolveMap.set(index, resolve)
-            this.primaryQueue.push({ index, isPrimary, generateBlob, updateUI, reject, })
+            const taskInfo = { index, isPrimary, generateBlob, updateUI, reject, resolve }
+            this.resolveMap.set(index, taskInfo)
+            this.primaryQueue.push(taskInfo)
             this._next()
         })
 
@@ -81,12 +93,15 @@ export default class ImageTaskQueue {
 
         const usePrimary = this.primaryQueue.length > 0
         const task = usePrimary ? this.primaryQueue.shift() : this.secondaryQueue.shift()
-        if (!task) return
+        if (!task) {
+            console.log("no more tasks")
+            return
+        }
 
         this.activeCount++
-        const { index, generateBlob, updateUI, reject } = task
+        const { index, generateBlob, updateUI, reject, resolve } = task
 
-        if(verbose){
+        if (verbose) {
             const lane = usePrimary ? "primary" : "secondary"
             console.log("task", { index, lane })
         }
@@ -94,9 +109,9 @@ export default class ImageTaskQueue {
         generateBlob()
             .then((url) => {
                 this.cache.put(index, url)
-                const resolve = this.resolveMap.get(index)
+                // const resolve = this.resolveMap.get(index).resolve
                 if (resolve) resolve(url)
-                if(usePrimary){
+                if (usePrimary) {
                     updateUI(url)
                 }
             })

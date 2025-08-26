@@ -2,7 +2,7 @@ import "./ImageItem.css"
 import LoadingSkeleton from "../loader/LoadingSkeleton.jsx"
 import React, { useEffect, useRef, useState } from "react"
 
-const verbose = false;
+const verbose = false
 const statusLoading = "loading"
 const statusLoaded = "loaded"
 const statusError = "error"
@@ -23,9 +23,10 @@ function ImageItem({ src = undefined, alt = undefined, blobLoading = true, index
             // can we get rid of the loading array by watching the src?... maybe not how do we laod early then?
         
         */
-    }, [src, blobLoading])
+        // }, [src, blobLoading])
+    }, [blobLoading])
 
-    if(verbose){
+    if (verbose) {
         useEffect(() => {
             // set to loading when src changes
             console.log(index, staus)
@@ -38,13 +39,13 @@ function ImageItem({ src = undefined, alt = undefined, blobLoading = true, index
     let imgClass = "is-hidden"
     // let imgClass = ""
 
-    if(staus === statusLoading || blobLoading){
+    if (staus === statusLoading || blobLoading) {
         loaderClass = ""
         imgClass = "is-hidden"
-    }else if(staus === statusLoaded ){
+    } else if (staus === statusLoaded) {
         loaderClass = "is-hidden"
         imgClass = ""
-    }else if (staus === statusError){
+    } else if (staus === statusError) {
         imgClass = "is-hidden"
         loaderClass = "is-error"
     }
@@ -52,12 +53,12 @@ function ImageItem({ src = undefined, alt = undefined, blobLoading = true, index
     return (
         <div className="carousel-item">
             <div className="carousel-card">
-                <LoadingSkeleton additionalClasses= {loaderClass} />
+                <LoadingSkeleton additionalClasses={loaderClass} />
                 <img
                     /* logic to get theloading state when we have blob and load state for img*/
                     src={src}
                     alt={alt}
-                    className= {"carousel-img " + imgClass} 
+                    className={"carousel-img " + imgClass}
                     onLoad={() => setStatus(statusLoaded)}
                     onError={() => setStatus(statusError)}
                 />
