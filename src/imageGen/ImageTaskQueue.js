@@ -18,15 +18,23 @@ export default class ImageTaskQueue {
         /** @type {Map<bigint, (url: string) => void>} */
         this.resolveMap = new Map()
     }
+    
+    /**
+     * setupdate functions for tasks here
+     * @param {function} generateBlob - asunc funciton to make the blob
+     * @param {function} updateUI - update ui state
+     */
+    setFunctionRefs(generateBlob, updateUI) {
+        this.generateBlob = generateBlob
+        this.updateUI = updateUI
+    }
 
     /**
      * Enqueue an image-generation task, or return a cached URL.
-     * @param {bigint} index
-     * @param {() => Promise<Blob|any>} generateBlob  // produces the data that cache.put expects (often a Blob)
-     * @param {(url: string, index: bigint) => void|Promise<void>} updateUI  // only called for PRIMARY runs
-     * @returns {Promise<string>} resolves to the final cached URL
+     * @param {bigint} index big int index
+     * @param {number} rowIndex index in UI
      */
-    enqueue(index, generateBlob, updateUI) {
+    enqueue(index, rowIndex) {
         // console.log(index)
         // Return cached URL if available, we always do this fisrt ouside of this call
         // const cached = this.cache.get(index)
@@ -38,8 +46,18 @@ export default class ImageTaskQueue {
             const taskInfo = this.resolveMap.get(index)
             console.log(taskInfo)
             taskInfo.isPrimary = true
-            taskInfo.updateUI = updateUI // row index has changed
+            // taskInfo.updateUI = updateUI // row index has changed
             taskInfo.index = index
+            taskInfo.rowIndex = rowIndex
+
+            // notes 250917
+            // we can prob have generateBlob, updateUI funcitons as class props. and just save the indexes and pass them in.
+            // were createing so many funciton refs...
+
+            // doesnt move task to primary queue...
+            // linked list to remove ...?
+            // doesnt return a promise ( do we even use it... nope?)
+
             return
             // return new Promise((resolve) => {
             //     const taskInfo = this.resolveMap.get(index)
@@ -56,13 +74,13 @@ export default class ImageTaskQueue {
         // Otherwise enqueue a new primary task
         const isPrimary = true
         const promise = new Promise((resolve, reject) => {
-            const taskInfo = { index, isPrimary, generateBlob, updateUI, reject, resolve }
+            const taskInfo = { index, rowIndex, isPrimary, reject, resolve }
             this.resolveMap.set(index, taskInfo)
             this.primaryQueue.push(taskInfo)
             this._next()
         })
 
-        return promise
+        // return promise
     }
 
     /**
@@ -99,20 +117,20 @@ export default class ImageTaskQueue {
         }
 
         this.activeCount++
-        const { index, generateBlob, updateUI, reject, resolve } = task
+        const { index, rowIndex, reject, resolve } = task
 
         if (verbose) {
             const lane = usePrimary ? "primary" : "secondary"
             console.log("task", { index, lane })
         }
 
-        generateBlob()
+        this.generateBlob(index)
             .then((url) => {
                 this.cache.put(index, url)
                 // const resolve = this.resolveMap.get(index).resolve
                 if (resolve) resolve(url)
                 if (usePrimary) {
-                    updateUI(url)
+                    this.updateUI(url, rowIndex)
                 }
             })
             .catch((err) => {

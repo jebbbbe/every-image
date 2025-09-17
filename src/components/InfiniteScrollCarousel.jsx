@@ -29,7 +29,7 @@ function InfiniteScrollCarousel() {
             // cache.putString(19n, "https://picsum.photos/32/32")
         }
         const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
-
+        queue.setFunctionRefs(generateBlob, updateUI)
         // updateCarousel()
         // function updateCarousel() {
         //     const currTrack = trackRef.current
@@ -268,31 +268,29 @@ function InfiniteScrollCarousel() {
                 return
             }
 
-            queue.enqueue(
-                imageIndex,
-                async () => {
-                    const data = bigIntToImageData(imageIndex)
-                    await delay(700 * Math.random() + 50)
-                    // await delay(500)
-                    return imageDataToBlobURL(data)
-                },
-                (url) => {
-                    setBlobURLs((bu) => {
-                        const next = [...bu]
-                        next[rowIndex] = url
-                        return next
-                    })
-                    setLoading((load) => {
-                        const next = [...load]
-                        next[rowIndex] = false
-                        return next
-                    })
-                }
-            )
+            queue.enqueue(imageIndex, rowIndex)
         }
 
         function delay(ms) {
             return new Promise((resolve) => setTimeout(resolve, ms))
+        }
+        async function generateBlob(imageIndex) {
+            const data = bigIntToImageData(imageIndex)
+            await delay(700 * Math.random() + 50)
+            // await delay(500)
+            return imageDataToBlobURL(data)
+        }
+        function updateUI(url, rowIndex) {
+            setBlobURLs((bu) => {
+                const next = [...bu]
+                next[rowIndex] = url
+                return next
+            })
+            setLoading((load) => {
+                const next = [...load]
+                next[rowIndex] = false
+                return next
+            })
         }
         window.settings = {
             constants: constants,
