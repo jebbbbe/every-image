@@ -6,13 +6,13 @@ export const channelFormats = {
 class settingsManager {
     constructor() {
         this.startRow = 0n
-        this.rowCount = 10
+        this.rowCount = 20
         this.colCount = 3
         this.maxActiveImg = undefined
         this.maxImgElem = 500 // dont update...?
 
-        this.imageWidth = 2
-        this.imageHeight = 2
+        this.imageWidth = 3
+        this.imageHeight = 3
         this.imageAspect = 1
         this.channelFormat = channelFormats.rgb
         this.absoluteMin = 0n

@@ -89,7 +89,7 @@ export default class ImageTaskQueue {
         const usePrimary = this.primaryQueue.length > 0
         const task = usePrimary ? this.primaryQueue.shift() : this.secondaryQueue.shift()
         if (!task) {
-            // console.log("no more tasks")
+            console.log("no more tasks")
             return
         }
 
