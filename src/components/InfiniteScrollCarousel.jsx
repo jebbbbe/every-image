@@ -50,27 +50,29 @@ function InfiniteScrollCarousel() {
             queue.clearPrimaryQueue()
             let sent = []
             // we must use the camera.trackIndex to determine bes starting point for generation here...
-            for (let i = 0; i < constants.maxActiveImg; i++) {
+            for (let i = constants.maxActiveImg - 1; i >= 0; i--) {
                 // const imageIndex = randomBigInt()
                 const imageIndex = BigInt(i) + camera.position
-                const queueed = enqueueIndex(i, imageIndex)
-                if (!queueed) {
+                const queued = enqueueIndex(i, imageIndex)
+                if (!queued) {
                     sent.push(imageIndex)
                 }
             }
-            verbose && console.log("sent", sent)
 
-            /*
-            for (let i = 0; i < constants.maxActiveImg; i++) {
-                let shift = camera.slideIndex + i
-                if (shift > constants.maxActiveImg) {
-                    shift -= constants.maxActiveImg
-                }
-                // const imageIndex = camera.position
-                const imageIndex = camera.position + BigInt(shift)
-                enqueueIndex(i + shift, imageIndex)
-            }
-            */
+            // for (let i = 0; i < constants.maxActiveImg; i++) {
+            //     let shift = camera.slideIndex + i
+            //     if (shift > constants.maxActiveImg) {
+            //         shift -= constants.maxActiveImg
+            //     }
+            //     // const imageIndex = camera.position
+            //     const imageIndex = camera.position + BigInt(shift)
+            //     const queued = enqueueIndex(i + shift, imageIndex)
+            //     if (!queued) {
+            //         sent.push(imageIndex)
+            //     }
+            // }
+
+            verbose && console.log("sent", sent)
         }
         //window
         resize()
@@ -263,7 +265,7 @@ function InfiniteScrollCarousel() {
                     return next
                 })
                 return true // return if cached
-            }else{
+            } else {
                 queue.enqueue(imageIndex, rowIndex)
                 return false // return if cached
             }
@@ -280,7 +282,7 @@ function InfiniteScrollCarousel() {
             return imageDataToBlobURL(data)
         }
 
-        function updateUI(url, rowIndex, batch = "" , currBatch = "", verbose = false) {
+        function updateUI(url, rowIndex, batch = "", currBatch = "", verbose = false) {
             verbose && console.log("updateUI", rowIndex, url, batch, currBatch)
             setBlobURLs((bu) => {
                 const next = [...bu]
