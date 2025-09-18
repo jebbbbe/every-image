@@ -275,7 +275,7 @@ function InfiniteScrollCarousel() {
 
         async function generateBlob(imageIndex) {
             const data = bigIntToImageData(imageIndex)
-            await delay(700 * Math.random() + 50)
+            // await delay(700 * Math.random() + 50)
             // await delay(500)
             return imageDataToBlobURL(data)
         }
