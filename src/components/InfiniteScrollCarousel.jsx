@@ -42,19 +42,23 @@ function InfiniteScrollCarousel() {
         //     // currTrack.style.animationDelay = `-${camera.scrollPercentage.toFixed(3)}s`
         // }
 
+        const verbose = false
         resetActiveImgQueue()
         function resetActiveImgQueue() {
+            setAllLoading()
             console.log("enqueue View from", camera.position)
             queue.clearPrimaryQueue()
-            let sent = new Array(constants.maxActiveImg)
-            // we must use the ccamera.trackIndex to determine bes starting point for generation here...
+            let sent = []
+            // we must use the camera.trackIndex to determine bes starting point for generation here...
             for (let i = 0; i < constants.maxActiveImg; i++) {
                 // const imageIndex = randomBigInt()
                 const imageIndex = BigInt(i) + camera.position
-                sent[i] = imageIndex
-                enqueueIndex(i, imageIndex)
+                const queueed = enqueueIndex(i, imageIndex)
+                if (!queueed) {
+                    sent.push(imageIndex)
+                }
             }
-            console.log("sent", sent)
+            verbose && console.log("sent", sent)
 
             /*
             for (let i = 0; i < constants.maxActiveImg; i++) {
@@ -244,17 +248,10 @@ function InfiniteScrollCarousel() {
 
         // Send image to queue
         function enqueueIndex(rowIndex, imageIndex) {
-            // set img component to loading
-            setLoading((load) => {
-                const next = [...load]
-                next[rowIndex] = true
-                return next
-            })
-
             // check cache for URl
             const cached = cache.get(imageIndex)
             if (cached !== undefined) {
-                console.log(rowIndex, imageIndex, cached)
+                // console.log(rowIndex, imageIndex, cached)
                 setBlobURLs((bu) => {
                     const next = [...bu]
                     next[rowIndex] = cached
@@ -265,22 +262,26 @@ function InfiniteScrollCarousel() {
                     next[rowIndex] = false
                     return next
                 })
-                return
+                return true // return if cached
+            }else{
+                queue.enqueue(imageIndex, rowIndex)
+                return false // return if cached
             }
-
-            queue.enqueue(imageIndex, rowIndex)
         }
 
         function delay(ms) {
             return new Promise((resolve) => setTimeout(resolve, ms))
         }
+
         async function generateBlob(imageIndex) {
             const data = bigIntToImageData(imageIndex)
             await delay(700 * Math.random() + 50)
             // await delay(500)
             return imageDataToBlobURL(data)
         }
-        function updateUI(url, rowIndex) {
+
+        function updateUI(url, rowIndex, batch = "") {
+            console.log("updateUI", rowIndex, url, batch)
             setBlobURLs((bu) => {
                 const next = [...bu]
                 next[rowIndex] = url
@@ -291,6 +292,9 @@ function InfiniteScrollCarousel() {
                 next[rowIndex] = false
                 return next
             })
+        }
+        function setAllLoading() {
+            setLoading(Array(constants.maxImgElem).fill(true))
         }
         window.settings = {
             constants: constants,

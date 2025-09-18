@@ -17,8 +17,9 @@ export default class ImageTaskQueue {
         this.activeCount = 0
         /** @type {Map<bigint, (url: string) => void>} */
         this.resolveMap = new Map()
+        this.batchCount = 0
     }
-    
+
     /**
      * setupdate functions for tasks here
      * @param {function} generateBlob - asunc funciton to make the blob
@@ -35,58 +36,34 @@ export default class ImageTaskQueue {
      * @param {number} rowIndex index in UI
      */
     enqueue(index, rowIndex) {
-        // console.log(index)
-        // Return cached URL if available, we always do this fisrt ouside of this call
-        // const cached = this.cache.get(index)
-        // if (cached) return Promise.resolve(cached)
 
-        // If already pending, chain onto existing promise
-        if (this.resolveMap.has(index)) {
-            console.warn("index found in resolveMap", index)
-            const taskInfo = this.resolveMap.get(index)
-            console.log(taskInfo)
-            taskInfo.isPrimary = true
-            // taskInfo.updateUI = updateUI // row index has changed
-            taskInfo.index = index
-            taskInfo.rowIndex = rowIndex
-
-            // notes 250917
-            // we can prob have generateBlob, updateUI funcitons as class props. and just save the indexes and pass them in.
-            // were createing so many funciton refs...
-
-            // doesnt move task to primary queue...
-            // linked list to remove ...?
-            // doesnt return a promise ( do we even use it... nope?)
-
-            return
-            // return new Promise((resolve) => {
-            //     const taskInfo = this.resolveMap.get(index)
-            //     console.log(taskInfo)
-            //     taskInfo.isPrimary = true
-            // const prevResolve = taskInfo.resolve
-            // this.resolveMap.set(index, (url) => {
-            //     if (prevResolve) prevResolve(url)
-            //     resolve(url)
-            // })
-            // })
-        }
-
-        // Otherwise enqueue a new primary task
-        const isPrimary = true
-        const promise = new Promise((resolve, reject) => {
-            const taskInfo = { index, rowIndex, isPrimary, reject, resolve }
-            this.resolveMap.set(index, taskInfo)
-            this.primaryQueue.push(taskInfo)
+        // if already exits add new task to primary
+        const oldTaskInfo = this.resolveMap.get(index)
+        if (oldTaskInfo !== undefined) {
+            console.warn("index found in resolveMap", index, oldTaskInfo)
+            oldTaskInfo.isPrimary = true
+            oldTaskInfo.index = index
+            oldTaskInfo.rowIndex = rowIndex
+            // oldTaskInfo.batchCount = this.batchCount //
+            this.primaryQueue.push(oldTaskInfo)
             this._next()
-        })
-
-        // return promise
+        } else {
+            // Otherwise enqueue a new primary task
+            const isPrimary = true
+            new Promise((resolve, reject) => {
+                const taskInfo = { index, rowIndex, isPrimary, reject, resolve, batchCount: this.batchCount }
+                this.resolveMap.set(index, taskInfo)
+                this.primaryQueue.push(taskInfo)
+                this._next()
+            })
+        }
     }
 
     /**
      * Move all primary tasks to secondary; when they run, they will NOT call updateUI.
      */
     clearPrimaryQueue() {
+        this.batchCount++
         if (this.primaryQueue.length === 0) return
         while (this.primaryQueue.length) {
             const t = this.primaryQueue.shift()
@@ -112,16 +89,21 @@ export default class ImageTaskQueue {
         const usePrimary = this.primaryQueue.length > 0
         const task = usePrimary ? this.primaryQueue.shift() : this.secondaryQueue.shift()
         if (!task) {
-            console.log("no more tasks")
+            // console.log("no more tasks")
             return
         }
 
+        const { index, rowIndex, reject, resolve, batchCount } = task
+        if(this.cache.has(index)){
+            this._next()
+            return
+        }
+        
         this.activeCount++
-        const { index, rowIndex, reject, resolve } = task
 
         if (verbose) {
             const lane = usePrimary ? "primary" : "secondary"
-            console.log("task", { index, lane })
+            console.log("task: ", lane, index, rowIndex)
         }
 
         this.generateBlob(index)
@@ -130,7 +112,7 @@ export default class ImageTaskQueue {
                 // const resolve = this.resolveMap.get(index).resolve
                 if (resolve) resolve(url)
                 if (usePrimary) {
-                    this.updateUI(url, rowIndex)
+                    this.updateUI(url, rowIndex, batchCount)
                 }
             })
             .catch((err) => {
