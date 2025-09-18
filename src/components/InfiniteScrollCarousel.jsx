@@ -116,12 +116,18 @@ function InfiniteScrollCarousel() {
         function onScroll() {
             // adjust track to nearest row
             camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
-            //set new sccroll pos
+            //set new scroll pos
             let p = camera.getScroll()
-            console.log(getNearestImgFromPercent(p), 9 )
-            camera.updateScroll(p)
-            getNearestImgFromPercent()
-            // console.log(camera.scrollPercentage)
+            let newPos = getNearestImgFromPercent(p)
+            if(constants.usePreloadedScroll){
+                console.log(newPos)
+                camera.updatePosition(newPos)
+            }else{
+                // original update method
+                console.log(camera.scrollPercentage)
+                camera.updateScroll(p)
+            }
+            
 
             resetActiveImgQueue()
         }
