@@ -20,6 +20,15 @@ export function genBigInts() {
     return imageBigInts
 }
 
+export function preloadCacheFromRendered(cache, folder = "./rendered/", fileName = "output_", filetype = "png") {
+    fileName = folder + fileName
+    filetype = "." + filetype
+    for (let i = 0; i <= sampleCount; i++) {
+        // cache.putString(imageBigInts[i], "./rendered/output_4.png")
+        cache.putString(imageBigInts[i], fileName + `${i}` + filetype)
+    }
+}
+
 function overwriteImages(precomputed, replaced = undefined) {
     // i dont have a way to prevent collisions yet.. def a smart way to do this.
     // might be faster to run this during genBigInts? idk yet

@@ -99,8 +99,8 @@ export default class ImageTaskQueue {
         this.queue = []
         this.activeCount = 0
         this.batchCount = 0
-        if (typeof this.cache.clear === "function") {
-            this.cache.clear()
-        }
+        // if (typeof this.cache.clear === "function") {
+        //     this.cache.clear()
+        // }
     }
 }

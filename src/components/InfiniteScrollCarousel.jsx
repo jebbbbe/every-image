@@ -3,9 +3,8 @@ import React, { useEffect, useRef, useState } from "react"
 import { imageDataToBlobURL, randomImageData, bigIntToImageData, randomBigInt } from "../imageGen/imageGenerator"
 import CacheManager from "../imageGen/CacheManager"
 import ImageTaskQueue from "../imageGen/ImageTaskQueue"
-import LoadingSkeleton from "./loader/LoadingSkeleton"
 import { constants } from "../constants"
-import { imageBigInts, getNearestImgFromPercent } from "../imageGen/selectedImages"
+import { imageBigInts, getNearestImgFromPercent, preloadCacheFromRendered } from "../imageGen/selectedImages"
 import ImageItem from "./imageItem/ImageItem"
 import { ScrollCamera } from "../camera"
 
@@ -21,12 +20,16 @@ function InfiniteScrollCarousel() {
 
         initCache()
         function initCache() {
+            if(constants.usePreloadedScroll){
+                preloadCacheFromRendered(cache)
+            }
             // cache.putString(0n, "./rendered/output_1.png")
             // cache.putString(1n, "./rendered/output_2.png")
             // cache.putString(2n, "./rendered/output_3.png")
             // cache.putString(3n, "./rendered/output_4.png")
             // cache.putString(18n, "https://picsum.photos/32/32")
             // cache.putString(19n, "https://picsum.photos/32/32")
+            console.log(cache)
         }
         const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
         queue.setFunctionRefs(generateBlob, updateUI)
@@ -46,7 +49,7 @@ function InfiniteScrollCarousel() {
         resetActiveImgQueue()
         function resetActiveImgQueue() {
             setAllLoading()
-            console.log("enqueue View from", camera.position)
+            // console.log("enqueue View from", camera.position)
             queue.clearPrimaryQueue()
             let sent = []
             // we must use the camera.trackIndex to determine bes starting point for generation here...
@@ -114,9 +117,13 @@ function InfiniteScrollCarousel() {
             // adjust track to nearest row
             camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
             //set new sccroll pos
-            camera.updateScroll(camera.getScroll())
+            let p = camera.getScroll()
+            console.log(getNearestImgFromPercent(p), 9 )
+            camera.updateScroll(p)
+            getNearestImgFromPercent()
+            // console.log(camera.scrollPercentage)
+
             resetActiveImgQueue()
-            console.log(camera.scrollPercentage)
         }
 
         const id = requestAnimationFrame(() => {
