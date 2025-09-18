@@ -280,8 +280,8 @@ function InfiniteScrollCarousel() {
             return imageDataToBlobURL(data)
         }
 
-        function updateUI(url, rowIndex, batch = "" , currBatch = "") {
-            console.log("updateUI", rowIndex, url, batch, currBatch)
+        function updateUI(url, rowIndex, batch = "" , currBatch = "", verbose = false) {
+            verbose && console.log("updateUI", rowIndex, url, batch, currBatch)
             setBlobURLs((bu) => {
                 const next = [...bu]
                 next[rowIndex] = url

@@ -58,7 +58,7 @@ export default class ImageTaskQueue {
 
         const task = this.queue.shift()
         if (!task) {
-            console.log("no more tasks")
+            verbose && console.log("no more tasks")
             return
         }
 
@@ -70,19 +70,17 @@ export default class ImageTaskQueue {
 
         this.activeCount++
 
-        if (verbose) {
-            console.log("task: ", index, rowIndex)
-        }
+        verbose && console.log("task: ", index, rowIndex)
 
         this.generateBlob(index)
             .then((url) => {
                 this.cache.put(index, url)
                 if (resolve) resolve(url)
                 if (batchCount !== this.batchCount) {
-                    console.log("secondary")
+                    verbose && console.log("secondary")
                     return
                 }
-                this.updateUI(url, rowIndex, batchCount, this.batchCount)
+                this.updateUI(url, rowIndex, batchCount, this.batchCount, verbose)
             })
             .catch((err) => {
                 if (reject) reject(err)
