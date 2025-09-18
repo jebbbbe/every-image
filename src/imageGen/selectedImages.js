@@ -1,4 +1,4 @@
-import { constants } from "../constants"
+import { constants } from "../constants.js"
 /*
     Writing them out like this lets me:
     overwrite with specific images,
@@ -8,15 +8,16 @@ import { constants } from "../constants"
      how to map scrolls tho...? 
 
 */
-const sampleCount = 2000
+const sampleCount = constants.scrollbarSegmentCount
 export let imageBigInts = new Array(sampleCount)
 
 genBigInts()
-function genBigInts() {
+export function genBigInts() {
     imageBigInts = new Array(sampleCount)
     for (let i = 0; i <= sampleCount; i++) {
-        imageBigInts[i] = BigInt( parseInt(i / sampleCount * 10_000) ) * constants.absoluteMax / BigInt(10_000)
+        imageBigInts[i] = (BigInt(parseInt((i / sampleCount) * 10_000)) * constants.absoluteMax) / BigInt(10_000)
     }
+    return imageBigInts
 }
 
 function overwriteImages(precomputed, replaced = undefined) {
@@ -32,9 +33,10 @@ function overwriteImages(precomputed, replaced = undefined) {
     }
 }
 
-function getNearestIndex(percent) {
+export function getNearestIndex(percent) {
     return Math.trunc(percent * sampleCount)
 }
+
 export function getNearestImgFromPercent(percent) {
     const idx = Math.trunc(percent * sampleCount)
     return imageBigInts[idx]
