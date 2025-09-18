@@ -111,6 +111,9 @@ function InfiniteScrollCarousel() {
 
         window.addEventListener("scroll", onScroll)
         function onScroll() {
+            // adjust track to nearest row
+            camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
+            //set new sccroll pos
             camera.updateScroll(camera.getScroll())
             resetActiveImgQueue()
             console.log(camera.scrollPercentage)
