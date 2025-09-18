@@ -9,13 +9,17 @@
 
 -   [x] make constants a class for methods
 -   [x] make camera a class for methods
--   [ ] figure out css sizes + animation snyc
--   [ ] get KBM interaction set up
--   [ ] get mouse wheel interaction set up
--   [ ] get scroll bar interaction set up
+-   [x] figure out css sizes + animation snyc
+-   [x] get KBM interaction set up
+-   [x] get mouse wheel interaction set up
+-   [x] get scroll bar interaction set up
 -   [ ] get mobile interaction set up
--   [ ] task stack...?
+-   [x] task stack...?
 -   [ ] react rendering fix
+
+-   [x] prerendered images
+-   [ ] generate from currrent row position
+-   [ ] render with row offsets
 -   [ ] sitemap with pages
 -   [ ] url pages? url share?
 -   [ ] scroll images...?
