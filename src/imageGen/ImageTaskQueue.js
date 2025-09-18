@@ -44,7 +44,7 @@ export default class ImageTaskQueue {
             oldTaskInfo.isPrimary = true
             oldTaskInfo.index = index
             oldTaskInfo.rowIndex = rowIndex
-            // oldTaskInfo.batchCount = this.batchCount //
+            oldTaskInfo.batchCount = this.batchCount 
             this.primaryQueue.push(oldTaskInfo)
             this._next()
         } else {
@@ -111,8 +111,10 @@ export default class ImageTaskQueue {
                 this.cache.put(index, url)
                 // const resolve = this.resolveMap.get(index).resolve
                 if (resolve) resolve(url)
+                
+                if (batchCount !== this.batchCount) return;
                 if (usePrimary) {
-                    this.updateUI(url, rowIndex, batchCount)
+                    this.updateUI(url, rowIndex, batchCount, this.batchCount)
                 }
             })
             .catch((err) => {
