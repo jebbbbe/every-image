@@ -111,11 +111,9 @@ function InfiniteScrollCarousel() {
 
         window.addEventListener("scroll", onScroll)
         function onScroll() {
-            console.log("scroll")
-            camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
-            camera.updateScroll()
-            console.log(camera.scrollPercentage)
+            camera.updateScroll(camera.getScroll())
             resetActiveImgQueue()
+            console.log(camera.scrollPercentage)
         }
 
         const id = requestAnimationFrame(() => {
