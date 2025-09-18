@@ -85,7 +85,7 @@ export class ScrollCamera {
         return this.trackScrollHeight - this.slideIndex * this.rowHeight
     }
 
-    processWheelEvent(deltaY) {
+    processWheelEvent(deltaY = 0) {
         let positionShift = 0
         let trackScrollHeight = this.trackScrollHeight
         let slideIndex = this.slideIndex
@@ -143,7 +143,6 @@ export class ScrollCamera {
         this.slideIndex = slideIndex
         this.updatePosition(newPos)
         this.setTrackAnimationDelay(p)
-
         let enqueueView = false
         if (positionShift !== 0) {
             enqueueView = true
