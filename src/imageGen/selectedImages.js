@@ -25,8 +25,6 @@ export function preloadCacheFromRendered(cache, offsetRange = 1, folder = "./ren
     filetype = "." + filetype
     for (let i = 0; i <= sampleCount; i++) {
         for (let j = 0; j < offsetRange; j++) {
-            // cache.putString(imageBigInts[i], "./rendered/output_4.png")
-            console.log(fileName + `${i}_${j}` + filetype)
             cache.putString(imageBigInts[i] + BigInt(j), fileName + `${i}_${j}` + filetype)
         }
     }

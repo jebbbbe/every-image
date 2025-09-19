@@ -16,18 +16,19 @@
     --title-height: 60px;
     --icon-tray-height: 50px;
 
+    /* Image Size */
+    --image-width: 300px;
+    --image-aspect: 1/1;
+    --image-height: calc(var(--image-width) / var(--image-aspect));
+    --image-gap: 25px;
+
     /* carousel */
-    --row-height: 325px;
+    --row-height: calc(var(--image-height) + var(--image-gap));
     --row-count: 10;
     /* e.g. 4× the total carousel height for plenty of scroll */
     --translate-y: calc(-1 * var(--row-count) * var(--row-height));
     /* --dummy-height: calc(var(--row-count) * var(--row-height) * 400); */
     --dummy-height: 1400000px;
-
-    /* Image Size */
-    --image-width: 300px;
-    --image-height: 300px;
-    --image-aspect: 1/1;
 }
 
 html {
@@ -39,6 +40,7 @@ body {
     height: 100%;
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* IE 10+ */
+    min-width: var(--min-width);
 }
 body::-webkit-scrollbar {
     display: none;
@@ -56,3 +58,33 @@ body::-webkit-scrollbar {
         background-color: #f9f9f9;
     }
 } */
+
+@media (max-width: 1000px) {
+    :root {
+        --image-width: 250px;
+        --image-gap: 20px;
+    }
+}
+@media (max-width: 830px) {
+    :root {
+        --image-width: 200px;
+    }
+}
+@media (max-width: 680px) {
+    :root {
+        --image-width: 173px;
+    }
+}
+
+@media (max-width: 680px) {
+    :root {
+        --image-width: 173px;
+    }
+}
+
+@media (max-width: 600px) {
+    :root{
+        --image-width: calc(var(--vw) * 0.8);
+        --image-gap: calc(var(--vw) * 0.1);
+    }
+}
