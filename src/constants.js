@@ -2,6 +2,10 @@ export const channelFormats = {
     rgb: 16777216, //256^3
     rgba: 4294967296, //256^4
 }
+export const fileTypes = {
+    png: "png",
+    webp: "webp",
+}
 
 class settingsManager {
     constructor() {

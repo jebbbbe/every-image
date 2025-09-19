@@ -1,4 +1,4 @@
-import { constants } from "../constants.js"
+import { constants, fileTypes } from "../constants.js"
 /*
     Writing them out like this lets me:
     overwrite with specific images,
@@ -20,7 +20,7 @@ export function genBigInts() {
     return imageBigInts
 }
 
-export function preloadCacheFromRendered(cache, offsetRange = 1, folder = "./rendered/", fileName = "output_", filetype = "png") {
+export function preloadCacheFromRendered(cache, offsetRange = 1, folder = "./rendered/", fileName = "output_", filetype = fileTypes.webp) {
     fileName = folder + fileName
     filetype = "." + filetype
     for (let i = 0; i <= sampleCount; i++) {
