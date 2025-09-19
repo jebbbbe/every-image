@@ -48,6 +48,7 @@ class settingsManager {
         this.imageHeight = height
         this.caculateAbsoluteMax()
         this.caculateMaxEntries() // not gonna worry about this edge case
+        this.updateCSS()
     }
     updateChannelFormat(format = channelFormats.rgb) {
         if (!(format !== channelFormats.rgb || format !== channelFormats.rgba)) {
@@ -60,7 +61,6 @@ class settingsManager {
     updateActiveImgCount(row = this.rowCount, col = this.colCount) {
         this.rowCount = row
         this.colCount = col
-        document.documentElement.style.setProperty("--row-count", this.rowCount)
         this.maxActiveImg = this.rowCount * this.colCount
         this.maxActiveImg = Math.min(this.maxActiveImg, this.maxImgElem)
     }
@@ -80,6 +80,11 @@ class settingsManager {
         this.bytesPerImage *= this.imageHeight
         // this.maxStorageBytes just update the prob
         this.maxEntries = Math.floor(this.maxStorageBytes / this.bytesPerImage)
+    }
+    updateCSS(){
+        document.documentElement.style.setProperty("--row-count", this.rowCount)
+        document.documentElement.style.setProperty("--image-aspect", this.imageAspect)
+        
     }
 }
 export const constants = new settingsManager()
