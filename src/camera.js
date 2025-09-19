@@ -28,6 +28,7 @@ export class ScrollCamera {
     updatePosition(bigint) {
         this.position = bigint
         this.scrollPercentage = this.bigIntToPercent()
+        this.debugHighlight()
     }
     percentToBigIntRange(p = this.scrollPercentage) {
         return (BigInt(Math.floor(p * 10_000_000_000)) * constants.absoluteMax) / 10_000_000_000n
@@ -79,6 +80,17 @@ export class ScrollCamera {
     setTrackAnimationDelay(p) {
         // animation should run from 0 to 1 second
         this.track.style.animationDelay = `-${p}s`
+    }
+    debugHighlight() {
+        const track = document.querySelector(".carousel-track")
+        const slides = track.children 
+        for (let i = 0; i <slides.length; i++ ) {
+            if( i == this.slideIndex){
+                slides[i].style.backgroundColor = 'red';
+            }else{
+                slides[i].style.backgroundColor = '';
+            }
+        }
     }
 
     getFloorTrackHeightDelta() {
