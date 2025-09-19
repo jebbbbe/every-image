@@ -29,10 +29,11 @@ class settingsManager {
         this.maxConcurrency = navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4
         // this.maxConcurrency = 3
 
-        this.usePreloadedScroll = true // we can cache common scroll To images, but we will onyl do this for defautl settings
+        this.usePreloadedScroll = true // quantize sscroll position for rendered images
+        this.usePreloadedCache = true // put rendered Images in cache
         this.useCustomImagesScroll = false // enable/ disable custom images for the scroll bar
         this.scrollbarSegmentCount = 25
-        this.scrollbarSegmentRowCount = 5 // n rows * colCount 
+        this.scrollbarSegmentRangeOffset = this.colCount * 3// n rows * colCount    
 
         this.updateSettings()
     }

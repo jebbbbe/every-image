@@ -20,12 +20,15 @@ export function genBigInts() {
     return imageBigInts
 }
 
-export function preloadCacheFromRendered(cache, folder = "./rendered/", fileName = "output_", filetype = "png") {
+export function preloadCacheFromRendered(cache, offsetRange = 1, folder = "./rendered/", fileName = "output_", filetype = "png") {
     fileName = folder + fileName
     filetype = "." + filetype
     for (let i = 0; i <= sampleCount; i++) {
-        // cache.putString(imageBigInts[i], "./rendered/output_4.png")
-        cache.putString(imageBigInts[i], fileName + `${i}` + filetype)
+        for (let j = 0; j < offsetRange; j++) {
+            // cache.putString(imageBigInts[i], "./rendered/output_4.png")
+            console.log(fileName + `${i}_${j}` + filetype)
+            cache.putString(imageBigInts[i] + BigInt(j), fileName + `${i}_${j}` + filetype)
+        }
     }
 }
 

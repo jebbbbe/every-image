@@ -106,4 +106,8 @@ export default class CacheManager {
         }
         this.map.clear()
     }
+
+    log(){
+        console.log( [...this.map.entries()]);
+    }
 }

@@ -17,11 +17,12 @@ function InfiniteScrollCarousel() {
     useEffect(() => {
         const camera = new ScrollCamera(trackRef.current, dummyRef.current)
         const cache = new CacheManager(constants.maxEntries)
+        cache.clear()
 
         initCache()
         function initCache() {
-            if(constants.usePreloadedScroll){
-                preloadCacheFromRendered(cache)
+            if(constants.usePreloadedCache){
+                preloadCacheFromRendered(cache, constants.scrollbarSegmentRangeOffset)
             }
             // cache.putString(0n, "./rendered/output_1.png")
             // cache.putString(1n, "./rendered/output_2.png")
@@ -29,7 +30,7 @@ function InfiniteScrollCarousel() {
             // cache.putString(3n, "./rendered/output_4.png")
             // cache.putString(18n, "https://picsum.photos/32/32")
             // cache.putString(19n, "https://picsum.photos/32/32")
-            console.log(cache)
+            cache.log()
         }
         const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
         queue.setFunctionRefs(generateBlob, updateUI)
