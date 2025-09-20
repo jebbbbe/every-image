@@ -51,10 +51,11 @@ function InfiniteScrollCarousel() {
         function resetActiveImgQueue() {
             setAllLoading()
             // console.log("enqueue View from", camera.position)
-            queue.clearPrimaryQueue()
+            queue.startNewBatch(constants.maxActiveImg)
             let sent = []
             // we must use the camera.trackIndex to determine bes starting point for generation here...
-            for (let i = constants.maxActiveImg - 1; i >= 0; i--) {
+            // for (let i = constants.maxActiveImg - 1; i >= 0; i--) {
+            for (let i = 0 ; i <constants.maxActiveImg; i++) {
                 // const imageIndex = randomBigInt()
                 const imageIndex = BigInt(i) + camera.position
                 const queued = enqueueIndex(i, imageIndex)
@@ -62,6 +63,7 @@ function InfiniteScrollCarousel() {
                     sent.push(imageIndex)
                 }
             }
+            queue.endNewBatch(sent.length)
 
             // for (let i = 0; i < constants.maxActiveImg; i++) {
             //     let shift = camera.slideIndex + i
@@ -300,7 +302,7 @@ function InfiniteScrollCarousel() {
         }
 
         function updateUI(url, rowIndex, batch = "", currBatch = "", verbose = false) {
-            verbose && console.log("updateUI", rowIndex, url, batch, currBatch)
+            verbose && console.log("updateUI", rowIndex, url, batch)
             setBlobURLs((bu) => {
                 const next = [...bu]
                 next[rowIndex] = url
