@@ -53,6 +53,7 @@ function InfiniteScrollCarousel() {
             // console.log("enqueue View from", camera.position)
             queue.startNewBatch(constants.maxActiveImg)
             let sent = []
+            let cached = []
             // we must use the camera.trackIndex to determine bes starting point for generation here...
             // for (let i = constants.maxActiveImg - 1; i >= 0; i--) {
             for (let i = 0 ; i <constants.maxActiveImg; i++) {
@@ -61,9 +62,12 @@ function InfiniteScrollCarousel() {
                 const queued = enqueueIndex(i, imageIndex)
                 if (!queued) {
                     sent.push(imageIndex)
+                }else{
+                    cached.push({i, imageIndex})
                 }
             }
             queue.endNewBatch(sent.length)
+            console.log({cached})
 
             // for (let i = 0; i < constants.maxActiveImg; i++) {
             //     let shift = camera.slideIndex + i

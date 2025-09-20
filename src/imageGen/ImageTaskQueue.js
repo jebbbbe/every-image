@@ -21,8 +21,6 @@ export default class ImageTaskQueue {
         this.prevBatchIndex = undefined
         this.sendCount = 0
         this.completeCount = 0
-        // this.queue = []
-        // this.batchCount = 0
     }
 
     /**
@@ -48,22 +46,22 @@ export default class ImageTaskQueue {
         this.writeIndex++
         // this.queue.unshift(task)
         this.sendCount++
-        this._next()
-    }
+        queueMicrotask(() => this._next())
 
-    /**
-     * Move all primary tasks to secondary; when they run, they will NOT call updateUI. Update batchCount
-     */
+    }
     startNewBatch(length) {
         this.incrementBatchIndex()
         this.prevBatchIndex = this.batchIndex
         this.batchQueue[this.batchIndex] = new Array(length)
         // this.batchQueue[this.batchIndex] = new Array()
+        this.readIndexes[this.batchIndex] = 0 
         this.writeIndex = 0
     }
     endNewBatch(length) {
         this.batchQueue[this.batchIndex].length = length // remov space for elems found in cache
         this.writeIndex = Infinity // finished writing
+        console.log(this.batchIndex, this.writeIndex, [...this.batchQueue[this.batchIndex]])
+        
     }
     incrementBatchIndex() {
         this.batchIndex++
@@ -112,12 +110,6 @@ export default class ImageTaskQueue {
 
         //getIndex
         const readIndex = this.readIndexes[this.batchIndex]
-        // if need to wait on current batch to load in, stall
-        if (readIndex >= this.writeIndex) {
-            // still writing (cant be larger than Infinity)
-            queueMicrotask(() => this._next())
-            return
-        }
 
         const task = this.batchQueue[this.batchIndex][readIndex]
 
@@ -144,6 +136,7 @@ export default class ImageTaskQueue {
 
         this.generateBlob(index)
             .then((url) => {
+                console.log("generateBlob", rowIndex, url, batchCount)
                 this.cache.put(index, url) // temp uncomment pls
                 if (batchCount !== this.prevBatchIndex) {
                     // verbose && console.log("secondary")
