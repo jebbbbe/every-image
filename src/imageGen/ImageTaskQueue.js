@@ -17,7 +17,7 @@ export default class ImageTaskQueue {
         this.batchQueue = Array.from({ length: this.batchQueueLength }, () => [])
         this.batchIndex = this.batchQueueLength - 1
         this.readIndexes = new Array(this.batchQueueLength).fill(0)
-        this.writeIndex = 0
+        this.writeIndex = undefined
         this.prevBatchIndex = undefined
         this.sendCount = 0
         this.completeCount = 0
@@ -44,7 +44,7 @@ export default class ImageTaskQueue {
         const task = { index, rowIndex, batchCount: this.batchIndex }
         this.batchQueue[this.batchIndex][this.writeIndex] = task
         // this.batchQueue[this.batchIndex].push(task)
-        console.log(this.batchIndex, this.writeIndex, [...this.batchQueue[this.batchIndex]])
+        // console.log(this.batchIndex, this.writeIndex, [...this.batchQueue[this.batchIndex]])
         this.writeIndex++
         // this.queue.unshift(task)
         this.sendCount++
@@ -77,18 +77,18 @@ export default class ImageTaskQueue {
             this.batchIndex = this.batchQueueLength - 1
         }
     }
-    incrementReadBatch() {
+    incrementReadBatch(batch) {
         // increment readIndex
-        this.readIndexes[this.batchIndex]++
+        this.readIndexes[batch]++
 
         // get next batch
         if (
             this.writeIndex === Infinity && // current write cycle is done
-            this.batchQueue[this.batchIndex].length === this.readIndexes[this.batchIndex] // reached the end of current batch
+            this.batchQueue[batch].length === this.readIndexes[batch] // reached the end of current batch
         ) {
-            this.batchQueue[this.batchIndex].length = 0 // remove tasks
-            this.readIndexes[this.batchIndex] = 0 // remove tasks
-            this.decrementBatchIndex()
+            this.batchQueue[batch].length = 0 // remove tasks
+            this.readIndexes[batch] = 0 // remove tasks
+            if (this.batchIndex === batch) this.decrementBatchIndex()
         }
     }
 
@@ -112,7 +112,6 @@ export default class ImageTaskQueue {
 
         //getIndex
         const readIndex = this.readIndexes[this.batchIndex]
-
         // if need to wait on current batch to load in, stall
         if (readIndex >= this.writeIndex) {
             // still writing (cant be larger than Infinity)
@@ -124,14 +123,17 @@ export default class ImageTaskQueue {
 
         if (!task) {
             // we dont know array max from start ...
-            // verbose && console.log("no more tasks", [...this.batchQueue[this.batchIndex]])
+            verbose && console.log("no more tasks", [...this.batchQueue[this.batchIndex]])
             queueMicrotask(() => this._next())
             return
         }
 
         const { index, rowIndex, batchCount } = task
+        // incremnent read here...?
+        this.incrementReadBatch(batchCount)
+
         if (this.cache.has(index)) {
-            this.incrementReadBatch()
+            // this.incrementReadBatch()
             queueMicrotask(() => this._next())
             return
         }
@@ -142,7 +144,7 @@ export default class ImageTaskQueue {
 
         this.generateBlob(index)
             .then((url) => {
-                this.cache.put(index, url)
+                this.cache.put(index, url) // temp uncomment pls
                 if (batchCount !== this.prevBatchIndex) {
                     // verbose && console.log("secondary")
                     return
@@ -151,9 +153,8 @@ export default class ImageTaskQueue {
             })
             .finally(() => {
                 this.activeCount--
-                this.incrementReadBatch()
-                this._next()
                 this.completeCount++
+                this._next()
             })
     }
 
