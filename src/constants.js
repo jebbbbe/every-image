@@ -15,8 +15,8 @@ class settingsManager {
         this.maxActiveImg = undefined
         this.maxImgElem = 500 // dont update...?
 
-        this.imageWidth = 3
-        this.imageHeight = 3
+        this.imageWidth = 64
+        this.imageHeight = 64
         this.imageAspect = 1
         this.channelFormat = channelFormats.rgb
         this.absoluteMin = 0n

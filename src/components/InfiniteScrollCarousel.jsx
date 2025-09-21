@@ -21,7 +21,7 @@ function InfiniteScrollCarousel() {
 
         initCache()
         function initCache() {
-            if(constants.usePreloadedCache){
+            if (constants.usePreloadedCache) {
                 preloadCacheFromRendered(cache, constants.scrollbarSegmentRangeOffset)
             }
             // cache.putString(0n, "./rendered/output_1.png")
@@ -56,18 +56,18 @@ function InfiniteScrollCarousel() {
             let cached = []
             // we must use the camera.trackIndex to determine bes starting point for generation here...
             // for (let i = constants.maxActiveImg - 1; i >= 0; i--) {
-            for (let i = 0 ; i <constants.maxActiveImg; i++) {
+            for (let i = 0; i < constants.maxActiveImg; i++) {
                 // const imageIndex = randomBigInt()
                 const imageIndex = BigInt(i) + camera.position
                 const queued = enqueueIndex(i, imageIndex)
                 if (!queued) {
                     sent.push(imageIndex)
-                }else{
-                    cached.push({i, imageIndex})
+                } else {
+                    cached.push({ i, imageIndex })
                 }
             }
+            console.log({ cached })
             queue.endNewBatch(sent.length)
-            console.log({cached})
 
             // for (let i = 0; i < constants.maxActiveImg; i++) {
             //     let shift = camera.slideIndex + i
@@ -126,15 +126,15 @@ function InfiniteScrollCarousel() {
             //set new scroll pos
             let p = camera.getScroll()
             let newPos = getNearestImgFromPercent(p)
-            if(constants.usePreloadedScroll){
+            if (constants.usePreloadedScroll) {
                 console.log(newPos)
                 camera.updatePosition(newPos)
-            }else{
+            } else {
                 // original update method
                 console.log(camera.scrollPercentage)
                 camera.updateScroll(p)
             }
-            
+
 
             resetActiveImgQueue()
         }
@@ -328,6 +328,7 @@ function InfiniteScrollCarousel() {
             camera: camera,
         }
         console.log(window.settings)
+        window.s = window.settings
         // Cleanup: cancel all
         return () => {
             window.removeEventListener("scroll", onScroll)
