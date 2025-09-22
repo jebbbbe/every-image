@@ -27,18 +27,20 @@
     justify-content: center;
     font-size: 2rem;
     /* border-bottom: 1px solid #ccc; */
+    min-height: calc(50px + var(--image-gap));
+    max-height: calc(50vh);
     gap: var(--image-gap);
 }
 
 /*debug row dispaly*/
-.carousel-slide a{
+.carousel-slide a {
     position: absolute;
     z-index: 1;
     color: white;
     text-shadow: 1px 1px 2px black;
 }
 
-.hidden-slide{
+.hidden-slide {
     opacity: 0;
 }
 
@@ -61,5 +63,4 @@
     .carousel-slide {
         flex-direction: column;
     }
-
 }
