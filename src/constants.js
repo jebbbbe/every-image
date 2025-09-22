@@ -15,7 +15,7 @@ class settingsManager {
     constructor() {
         this.startRow = 0n
         this.rowCount = 20
-        this.colCount = 4
+        this.colCount = 3
         this.maxActiveImg = undefined
         this.maxImgElem = 500 // dont update...?
 

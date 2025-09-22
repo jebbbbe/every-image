@@ -83,13 +83,29 @@ export class ScrollCamera {
     }
     debugHighlight() {
         const track = document.querySelector(".carousel-track")
-        const slides = track.children 
-        for (let i = 0; i <slides.length; i++ ) {
-            if( i == this.slideIndex){
-                slides[i].style.backgroundColor = 'red';
-            }else{
-                slides[i].style.backgroundColor = '';
+        const slides = track.children
+        for (let i = 0; i < slides.length; i++) {
+            if (i == this.slideIndex) {
+                slides[i].style.backgroundColor = "red"
+            } else {
+                slides[i].style.backgroundColor = ""
             }
+        }
+    }
+    hideRows(n) {
+        const track = document.querySelector(".carousel-track")
+        const slides = track.children
+        for (let i = 0; i < slides.length; i++) {
+            if (i > n) {
+                slides[i].classList.add("hidden-slide")
+            }
+        }
+    }
+    showAllRows() {
+        const track = document.querySelector(".carousel-track")
+        const slides = track.children
+        for (let i = 0; i < slides.length; i++) {
+            slides[i].classList.remove("hidden-slide")
         }
     }
 
@@ -138,7 +154,7 @@ export class ScrollCamera {
             p = trackScrollHeight / this.trackHeight
             slideIndex = 0
             newPos = 0n
-        }else if(newPos > constants.absoluteMax){
+        } else if (newPos > constants.absoluteMax) {
             console.log("more than pos range")
         }
 
