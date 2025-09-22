@@ -15,12 +15,12 @@ class settingsManager {
     constructor() {
         this.startRow = 0n
         this.rowCount = 20
-        this.colCount = 3
+        this.colCount = 4
         this.maxActiveImg = undefined
         this.maxImgElem = 500 // dont update...?
 
-        this.imageWidth = 64
-        this.imageHeight = 64
+        this.imageWidth = 32
+        this.imageHeight = 32
         this.imageAspect = 1
         this.channelFormat = channelFormats.rgb
         this.absoluteMin = 0n

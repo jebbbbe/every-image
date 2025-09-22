@@ -132,12 +132,14 @@ export class ScrollCamera {
         let newPos = this.position + BigInt(delta * constants.colCount)
 
         if (newPos < constants.absoluteMin) {
-            console.log("out of pos range")
+            console.log("less than pos range")
             positionShift = 0
             trackScrollHeight = 0
             p = trackScrollHeight / this.trackHeight
             slideIndex = 0
             newPos = 0n
+        }else if(newPos > constants.absoluteMax){
+            console.log("more than pos range")
         }
 
         verbose ??
