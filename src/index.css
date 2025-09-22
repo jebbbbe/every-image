@@ -8,13 +8,17 @@
 
     /* header */
     --header-height: 60px;
-    --header-color: #f0f0f0;
     --footer-height: 0px;
     --scroll-width: 0px;
     --side-padding-left: 40px;
     --side-padding-right: calc(var(--side-padding-left) + var(--scroll-width));
     --title-height: 60px;
     --icon-tray-height: 50px;
+
+    /* color */
+    --header-color: #f0f0f0;
+
+    --background-color: #f0f0f0;
 
     /* Image Size */
     --image-width: 300px;
@@ -41,6 +45,7 @@ body {
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* IE 10+ */
     min-width: var(--min-width);
+    background: var(--background-color);
 }
 body::-webkit-scrollbar {
     display: none;
@@ -83,7 +88,7 @@ body::-webkit-scrollbar {
 }
 
 @media (max-width: 600px) {
-    :root{
+    :root {
         --image-width: calc(var(--vw) * 0.8);
         --image-gap: calc(var(--vw) * 0.1);
     }

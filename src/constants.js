@@ -43,7 +43,7 @@ class settingsManager {
         this.scrollbarSegmentCount = 25
         this.scrollbarSegmentRangeOffset = this.colCount * 3// n rows * colCount    
 
-        this.bijectionFunction = bijections.reverse
+        this.bijectionFunction = bijections.none
 
         this.updateSettings()
     }
