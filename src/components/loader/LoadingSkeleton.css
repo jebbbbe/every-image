@@ -1,9 +1,9 @@
 .loading-skeleton {
     position: absolute;
-    top: calc(var(--image-width) * .05);
+    top: calc(var(--image-height) * .05);
     left: calc(var(--image-width) * .05);
     width: calc(var(--image-width) * .9);
-    height: calc(var(--image-width) * .9);
+    height: calc(var(--image-height) * .9);
     border-radius: calc(var(--image-width) * .05);
     margin: none;
     background-color: rgba(0, 0, 0, 0.175);
