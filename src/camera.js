@@ -28,7 +28,7 @@ export class ScrollCamera {
     updatePosition(bigint) {
         this.position = bigint
         this.scrollPercentage = this.bigIntToPercent()
-        this.debugHighlight()
+        // this.debugHighlight()
     }
     percentToBigIntRange(p = this.scrollPercentage) {
         return (BigInt(Math.floor(p * 10_000_000_000)) * constants.absoluteMax) / 10_000_000_000n

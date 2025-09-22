@@ -59,10 +59,10 @@ function InfiniteScrollCarousel() {
             const startIdx = 0 //constants.colCount * camera.slideIndex // = 0 for same math
             for (let i = 0; i < constants.maxActiveImg; i++) {
                 let idx = i += startIdx
-                if(idx > constants.maxActiveImg ) idx -= constants.maxActiveImg
+                // if(idx > constants.maxActiveImg ) idx -= constants.maxActiveImg
                 // const imageIndex = randomBigInt()
                 const imageIndex = BigInt(i - startIdx) + camera.position
-                console.log(i,idx, imageIndex)
+                // console.log(i,idx, imageIndex)
                 const queued = enqueueIndex(idx, imageIndex)
                 if (!queued) {
                     sent.push(imageIndex)

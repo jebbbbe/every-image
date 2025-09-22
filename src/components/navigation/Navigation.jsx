@@ -10,6 +10,11 @@ import NavIcon from "./buttons/NavIcon"
 import NavLink from "./buttons/NavLink"
 import NavButton from "./buttons/NavButton"
 
+import { constants } from "../../constants.js"
+import { genBigInts } from "../../imageGen/selectedImages.js"
+
+
+
 function Navigation() {
     function logImage() {
         console.log("logImage")
@@ -19,6 +24,9 @@ function Navigation() {
     }
     function logSettings() {
         console.log("logSettings")
+        constants.imageWidth++
+        constants.updateSettings()
+        genBigInts()
     }
 
     return (
