@@ -6,6 +6,10 @@ export const fileTypes = {
     png: "png",
     webp: "webp",
 }
+export const bijections = {
+    none:"none",
+    reverse:"reverse",
+}
 
 class settingsManager {
     constructor() {
@@ -38,6 +42,8 @@ class settingsManager {
         this.useCustomImagesScroll = false // enable/ disable custom images for the scroll bar
         this.scrollbarSegmentCount = 25
         this.scrollbarSegmentRangeOffset = this.colCount * 3// n rows * colCount    
+
+        this.bijectionFunction = bijections.reverse
 
         this.updateSettings()
     }

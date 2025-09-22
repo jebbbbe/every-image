@@ -1,5 +1,6 @@
 import { constants } from "../constants.js"
 import { AverageLogger } from "./logger.js"
+import { bijection } from "./bijection.js"
 
 export function randomBigInt() {
     const domain = 1000
@@ -15,6 +16,8 @@ const Big16 = BigInt(16)
 const Big8 = BigInt(8)
 
 export function bigIntToImageData(hexBigInt = 0n, width = constants.imageWidth, height = constants.imageHeight) {
+    hexBigInt = bijection(hexBigInt)
+
     // const tok = performance.now()
     const pixelCount = width * height
     const pixelData = new Uint8ClampedArray(pixelCount * 4) // RGBA format
