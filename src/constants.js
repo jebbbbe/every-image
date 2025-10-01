@@ -46,6 +46,9 @@ class settingsManager {
         this.bijectionFunction = bijections.none
 
         this.updateSettings()
+
+        // REMOTE
+        this.imageBasePath = ""// if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
     }
     updateSettings() {
         //eventauly hard code everything when not testing

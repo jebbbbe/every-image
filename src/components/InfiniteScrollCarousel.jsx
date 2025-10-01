@@ -283,7 +283,7 @@ function InfiniteScrollCarousel() {
                 // console.log(rowIndex, imageIndex, cached)
                 setBlobURLs((bu) => {
                     const next = [...bu]
-                    next[rowIndex] = cached
+                    next[rowIndex] = constants.imageBasePath + cached
                     return next
                 })
                 setLoading((load) => {
