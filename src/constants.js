@@ -38,23 +38,35 @@ class settingsManager {
         // this.maxConcurrency = 3
 
         this.usePreloadedScroll = true // quantize sscroll position for rendered images
-        this.usePreloadedCache = false // put rendered Images in cache
+        this.usePreloadedCache = true // put rendered Images in cache
         this.useCustomImagesScroll = false // enable/ disable custom images for the scroll bar
         this.scrollbarSegmentCount = 25
         this.scrollbarSegmentRangeOffset = this.colCount * 3// n rows * colCount    
 
         this.bijectionFunction = bijections.none
 
-        this.updateSettings()
-
+        
         // REMOTE
-        this.imageBasePath = ""// if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
+        this.imageBasePath = "/rendered"// if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
+        this.imageDir = ""
+        this.renderManifest = [
+            {w:32,h:32},
+            {w:32,h:64},
+            {w:64,h:32},
+            {w:64,h:64},
+        ]
+        this.rendersInManifest = false
+
+
+        this.updateSettings()
     }
     updateSettings() {
         //eventauly hard code everything when not testing
         this.updateImageDimentions()
         this.updateChannelFormat()
         this.updateActiveImgCount()
+        this.checkRenderManifest()
+        this.setImageDir()
     }
     updateImageDimentions(width = this.imageWidth, height = this.imageHeight) {
         this.imageWidth = width
@@ -76,6 +88,20 @@ class settingsManager {
         this.colCount = col
         this.maxActiveImg = this.rowCount * this.colCount
         this.maxActiveImg = Math.min(this.maxActiveImg, this.maxImgElem)
+    }
+    checkRenderManifest(){
+        const m = this.renderManifest
+        for(let i =0; i < m.length; i ++){
+            if(m[i].w === this.imageWidth && m[i].h === this.imageHeight ){
+                this.rendersInManifest = true
+                return this.rendersInManifest
+            }
+        }
+        this.rendersInManifest = false
+        return this.rendersInManifest
+    }
+    setImageDir(){
+        this.imageDir = `${this.imageBasePath}/${this.imageWidth}/${this.imageHeight}/`
     }
     //internal
     caculateAbsoluteMax() {
@@ -101,3 +127,4 @@ class settingsManager {
     }
 }
 export const constants = new settingsManager()
+

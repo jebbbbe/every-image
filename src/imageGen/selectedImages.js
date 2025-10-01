@@ -12,16 +12,15 @@ const sampleCount = constants.scrollbarSegmentCount
 export let imageBigInts = new Array(sampleCount)
 
 genBigInts()
-export function genBigInts() {
+export function genBigInts(max = constants.absoluteMax) {
     imageBigInts = new Array(sampleCount)
     for (let i = 0; i <= sampleCount; i++) {
-        imageBigInts[i] = (BigInt(parseInt((i / sampleCount) * 10_000)) * constants.absoluteMax) / BigInt(10_000)
+        imageBigInts[i] = (BigInt(parseInt((i / sampleCount) * 10_000)) * max) / BigInt(10_000)
     }
     return imageBigInts
 }
 
-export function preloadCacheFromRendered(cache, offsetRange = 1, folder = "./rendered/", fileName = "output_", filetype = fileTypes.webp) {
-    fileName = folder + fileName
+export function preloadCacheFromRendered(cache, offsetRange = 1, fileName = "", filetype = fileTypes.webp) {
     filetype = "." + filetype
     for (let i = 0; i <= sampleCount; i++) {
         for (let j = 0; j < offsetRange; j++) {

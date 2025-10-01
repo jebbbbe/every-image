@@ -21,7 +21,7 @@ function InfiniteScrollCarousel() {
 
         initCache()
         function initCache() {
-            if (constants.usePreloadedCache) {
+            if (constants.usePreloadedCache && constants.rendersInManifest) {
                 preloadCacheFromRendered(cache, constants.scrollbarSegmentRangeOffset)
             }
             // cache.putString(0n, "./rendered/output_1.png")
@@ -283,7 +283,7 @@ function InfiniteScrollCarousel() {
                 // console.log(rowIndex, imageIndex, cached)
                 setBlobURLs((bu) => {
                     const next = [...bu]
-                    next[rowIndex] = constants.imageBasePath + cached
+                    next[rowIndex] = constants.imageDir + cached
                     return next
                 })
                 setLoading((load) => {

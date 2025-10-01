@@ -13,11 +13,23 @@ const __dirname = path.dirname(__filename)
 const savePath = path.join(__dirname, "../public/rendered")
 fs.mkdirSync(savePath, { recursive: true })
 
-render(imgs, true, constants.scrollbarSegmentRangeOffset, fileTypes.webp)
+render({
+    width: constants.imageWidth,
+    height: constants.imageHeight,
+    bigIntArray: imgs,
+    offsetRange: constants.scrollbarSegmentRangeOffset,
+})
 
-export async function render(bigIntArray = [], verbose = true, offsetRange, fileType = fileTypes.png) {
-    const width = constants.imageWidth
-    const height = constants.imageHeight
+export async function render({
+    width = 32,
+    height = 32,
+    bigIntArray = [],
+    offsetRange,
+    fileType = fileTypes.webp,
+    verbose = true,
+}) {
+    const currSavePath = path.join(savePath, `${width}/${height}`)
+    fs.mkdirSync(currSavePath, { recursive: true })
 
     for (let i = 0; i < bigIntArray.length; i++) {
         for (let j = 0; j < offsetRange; j++) {
@@ -33,8 +45,11 @@ export async function render(bigIntArray = [], verbose = true, offsetRange, file
             if (fileType === fileTypes.png) {
                 // Save as PNG
                 const buffer = canvas.toBuffer("image/png")
-                fs.writeFileSync(path.join(savePath, `output_${i}_${j}.png`), buffer)
-                verbose && console.log(`Saving:`, `output_${i}_${j}.png`)
+                fs.writeFileSync(
+                    path.join(currSavePath, `${i}_${j}.png`),
+                    buffer
+                )
+                verbose && console.log(`Saving:`, `${i}_${j}.png`)
             } else {
                 // Get raw RGBA buffer from canvas
                 const buffer = ctx.getImageData(0, 0, width, height).data
@@ -47,9 +62,10 @@ export async function render(bigIntArray = [], verbose = true, offsetRange, file
                         channels: 4,
                     },
                 })
+                    .rotate()
                     .webp({ quality: 100 })
-                    .toFile(path.join(savePath, `output_${i}_${j}.webp`))
-                verbose && console.log(`Saving:`, `output_${i}_${j}.webp`)
+                    .toFile(path.join(currSavePath, `${i}_${j}.webp`))
+                verbose && console.log(`Saving:`, `${i}_${j}.webp`)
             }
         }
     }
