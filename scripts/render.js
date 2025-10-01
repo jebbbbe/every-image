@@ -25,6 +25,7 @@ export async function renderCurrView() {
         height: constants.imageHeight,
         bigIntArray: currView,
         offsetRange: constants.scrollbarSegmentRangeOffset,
+        fileType: fileTypes.webp,
     })
 }
 
@@ -59,11 +60,7 @@ export async function render({
 
     for (let i = 0; i < bigIntArray.length; i++) {
         for (let j = 0; j < offsetRange; j++) {
-            const pixeldata = bigIntToImageData(
-                bigIntArray[i] + BigInt(j),
-                width,
-                height
-            )
+            const pixeldata = bigIntToImageData(bigIntArray[i] + BigInt(j), width, height)
 
             // Use canvas only to create ImageData
             const canvas = createCanvas(width, height)
@@ -81,22 +78,25 @@ export async function render({
                 )
                 verbose && console.log(`Saving:`, `${i}_${j}.png`)
             } else {
-                // Get raw RGBA buffer from canvas
-                const buffer = ctx.getImageData(0, 0, width, height).data
+                const rgba = ctx.getImageData(0, 0, width, height).data // Uint8ClampedArray
 
-                // Use sharp to save as WebP
-                await sharp(buffer, {
+                await sharp(Buffer.from(rgba), {
                     raw: {
                         width,
                         height,
                         channels: 4,
+                        premultiplied: true, // canvas pixels are premultiplied RGBA
                     },
                 })
-                    .rotate()
-                    .webp({ quality: 100 })
+                    .toColorspace("srgb") //  be explicit about colorspace
+                    .webp({
+                        lossless: true, // exact colors, no chroma subsampling
+                        effort: 6, // max compression effort (slower, same quality)
+                        exact: true, // preserve RGB of fully transparent pixels
+                    })
                     .toFile(path.join(currSavePath, `${i}_${j}.webp`))
-                verbose &&
-                    console.log(`Saving:`, `${width}/${height}/${i}_${j}.webp`)
+
+                verbose && console.log(`Saving:`, `${width}/${height}/${i}_${j}.webp`)
             }
         }
     }

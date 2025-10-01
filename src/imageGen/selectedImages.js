@@ -10,8 +10,8 @@ import { constants, fileTypes } from "../constants.js"
 */
 const sampleCount = constants.scrollbarSegmentCount
 export let imageBigInts = new Array(sampleCount)
-
 genBigInts()
+
 export function genBigInts(max = constants.absoluteMax) {
     imageBigInts = new Array(sampleCount)
     for (let i = 0; i <= sampleCount; i++) {
