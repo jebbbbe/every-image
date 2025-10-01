@@ -21,9 +21,9 @@ export function bigIntToImageData(hexBigInt = 0n, width = constants.imageWidth, 
     // const tok = performance.now()
     const pixelCount = width * height
     const pixelData = new Uint8ClampedArray(pixelCount * 4) // RGBA format
-
+    const step = 24n
+    let shiftAmount =  BigInt(pixelCount - 1 - 0) * step  // Each pixel is 3 bytes (24 bits)
     for (let i = 0; i < pixelCount; i++) {
-        let shiftAmount = BigInt((pixelCount - 1 - i) * 24) // Each pixel is 3 bytes (24 bits)
         let pixelValue = (hexBigInt >> shiftAmount) & Big0xffffff // Extract 24-bit RGB
 
         // Extract individual color channels
@@ -37,6 +37,7 @@ export function bigIntToImageData(hexBigInt = 0n, width = constants.imageWidth, 
         pixelData[j + 1] = g
         pixelData[j + 2] = b
         pixelData[j + 3] = 255 // Full opacity
+        shiftAmount -= step
     }
     // const tik = performance.now()
     // logger.addSample(tik-tok)
