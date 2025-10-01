@@ -50,10 +50,27 @@ class settingsManager {
         this.imageBasePath = "/rendered"// if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
         this.imageDir = ""
         this.renderManifest = [
+            //1:1
+            {w:1,h:1},
+            {w:2,h:2},
+            {w:3,h:3},
+            {w:4,h:4},
             {w:32,h:32},
-            {w:32,h:64},
-            {w:64,h:32},
             {w:64,h:64},
+
+            //2:1
+            {w:32,h:16},
+            //16:9
+            {w:32,h:18},
+            //3:4
+            {w:32,h:24},
+            // 4:3
+            {w:24,h:32},
+            //9:16
+            {w:18,h:32},
+            //1:2
+            {w:16,h:32},
+
         ]
         this.rendersInManifest = false
 

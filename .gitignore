@@ -28,3 +28,5 @@ tmp
 *.jpg
 *.jpeg
 *.webp
+
+public/rendered

@@ -1,25 +1,51 @@
 import { shim } from "./shim.js"
-import { constants, fileTypes } from "../src/constants.js"
-import { bigIntToImageData } from "../src/imageGen/imageGenerator.js"
-import { imgs } from "./manifest.js"
-import { createCanvas, ImageData } from "canvas"
 import * as fs from "fs"
 import * as path from "path"
+import { createCanvas, ImageData } from "canvas"
 import { fileURLToPath } from "url"
-import sharp from "sharp" // <-- added sharp
+import sharp from "sharp"
+import { constants, fileTypes } from "../src/constants.js"
+import { bigIntToImageData } from "../src/imageGen/imageGenerator.js"
+import { currView, getView } from "./manifest.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const savePath = path.join(__dirname, "../public/rendered")
 fs.mkdirSync(savePath, { recursive: true })
 
-render({
-    width: constants.imageWidth,
-    height: constants.imageHeight,
-    bigIntArray: imgs,
-    offsetRange: constants.scrollbarSegmentRangeOffset,
-})
+main()
+async function main() {
+    // renderCurrView()
+    renderManifest()
+}
 
+export async function renderCurrView() {
+    await render({
+        width: constants.imageWidth,
+        height: constants.imageHeight,
+        bigIntArray: currView,
+        offsetRange: constants.scrollbarSegmentRangeOffset,
+    })
+}
+
+export async function renderManifest() {
+    const manifest = constants.renderManifest
+    for (let i = 0; i < manifest.length; i++) {
+        const sizes = manifest[i]
+        const bInts = getView(sizes.w, sizes.h)
+        await render({
+            width: sizes.w,
+            height: sizes.h,
+            bigIntArray: bInts,
+            offsetRange: constants.scrollbarSegmentRangeOffset,
+        })
+    }
+}
+
+/*
+renders a batch of images, only good for a single w,h combo. 
+renders by specific BigInt so we can divide the spectum up, or use specific numbers
+*/
 export async function render({
     width = 32,
     height = 32,
@@ -33,7 +59,11 @@ export async function render({
 
     for (let i = 0; i < bigIntArray.length; i++) {
         for (let j = 0; j < offsetRange; j++) {
-            const pixeldata = bigIntToImageData(imgs[i] + BigInt(j))
+            const pixeldata = bigIntToImageData(
+                bigIntArray[i] + BigInt(j),
+                width,
+                height
+            )
 
             // Use canvas only to create ImageData
             const canvas = createCanvas(width, height)
@@ -65,7 +95,8 @@ export async function render({
                     .rotate()
                     .webp({ quality: 100 })
                     .toFile(path.join(currSavePath, `${i}_${j}.webp`))
-                verbose && console.log(`Saving:`, `${i}_${j}.webp`)
+                verbose &&
+                    console.log(`Saving:`, `${width}/${height}/${i}_${j}.webp`)
             }
         }
     }
