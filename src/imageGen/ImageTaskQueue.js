@@ -1,4 +1,4 @@
-const verbose = true
+const verbose = false
 /**
  * Concurrency-limited queue for generating and caching Blob URLs.
  * primary and secondary queue for snappy interaction
@@ -34,7 +34,7 @@ export default class ImageTaskQueue {
     }
 
     startNewBatch(length) {
-        console.log("startNewBatch")
+        verbose && console.log("startNewBatch")
         this.incrementBatch()
         this.renderBatchIndex = this.currentBatchIndex
         this.batchQueue[this.currentBatchIndex] = new Array(length)
@@ -49,13 +49,13 @@ export default class ImageTaskQueue {
     enqueue(index, rowIndex) {
         const task = { index, rowIndex, renderCnt: this.currentBatchIndex }
         this.batchQueue[this.currentBatchIndex][this.writeIndex] = task
-        // console.log(this.currentBatchIndex, this.writeIndex, [...this.batchQueue[this.currentBatchIndex]])
+        // verbose && console.log(this.currentBatchIndex, this.writeIndex, [...this.batchQueue[this.currentBatchIndex]])
         this.writeIndex++
         this.sendCount++
     }
     endNewBatch(length) {
         this.batchQueue[this.currentBatchIndex].length = length // remov space for elems found in cache
-        console.log("ending batch:", this.currentBatchIndex, [...this.batchQueue[this.currentBatchIndex]])
+        verbose && console.log("ending batch:", this.currentBatchIndex, [...this.batchQueue[this.currentBatchIndex]])
         this.writeIndex = Infinity // finished writing
 
         // begin job
@@ -69,7 +69,7 @@ export default class ImageTaskQueue {
         if (this.currentBatchIndex === this.batchQueueLength) {
             this.currentBatchIndex = 0
         }
-        // console.log(`incrementBatch: `, prev, " -> ", this.currentBatchIndex)
+        // verbose && console.log(`incrementBatch: `, prev, " -> ", this.currentBatchIndex)
     }
     decrementBatch() {
         const prev = this.currentBatchIndex
@@ -77,13 +77,13 @@ export default class ImageTaskQueue {
         if (this.currentBatchIndex < 0) {
             this.currentBatchIndex = this.batchQueueLength - 1
         }
-        // console.log(`decrementBatch: `, prev, " -> ", this.currentBatchIndex)
+        // verbose && console.log(`decrementBatch: `, prev, " -> ", this.currentBatchIndex)
     }
     incrementReadBatch() {
         // increment readIndex
         const prev = this.readIndexes[this.currentBatchIndex]
         this.readIndexes[this.currentBatchIndex]++
-        // console.log(`incrementRead: `, prev, " -> ", this.readIndexes[this.currentBatchIndex])
+        // verbose && console.log(`incrementRead: `, prev, " -> ", this.readIndexes[this.currentBatchIndex])
 
         if (this.readIndexes[this.currentBatchIndex] === this.batchQueue[this.currentBatchIndex].length) {
             this.readIndexes[this.currentBatchIndex] = 0
@@ -91,7 +91,7 @@ export default class ImageTaskQueue {
         }
     }
     logPos(r, b, d = "") {
-        console.log({ read: r, batch: b, data: d })
+        verbose && console.log({ read: r, batch: b, data: d })
     }
 
     /**
@@ -103,11 +103,11 @@ export default class ImageTaskQueue {
         // exit condition, no more tasks,
         if (this.batchQueue[this.currentBatchIndex].length === 0 && this.readIndexes[this.currentBatchIndex] === 0) {
             // this.currentBatchIndex = 0 // reset to zero if we looped about, dont think we need or should do this...
-            console.log("end")
+            verbose && console.log("end")
             return
         }
-        console.log("")
-        console.log("microtask A ")
+        verbose && console.log("")
+        verbose && console.log("microtask A ")
         const data = {
             b: this.currentBatchIndex,
             r: this.readIndexes[this.currentBatchIndex],
@@ -125,7 +125,7 @@ export default class ImageTaskQueue {
         if (this.currentBatchIndex !== this.renderBatchIndex) {
             if (this.cache.has(index)) {
                 // this.incrementReadBatch()
-                // console.log("in chace somehow", rowIndex, this.cache.get(index), renderCnt)
+                // verbose && console.log("in chace somehow", rowIndex, this.cache.get(index), renderCnt)
                 queueMicrotask(() => this._next())
                 return
             }
@@ -135,19 +135,19 @@ export default class ImageTaskQueue {
 
         this.generateBlob(index)
             .then((url) => {
-                console.log("microtask B")
-                console.log("generateBlob", rowIndex, url, renderCnt)
+                verbose && console.log("microtask B")
+                verbose && console.log("generateBlob", rowIndex, url, renderCnt)
                 this.cache.put(index, url)
                 if (renderCnt === this.renderBatchIndex) {
                     this.logPos(data.b, data.r, "rendered")
-                    console.log("updateUI", rowIndex, url, renderCnt)
+                    verbose && console.log("updateUI", rowIndex, url, renderCnt)
                     this.updateUI(url, rowIndex, renderCnt, this.renderBatchIndex, false)
                 } else {
                     this.logPos(data.b, data.r, "stale")
                 }
             })
             .finally(() => {
-                console.log("microtask C")
+                verbose && console.log("microtask C")
                 this.logPos(data.b, data.r, "finally")
                 this.activeCount--
                 this.completeCount++
@@ -157,7 +157,7 @@ export default class ImageTaskQueue {
     }
 
     log() {
-        console.log({
+        verbose && console.log({
             sent: this.sendCount,
             complete: this.completeCount,
         })
