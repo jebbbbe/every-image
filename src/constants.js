@@ -157,7 +157,7 @@ class settingsManager {
         return this.rendersInManifest
     }
     setImageDir() {
-        this.imageDir = `${this.imageBasePath}/${this.imageWidth}/${this.imageHeight}/`
+        this.imageDir = `${this.imageBasePath}/${this.channelFormat.name}/${this.imageWidth}_${this.imageHeight}/`
     }
     //internal
     caculateAbsoluteMax() {
@@ -165,7 +165,7 @@ class settingsManager {
         this.absoluteMax =
             BigInt(this.channelFormat.valueCount) ** BigInt(this.imageWidth * this.imageHeight) - 1n
         this.imageAspect = this.imageWidth / this.imageHeight
-        this.absoluteMaxBitLength = thiss.channelFormat.bitSize * this.imageWidth * this.imageHeight
+        this.absoluteMaxBitLength = this.channelFormat.bitSize * this.imageWidth * this.imageHeight
     }
     caculateMaxEntries() {
         this.bytesPerImage = 4

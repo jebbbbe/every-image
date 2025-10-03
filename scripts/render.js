@@ -4,7 +4,7 @@ import * as path from "path"
 import { createCanvas, ImageData } from "canvas"
 import { fileURLToPath } from "url"
 import sharp from "sharp"
-import { constants, fileTypes } from "../src/constants.js"
+import { constants, fileTypes, channelFormats } from "../src/constants.js"
 import { bigIntToImageData } from "../src/imageGen/imageGenerator.js"
 import { currView, getView } from "./manifest.js"
 
@@ -31,15 +31,19 @@ export async function renderCurrView() {
 
 export async function renderManifest() {
     const manifest = constants.renderManifest
+    let formats = ["rgb"]//Object.keys(channelFormats)
     for (let i = 0; i < manifest.length; i++) {
-        const sizes = manifest[i]
-        const bInts = getView(sizes.w, sizes.h)
-        await render({
-            width: sizes.w,
-            height: sizes.h,
-            bigIntArray: bInts,
-            offsetRange: constants.scrollbarSegmentRangeOffset,
-        })
+        for (let j = 0; j < formats.length; j++) {
+            const sizes = manifest[i]
+            const bInts = getView(sizes.w, sizes.h)
+            await render({
+                width: sizes.w,
+                height: sizes.h,
+                bigIntArray: bInts,
+                format: formats[i],
+                offsetRange: constants.scrollbarSegmentRangeOffset,
+            })
+        }
     }
 }
 
@@ -52,10 +56,11 @@ export async function render({
     height = 32,
     bigIntArray = [],
     offsetRange,
+    format = "rgb",
     fileType = fileTypes.webp,
     verbose = true,
 }) {
-    const currSavePath = path.join(savePath, `${width}/${height}`)
+    const currSavePath = path.join(savePath, `${format}/${width}_${height}`)
     fs.mkdirSync(currSavePath, { recursive: true })
 
     for (let i = 0; i < bigIntArray.length; i++) {
@@ -69,14 +74,13 @@ export async function render({
             const imageData = new ImageData(pixeldata, width, height)
             ctx.putImageData(imageData, 0, 0)
 
+            const fileName = `${i}_${j}`
+
             if (fileType === fileTypes.png) {
                 // Save as PNG
                 const buffer = canvas.toBuffer("image/png")
-                fs.writeFileSync(
-                    path.join(currSavePath, `${i}_${j}.png`),
-                    buffer
-                )
-                verbose && console.log(`Saving:`, `${i}_${j}.png`)
+                fs.writeFileSync(path.join(currSavePath, `${fileName}.png`), buffer)
+                verbose && console.log(`Saving:`, `${fileName}.png`)
             } else {
                 const rgba = ctx.getImageData(0, 0, width, height).data // Uint8ClampedArray
 
@@ -94,9 +98,9 @@ export async function render({
                         effort: 6, // max compression effort (slower, same quality)
                         exact: true, // preserve RGB of fully transparent pixels
                     })
-                    .toFile(path.join(currSavePath, `${i}_${j}.webp`))
+                    .toFile(path.join(currSavePath, `${fileName}.webp`))
 
-                verbose && console.log(`Saving:`, `${width}/${height}/${i}_${j}.webp`)
+                verbose && console.log(`Saving:`, `${format}/${width}_${height}/${fileName}.webp`)
             }
         }
     }
