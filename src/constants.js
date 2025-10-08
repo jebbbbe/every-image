@@ -1,20 +1,20 @@
 const b8 = {
-    bitSize: 8, // number of bits per chunk
+    bits: 8, // number of bits per chunk
     valueCount: 256, //2^8 = 256^1
     // maxValue: 0xff,
 }
 const b16 = {
-    bitSize: 16, // number of bits per chunk
+    bits: 16, // number of bits per chunk
     valueCount: 65536, //2^16 = 256^2
     // maxValue: 0xffff,
 }
 const b24 = {
-    bitSize: 24, // number of bits per chunk
+    bits: 24, // number of bits per chunk
     valueCount: 16777216, // total distinct values = 2^24 = 256^3
     // maxValue: 0xffffff, // highest representable value    2^24 - 1
 }
 const b32 = {
-    bitSize: 32, // number of bits per chunk
+    bits: 32, // number of bits per chunk
     valueCount: 4294967296, //2^32 = 256^4
     // maxValue: 0xffffffff,
 }
@@ -50,6 +50,7 @@ export const fileTypes = {
 export const bijections = {
     none: "none",
     reverse: "reverse",
+    randomAffine: "randomAffine",
 }
 
 class settingsManager {
@@ -79,12 +80,12 @@ class settingsManager {
         // this.maxConcurrency = 3
 
         this.usePreloadedScroll = true // quantize sscroll position for rendered images
-        this.usePreloadedCache = true // put rendered Images in cache
+        this.usePreloadedCache = false // put rendered Images in cache
         this.useCustomImagesScroll = false // enable/ disable custom images for the scroll bar
         this.scrollbarSegmentCount = 25
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionFunction = bijections.none
+        this.bijectionFunction = bijections.randomAffine
 
         // REMOTE
         this.imageBasePath = "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
@@ -165,7 +166,7 @@ class settingsManager {
         this.absoluteMax =
             BigInt(this.channelFormat.valueCount) ** BigInt(this.imageWidth * this.imageHeight) - 1n
         this.imageAspect = this.imageWidth / this.imageHeight
-        this.absoluteMaxBitLength = this.channelFormat.bitSize * this.imageWidth * this.imageHeight
+        this.absoluteMaxBitLength = this.channelFormat.bits * this.imageWidth * this.imageHeight
     }
     caculateMaxEntries() {
         this.bytesPerImage = 4
