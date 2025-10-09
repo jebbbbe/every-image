@@ -1,6 +1,6 @@
 import "./InfiniteScrollCarousel.css"
 import React, { useEffect, useRef, useState } from "react"
-import { imageDataToBlobURL, randomImageData, bigIntToImageData, randomBigInt } from "../imageGen/imageGenerator"
+import { imageDataToBlobURL, bigIntToImageData, randomBigInt } from "../imageGen/imageGenerator"
 import CacheManager from "../imageGen/CacheManager"
 import ImageTaskQueue from "../imageGen/ImageTaskQueue"
 import { constants } from "../constants"

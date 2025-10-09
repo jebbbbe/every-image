@@ -1,22 +1,21 @@
+import * as decoders from "./imageGen/decoder.js"
+import * as bijections from "./imageGen/bijection.js"
+
 const b8 = {
     bits: 8, // number of bits per chunk
     valueCount: 256, //2^8 = 256^1
-    // maxValue: 0xff,
 }
 const b16 = {
     bits: 16, // number of bits per chunk
     valueCount: 65536, //2^16 = 256^2
-    // maxValue: 0xffff,
 }
 const b24 = {
     bits: 24, // number of bits per chunk
     valueCount: 16777216, // total distinct values = 2^24 = 256^3
-    // maxValue: 0xffffff, // highest representable value    2^24 - 1
 }
 const b32 = {
     bits: 32, // number of bits per chunk
     valueCount: 4294967296, //2^32 = 256^4
-    // maxValue: 0xffffffff,
 }
 
 export const formatData = {
@@ -28,17 +27,14 @@ export const formatData = {
     rb: { name: "rb", ...b16 },
     rgb: { name: "rgb", ...b24 },
     rgba: { name: "rgba", ...b32 },
-
-    // rgb: 16777216, //256^3
-    // rgba: 4294967296, //256^4
 }
 export const channelFormats = {
     r: "r",
-    g: "g",
-    b: "b",
-    rg: "rg",
-    gb: "gb",
-    rb: "rb",
+    // g: "g",
+    // b: "b",
+    // rg: "rg",
+    // gb: "gb",
+    // rb: "rb",
     rgb: "rgb",
     rgba: "rgba",
 }
@@ -47,7 +43,7 @@ export const fileTypes = {
     png: "png",
     webp: "webp",
 }
-export const bijections = {
+export const bijectionOptions = {
     none: "none",
     reverse: "reverse",
     randomAffine: "randomAffine",
@@ -64,9 +60,12 @@ class settingsManager {
         this.imageWidth = 32
         this.imageHeight = 32
         this.imageAspect = 1
-        this.channelFormat = formatData[channelFormats.rgb]
+        this.pixelCount = this.imageWidth * this.imageHeight
+        this.channelFormat = channelFormats.rgb
+        this.formatData = formatData[this.channelFormat]
+        this.decoderFunction = decoders.rgbToImageData
         this.absoluteMin = 0n
-        this.absoluteMax = BigInt(this.channelFormat.valueCount) ** BigInt(32 * 32) - 1n // 256^(3(32*32)) === 2^(24(32*32)) === 2^24576
+        this.absoluteMax = BigInt(2) ** BigInt(this.formatData.bits * 32 * 32) - 1n // 256^(3(32*32)) === 2^(24(32*32)) === 2^24576
         this.absoluteMaxBitLength = 3 * 8 * 32 * 32 // this might need to be a big int at some point
 
         // Rough storage calc= 32x32 RGBA = 4KB per image; 500/2 MB budget => ~64000 entries
@@ -80,11 +79,12 @@ class settingsManager {
         // this.maxConcurrency = 3
 
         this.usePreloadedScroll = true // quantize sscroll position for rendered images
-        this.usePreloadedCache = true // put rendered Images in cache
+        this.usePreloadedCache = false // put rendered Images in cache
         this.useCustomImagesScroll = false // enable/ disable custom images for the scroll bar
         this.scrollbarSegmentCount = 25
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
+        this.bijectionType = bijectionOptions.none
         this.bijectionFunction = bijections.none
 
         // REMOTE
@@ -123,22 +123,25 @@ class settingsManager {
         this.updateActiveImgCount()
         this.checkRenderManifest()
         this.setImageDir()
+        this.updateBijection()
     }
     updateImageDimentions(width = this.imageWidth, height = this.imageHeight) {
         this.imageWidth = width
         this.imageHeight = height
+        this.pixelCount = this.imageWidth * this.imageHeight
         this.caculateAbsoluteMax()
         this.caculateMaxEntries() // not gonna worry about this edge case
         this.updateCSS()
     }
-    updateChannelFormat(format = channelFormats.rgb) {
-        //
+    updateChannelFormat(format = this.channelFormat) {
         if (channelFormats[format] === undefined) {
             console.error("unknown channel format")
             return
         }
-        this.channelFormat = formatData[format]
+        this.channelFormat = format
+        this.formatData = formatData[format]
         this.caculateAbsoluteMax()
+        this.setDecoder()
     }
     updateActiveImgCount(row = this.rowCount, col = this.colCount) {
         this.rowCount = row
@@ -158,15 +161,15 @@ class settingsManager {
         return this.rendersInManifest
     }
     setImageDir() {
-        this.imageDir = `${this.imageBasePath}/${this.channelFormat.name}/${this.imageWidth}_${this.imageHeight}/`
+        this.imageDir = `${this.imageBasePath}/${this.channelFormat}/${this.imageWidth}_${this.imageHeight}/`
     }
     //internal
     caculateAbsoluteMax() {
         //
         this.absoluteMax =
-            BigInt(this.channelFormat.valueCount) ** BigInt(this.imageWidth * this.imageHeight) - 1n
+            BigInt(2) ** BigInt(this.formatData.bits * this.imageWidth * this.imageHeight) - 1n
         this.imageAspect = this.imageWidth / this.imageHeight
-        this.absoluteMaxBitLength = this.channelFormat.bits * this.imageWidth * this.imageHeight
+        this.absoluteMaxBitLength = this.formatData.bits * this.imageWidth * this.imageHeight
     }
     caculateMaxEntries() {
         this.bytesPerImage = 4
@@ -179,5 +182,61 @@ class settingsManager {
         document.documentElement.style.setProperty("--row-count", this.rowCount)
         document.documentElement.style.setProperty("--image-aspect", this.imageAspect)
     }
+    updateBijection(_bijectionType = this.bijectionType) {
+        if (bijectionOptions[_bijectionType] === undefined) {
+            console.error("unknown bijection format")
+            return
+        }
+        this.bijectionType = _bijectionType
+        this.setBijection()
+    }
+    setBijection() {
+        switch (this.bijectionType) {
+            case bijectionOptions.none:
+                this.bijectionFunction = bijections.none
+                break
+            case bijectionOptions.reverse:
+                this.bijectionFunction = bijections.reverse
+                break
+            case bijectionOptions.randomAffine:
+                this.bijectionFunction = bijections.randomAffine
+                break
+            default:
+                this.bijectionFunction = bijections.none
+        }
+    }
+    setDecoder() {
+        switch (this.channelFormat) {
+            case channelFormats.r:
+                this.decoderFunction = decoders.rToImageData
+                return
+            case channelFormats.g:
+                this.decoderFunction = decoders.gToImageData
+                return
+            case channelFormats.b:
+                this.decoderFunction = decoders.bToImageData
+                return
+            case channelFormats.rg:
+                this.decoderFunction = decoders.rgToImageData
+                return
+            case channelFormats.gb:
+                this.decoderFunction = decoders.gbToImageData
+                return
+            case channelFormats.rb:
+                this.decoderFunction = decoders.rbToImageData
+                return
+            case channelFormats.rgb:
+                this.decoderFunction = decoders.rgbToImageData
+                return
+            case channelFormats.rgba:
+                this.decoderFunction = decoders.rgbaToImageData
+                return
+            default:
+                this.decoderFunction = decoders.rgbToImageData
+                return
+        }
+    }
 }
+
 export const constants = new settingsManager()
+bijections.setConstantRef(constants)

@@ -36,13 +36,14 @@ export async function renderManifest() {
     for (let i = 0; i < formats.length; i++) {
         for (let j = 0; j < manifest.length; j++) {
             const sizes = manifest[j]
-            const bInts = getView(sizes.w, sizes.h)
+            const format = formats[i]
+            const bInts = getView(sizes.w, sizes.h, format)
             // console.log(formats[i], sizes)
             await render({
                 width: sizes.w,
                 height: sizes.h,
                 bigIntArray: bInts,
-                format: formats[i],
+                format: format,
                 offsetRange: constants.scrollbarSegmentRangeOffset,
                 verbose:true,
             })

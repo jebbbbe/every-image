@@ -1,37 +1,6 @@
-// biject.js
-import { bijections, constants } from "../constants.js"
-
-// Not sure if we need inverses. I'll add stubs and comments but i dont see using them..
-
-/**
- * Currently selected bijection function.
- * @type {(x: bigint) => bigint}
- */
-export let bijection = none
-
-setBijection()
-
-/**
- * Sets the active bijection function.
- *
- * @param {string} [fn=constants.bijectionFunction] - The name of the bijection function to set.
- * Must be one of the values in {@link bijections}.
- */
-export function setBijection(fn = constants.bijectionFunction) {
-    switch (fn) {
-        case bijections.none:
-            bijection = none
-            break
-        case bijections.reverse:
-            bijection = reverse
-            break
-        case bijections.randomAffine:
-            bijection = randomAffine
-            break
-        default:
-            bijection = none
-            console.warn("invalid bijection", fn)
-    }
+let constants
+export function setConstantRef(c) {
+    constants = c
 }
 
 /**
@@ -45,7 +14,7 @@ export function none(x) {
 }
 
 /**
- * Reverse bijection — flips values relative to {@link constants.absoluteMax}.
+ * Reverse bijection — flips values relative to absoluteMax.
  *
  * @param {bigint} x - Input value.
  * @returns {bigint} The reversed value.
@@ -55,12 +24,12 @@ export function reverse(x) {
 }
 
 /**
- * Affine Permutation — pseudo random mapping between 0 and {@link constants.absoluteMax}.
+ * Affine Permutation — pseudo random mapping between 0 and absoluteMax.
  *
  * @param {bigint} x - Input value.
  * @param {bigint} a - Slope.
  * @param {bigint} b - Y intercept.
- * @param {bigint} n - {@link constants.absoluteMax}.
+ * @param {bigint} n - absoluteMax.
  * @returns {bigint} The reversed value.
  */
 export function randomAffine(
@@ -78,7 +47,7 @@ export function randomAffine(
  * @param {bigint} x - Input value.
  * @param {bigint} aInv - Slope.
  * @param {bigint} b - Y intercept.
- * @param {bigint} n - {@link constants.absoluteMax}.
+ * @param {bigint} n - constants.
  * @returns {bigint} The reversed value.
  */
 export function invRandomAffine(x, aInv, b, n) {
@@ -95,7 +64,6 @@ export function invRandomAffine(x, aInv, b, n) {
     return x
 }
 
-
 /**
  * Rotate left (ROL) for BigInt
  * @param {bigint} value - The input value to rotate
@@ -104,9 +72,9 @@ export function invRandomAffine(x, aInv, b, n) {
  * @returns {bigint} - The rotated result
  */
 export function rotateLeft(value, shift, width) {
-  const mask = (1n << BigInt(width)) - 1n;
-  shift = BigInt(shift % width);
-  return ((value << shift) | (value >> (BigInt(width) - shift))) & mask;
+    const mask = (1n << BigInt(width)) - 1n
+    shift = BigInt(shift % width)
+    return ((value << shift) | (value >> (BigInt(width) - shift))) & mask
 }
 
 /**
@@ -116,8 +84,8 @@ export function rotateLeft(value, shift, width) {
  * @param {number} width - Bit width (e.g., 32, 64, etc.)
  * @returns {bigint} - The rotated result
  */
-export function rotareRight(value, shift, width) {
-  const mask = (1n << BigInt(width)) - 1n;
-  shift = BigInt(shift % width);
-  return ((value >> shift) | (value << (BigInt(width) - shift))) & mask;
+export function rotateRight(value, shift, width) {
+    const mask = (1n << BigInt(width)) - 1n
+    shift = BigInt(shift % width)
+    return ((value >> shift) | (value << (BigInt(width) - shift))) & mask
 }

@@ -3,9 +3,10 @@ import { genBigInts } from "../src/imageGen/selectedImages.js"
 
 export const currView = genBigInts()
 
-export function getView(w,h){
+export function getView(w,h, f){
     constants.imageWidth = w
     constants.imageHeight = h
+    constants.channelFormat = f
     constants.updateSettings()
     return genBigInts()
 }
