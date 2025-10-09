@@ -24,7 +24,8 @@ function Navigation() {
     }
     function logSettings() {
         console.log("logSettings")
-        constants.imageWidth++
+        // constants.imageWidth++
+        constants.imageHeight++
         constants.updateSettings()
         genBigInts()
     }
@@ -35,8 +36,8 @@ function Navigation() {
                 <div className="row-box">
                     <h1 className="title">EVERY IMAGE</h1>
                     <nav className="icon-tray">
-                        <NavIcon src={searchIcon} id="search-images" alt="Search Button" aria-label="Search" onClick={logImage} />
-                        <NavIcon src={cameraIcon} id="search-webcam" alt="Search with camera Button" aria-label="Search with camera" onClick={logWebcam} />
+                        {/* <NavIcon src={searchIcon} id="search-images" alt="Search Button" aria-label="Search" onClick={logImage} /> */}
+                        {/* <NavIcon src={cameraIcon} id="search-webcam" alt="Search with camera Button" aria-label="Search with camera" onClick={logWebcam} /> */}
                         <NavLink src={descriptionIcon} id="desciption-button" target="_blank" rel="noopener noreferrer" href="https://jessebassett.com" alt="Desciption Icon" aria-label="Enter FullScreen" />
                         <NavLink src={codeIcon} id="code-button" target="_blank" rel="noopener noreferrer" href="https://github.com/jebbbbe/every-color" alt="Code Icon" aria-label="View Code Source" />
                         <NavButton src={settingsIcon} id="openSettings" className="settings-btn" aria-label="Open Settings" alt="Settings Icon" onClick={logSettings} />

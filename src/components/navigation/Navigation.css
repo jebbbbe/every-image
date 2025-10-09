@@ -68,12 +68,10 @@ header h1 {
     .icon-tray a:hover img {
         opacity: 0.5;
     }
-}
-@media (hover: hover) and (pointer: fine) {
-    .icon-tray a:hover svg {
+    .icon-tray button:hover svg {
         opacity: 0.5;
     }
-    .icon-tray a:hover img {
+    .icon-tray button:hover img {
         opacity: 0.5;
     }
 }
