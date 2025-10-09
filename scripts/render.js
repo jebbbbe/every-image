@@ -31,17 +31,20 @@ export async function renderCurrView() {
 
 export async function renderManifest() {
     const manifest = constants.renderManifest
-    let formats = ["rgb"]//Object.keys(channelFormats)
-    for (let i = 0; i < manifest.length; i++) {
-        for (let j = 0; j < formats.length; j++) {
-            const sizes = manifest[i]
+    let formats = Object.keys(channelFormats)
+    // let formats = ["rgb"]
+    for (let i = 0; i < formats.length; i++) {
+        for (let j = 0; j < manifest.length; j++) {
+            const sizes = manifest[j]
             const bInts = getView(sizes.w, sizes.h)
+            // console.log(formats[i], sizes)
             await render({
                 width: sizes.w,
                 height: sizes.h,
                 bigIntArray: bInts,
                 format: formats[i],
                 offsetRange: constants.scrollbarSegmentRangeOffset,
+                verbose:true,
             })
         }
     }

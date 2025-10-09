@@ -80,12 +80,12 @@ class settingsManager {
         // this.maxConcurrency = 3
 
         this.usePreloadedScroll = true // quantize sscroll position for rendered images
-        this.usePreloadedCache = false // put rendered Images in cache
+        this.usePreloadedCache = true // put rendered Images in cache
         this.useCustomImagesScroll = false // enable/ disable custom images for the scroll bar
         this.scrollbarSegmentCount = 25
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionFunction = bijections.randomAffine
+        this.bijectionFunction = bijections.none
 
         // REMOTE
         this.imageBasePath = "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
