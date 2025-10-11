@@ -41,6 +41,28 @@ export function randomAffine(
     return (a * x + b) % n
 }
 
+export function randomChunkAffine(
+    x = 0n,
+    a = constants.absoluteMax / 2n - 1n,
+    b = 0n,//constants.absoluteMax / 2n,
+    n = BigInt(2 ** constants.formatData.bits)
+) {
+    console.log(n)
+
+    let result = 0n
+    const step = BigInt(constants.formatData.bits)
+    let shiftAmount = BigInt((constants.pixelCount - 1) * Number(step))
+    const mask = (1n << step) - 1n
+    for (let i = 0; i < constants.pixelCount; i++) {
+        let r = (x >> shiftAmount) & mask
+        // console.log(r)
+        r = (a * r + b) % n
+        result = (result << step) | r
+        shiftAmount -= step
+    }
+    return result
+}
+
 /**
  * Affine Permutation Inverse — undo pseudo random mapping between 0 and {@link constants.absoluteMax}.
  *
