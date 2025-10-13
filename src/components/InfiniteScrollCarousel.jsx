@@ -4,7 +4,11 @@ import { imageDataToBlobURL, bigIntToImageData, randomBigInt } from "../imageGen
 import CacheManager from "../imageGen/CacheManager"
 import ImageTaskQueue from "../imageGen/ImageTaskQueue"
 import { constants } from "../constants"
-import { imageBigInts, getNearestImgFromPercent, preloadCacheFromRendered } from "../imageGen/selectedImages"
+import {
+    imageBigInts,
+    getNearestImgFromPercent,
+    preloadCacheFromRendered,
+} from "../imageGen/selectedImages"
 import ImageItem from "./imageItem/ImageItem"
 import { ScrollCamera } from "../camera"
 
@@ -32,7 +36,10 @@ function InfiniteScrollCarousel() {
             // cache.putString(19n, "https://picsum.photos/32/32")
             cache.log()
         }
-        const queue = new ImageTaskQueue({ maxConcurrency: constants.maxConcurrency, cacheManager: cache })
+        const queue = new ImageTaskQueue({
+            maxConcurrency: constants.maxConcurrency,
+            cacheManager: cache,
+        })
         queue.setFunctionRefs(generateBlob, updateUI)
         // updateCarousel()
         // function updateCarousel() {
@@ -110,7 +117,7 @@ function InfiniteScrollCarousel() {
         window.addEventListener("scroll", onScroll)
         function onScroll() {
             // adjust track to nearest row
-            camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
+            camera.alignRow()
             //set new scroll pos
             let p = camera.getScroll()
             let newPos = getNearestImgFromPercent(p)
@@ -212,23 +219,23 @@ function InfiniteScrollCarousel() {
                     break
                 case "PageUp":
                     console.log(camera.rowsInView)
-                    camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
+                    camera.alignRow()
                     camera.updatePosition(camera.position - BigInt(camera.rowsInView))
                     // enqueueView = camera.processWheelEvent(-(camera.rowHeight * camera.rowsInView) - camera.getFloorTrackHeightDelta())
                     break
                 case "PageDown":
                     console.log(camera.rowsInView)
-                    camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
+                    camera.alignRow()
                     camera.updatePosition(camera.position + BigInt(camera.rowsInView))
                     // enqueueView = camera.processWheelEvent((camera.rowHeight * camera.rowsInView) - camera.getFloorTrackHeightDelta())
                     break
                 case "Home":
-                    camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
+                    camera.alignRow()
                     camera.updatePosition(constants.absoluteMin)
                     enqueueView = true
                     break
                 case "End":
-                    camera.processWheelEvent(-camera.getFloorTrackHeightDelta())
+                    camera.alignRow()
                     camera.updatePosition(constants.absoluteMax - BigInt(camera.rowsInView))
                     enqueueView = true
                     break
@@ -267,7 +274,7 @@ function InfiniteScrollCarousel() {
                 setBlobURLs((bu) => {
                     const next = [...bu]
                     let url = cached
-                    if(typeof cached === "string" && !cached.startsWith("blob:")){
+                    if (typeof cached === "string" && !cached.startsWith("blob:")) {
                         url = constants.imageDir + url
                     }
                     next[rowIndex] = url
@@ -344,7 +351,15 @@ function InfiniteScrollCarousel() {
                             <a>{i}</a>
                             {Array.from({ length: constants.colCount }, (_, j) => {
                                 const idx = i * constants.colCount + j
-                                return <ImageItem key={idx} src={blobURLs[idx]} alt={`Slide ${idx}`} blobLoading={loading[idx]} index={idx} />
+                                return (
+                                    <ImageItem
+                                        key={idx}
+                                        src={blobURLs[idx]}
+                                        alt={`Slide ${idx}`}
+                                        blobLoading={loading[idx]}
+                                        index={idx}
+                                    />
+                                )
                             })}
                         </div>
                     ))}

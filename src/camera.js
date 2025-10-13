@@ -12,6 +12,7 @@ export class ScrollCamera {
         this.dummy = dummy
 
         this.slideIndex = 0
+        this.slidePosIdx = 0
         this.trackScrollHeight = 0
 
         this.viewBounds = {
@@ -20,9 +21,13 @@ export class ScrollCamera {
             usableRatio: undefined,
         }
         this.resize()
+        this.rowsWhereHidden = false
     }
     updateScroll(p = this.getScroll()) {
         this.scrollPercentage = p
+        if (p === 1) {
+            console.log("fin")
+        }
         this.position = this.percentToBigIntRange()
     }
     updatePosition(bigint) {
@@ -33,7 +38,11 @@ export class ScrollCamera {
     percentToBigIntRange(p = this.scrollPercentage) {
         return (BigInt(Math.floor(p * 10_000_000_000)) * constants.absoluteMax) / 10_000_000_000n
     }
-    bigIntToPercent(numerator = this.position, denominator = constants.absoluteMax, k = constants.absoluteMaxBitLength) {
+    bigIntToPercent(
+        numerator = this.position,
+        denominator = constants.absoluteMax,
+        k = constants.absoluteMaxBitLength
+    ) {
         const shift = k > 53 ? BigInt(k - 53) : 0n
         const numScaled = Number(numerator >> shift)
         const denScaled = Number(denominator >> shift)
@@ -67,15 +76,23 @@ export class ScrollCamera {
 
     getScroll() {
         const scrollTop = window.scrollY
-        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
+        const docHeight =
+            document.documentElement.scrollHeight - document.documentElement.clientHeight
         let pct = docHeight > 0 ? scrollTop / docHeight : 0
         if (pct > 0.999999) pct = 1
         return pct
     }
     setScroll(pct) {
-        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
+        const docHeight =
+            document.documentElement.scrollHeight - document.documentElement.clientHeight
         const scrollTop = Math.max(0, Math.min(1, pct)) * docHeight
         window.scrollTo({ top: scrollTop, behavior: "instant" }) // remove `behavior` for instant jump
+    }
+    alignRow() {
+        this.processWheelEvent(-this.getFloorTrackHeightDelta())
+    }
+    getEndRowOffest() {
+        return BigInt(constants.colCount * (this.rowsInView - 1) - 1)
     }
     setTrackAnimationDelay(p) {
         // animation should run from 0 to 1 second
@@ -100,13 +117,16 @@ export class ScrollCamera {
                 slides[i].classList.add("hidden-slide")
             }
         }
+        this.rowsWhereHidden = true
     }
     showAllRows() {
+        if (!this.rowsWhereHidden) return
         const track = document.querySelector(".carousel-track")
         const slides = track.children
         for (let i = 0; i < slides.length; i++) {
             slides[i].classList.remove("hidden-slide")
         }
+        this.rowsWhereHidden = false
     }
 
     getFloorTrackHeightDelta() {
@@ -171,6 +191,7 @@ export class ScrollCamera {
 
         this.trackScrollHeight = trackScrollHeight
         this.slideIndex = slideIndex
+        this.slidePosIdx = this.slideIndex * constants.colCount
         this.updatePosition(newPos)
         this.setTrackAnimationDelay(p)
         let enqueueView = false
