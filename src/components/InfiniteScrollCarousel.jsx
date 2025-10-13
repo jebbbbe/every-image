@@ -46,7 +46,6 @@ function InfiniteScrollCarousel() {
         //     // currTrack.style.animationDelay = `-${camera.scrollPercentage.toFixed(3)}s`
         // }
 
-        const verbose = false
         resetActiveImgQueue()
         function resetActiveImgQueue() {
             setAllLoading()
@@ -55,39 +54,23 @@ function InfiniteScrollCarousel() {
             let sent = []
             let cached = []
             let sentLength = 0
-            // we must use the camera.trackIndex to determine bes starting point for generation here...
-            const startIdx = 0 //constants.colCount * camera.slideIndex // = 0 for same math
+
+            const start = camera.slidePosIdx
             for (let i = 0; i < constants.maxActiveImg; i++) {
-                let idx = i += startIdx
-                // if(idx > constants.maxActiveImg ) idx -= constants.maxActiveImg
-                // const imageIndex = randomBigInt()
-                const imageIndex = BigInt(i - startIdx) + camera.position
-                // console.log(i,idx, imageIndex)
-                const queued = enqueueIndex(idx, imageIndex)
+                let idx = (i + start) % constants.maxActiveImg
+                // const imageIndex = BigInt(i) + camera.position
+                const imageIndex = BigInt(idx) + camera.position
+                const queued = enqueueIndex(i, imageIndex)
                 if (!queued) {
                     sent.push(imageIndex)
                     sentLength++
                 } else {
-                    cached.push({ idx, imageIndex })
+                    cached.push({ i, imageIndex })
                 }
             }
-            console.log({ cached })
+            console.log({ sent })
+            // console.log({ cached })
             queue.endNewBatch(sentLength)
-
-            // for (let i = 0; i < constants.maxActiveImg; i++) {
-            //     let shift = camera.slideIndex + i
-            //     if (shift > constants.maxActiveImg) {
-            //         shift -= constants.maxActiveImg
-            //     }
-            //     // const imageIndex = camera.position
-            //     const imageIndex = camera.position + BigInt(shift)
-            //     const queued = enqueueIndex(i + shift, imageIndex)
-            //     if (!queued) {
-            //         sent.push(imageIndex)
-            //     }
-            // }
-
-            verbose && console.log("sent", sent)
         }
         //window
         resize()
