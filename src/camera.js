@@ -92,7 +92,8 @@ export class ScrollCamera {
         this.processWheelEvent(-this.getFloorTrackHeightDelta())
     }
     getEndRowOffest() {
-        return BigInt(constants.colCount * (this.rowsInView - 1) - 1)
+        // return BigInt(constants.colCount * (this.rowsInView - 1) - 1)
+        return this.slidePosIdx + this.rowsInView -1
     }
     setTrackAnimationDelay(p) {
         // animation should run from 0 to 1 second
@@ -110,6 +111,7 @@ export class ScrollCamera {
         }
     }
     hideRows(n) {
+        console.log("here")
         const track = document.querySelector(".carousel-track")
         const slides = track.children
         for (let i = 0; i < slides.length; i++) {
@@ -174,8 +176,13 @@ export class ScrollCamera {
             p = trackScrollHeight / this.trackHeight
             slideIndex = 0
             newPos = 0n
-        } else if (newPos > constants.absoluteMax) {
+        } else if (newPos > (constants.absoluteMax - 30n)) {
             console.log("more than pos range")
+            positionShift = 0
+            trackScrollHeight = 0
+            // p = trackScrollHeight / this.trackHeight
+            slideIndex = this.slideIndex
+            // newPos = 0n
         }
 
         verbose ??

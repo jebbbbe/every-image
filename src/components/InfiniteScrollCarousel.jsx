@@ -121,12 +121,21 @@ function InfiniteScrollCarousel() {
             //set new scroll pos
             let p = camera.getScroll()
             let newPos = getNearestImgFromPercent(p)
+            if (p === 1) {
+                console.log("fin")
+                let offset = camera.getEndRowOffest()
+                console.log({offset})
+                // camera.hideRows(Number(offset) / constants.colCount)
+                camera.hideRows(3)
+                // camera.hideRows(offset)
+
+                // newPos -= offset
+            } else {
+                camera.showAllRows()
+            }
             if (constants.usePreloadedScroll) {
-                console.log(newPos)
                 camera.updatePosition(newPos)
             } else {
-                // original update method
-                console.log(camera.scrollPercentage)
                 camera.updateScroll(p)
             }
 
@@ -145,6 +154,7 @@ function InfiniteScrollCarousel() {
             if (ctrlPressed) return // keep cntril + szoom behavior?
             e.preventDefault()
             if (e.deltaY === undefined) return
+            camera.showAllRows()
             const enqueueView = camera.processWheelEvent(e.deltaY)
             if (!enqueueView) return // imgs already rendered in view so we can exit
             resetActiveImgQueue()
