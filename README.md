@@ -1,13 +1,13 @@
 # todo
 -   [ ] end scroll behavior
--   [ ] random bijecciton
+-   [ ] random bijection
 -   [ ] async queue optimization
 -   [ ] mobile debugging
 -   [ ] react rendering optimizaitons
 -   [ ] sitemap with pages
 -   [ ] write up
 -   [ ] settings menu
--   [x] bijeccitons
+-   [x] bijections
 -   [x] Cache Manager
 -   [x] JS doc setup?
 -   [x] Navigation
