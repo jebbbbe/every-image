@@ -22,9 +22,10 @@ export function genBigInts(max = constants.absoluteMax) {
 
 export function preloadCacheFromRendered(cache, offsetRange = 1, fileName = "", filetype = fileTypes.webp) {
     filetype = "." + filetype
+    const prefix = constants.imageDir
     for (let i = 0; i <= sampleCount; i++) {
         for (let j = 0; j < offsetRange; j++) {
-            cache.putString(imageBigInts[i] + BigInt(j), fileName + `${i}_${j}` + filetype)
+            cache.putString(imageBigInts[i] + BigInt(j), prefix + fileName + `${i}_${j}` + filetype)
         }
     }
 }

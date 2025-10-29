@@ -30,3 +30,4 @@ tmp
 *.webp
 
 public/rendered
+public/samples

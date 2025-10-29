@@ -28,6 +28,8 @@ function InfiniteScrollCarousel() {
             if (constants.usePreloadedCache && constants.rendersInManifest) {
                 preloadCacheFromRendered(cache, constants.scrollbarSegmentRangeOffset)
             }
+            // cache.putString(0n, "./samples/m.jpg")
+            // cache.putString(1n, "https://picsum.photos/128/512")
             // cache.putString(0n, "./rendered/output_1.png")
             // cache.putString(1n, "./rendered/output_2.png")
             // cache.putString(2n, "./rendered/output_3.png")
@@ -284,9 +286,9 @@ function InfiniteScrollCarousel() {
                 setBlobURLs((bu) => {
                     const next = [...bu]
                     let url = cached
-                    if (typeof cached === "string" && !cached.startsWith("blob:")) {
-                        url = constants.imageDir + url
-                    }
+                    // if (typeof cached === "string" && !cached.startsWith("blob:")) {
+                    //     url = constants.imageDir + url
+                    // }
                     next[rowIndex] = url
                     return next
                 })
