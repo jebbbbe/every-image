@@ -406,7 +406,7 @@ function InfiniteScrollCarousel() {
                 <div className="carousel-track" ref={trackRef}>
                     {Array.from({ length: constants.rowCount }, (_, i) => (
                         <div className="carousel-slide" key={i}>
-                            <a>{i}</a>
+                            {/* <a>{i}</a> */}
                             {Array.from({ length: constants.colCount }, (_, j) => {
                                 const idx = i * constants.colCount + j
                                 return (

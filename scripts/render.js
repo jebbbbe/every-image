@@ -76,6 +76,9 @@ export async function render({
             //     console.log(bInt2Render, bigIntArray[bigIntArray.length - 1])
             // }
             // fix for absolute max case here... also with rendering it fn...
+            if(bInt2Render > constants.absoluteMax){
+                continue
+            }
             const pixeldata = bigIntToImageData(bInt2Render, width, height)
 
             // Use canvas only to create ImageData

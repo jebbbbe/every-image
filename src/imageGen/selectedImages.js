@@ -41,7 +41,11 @@ export function preloadCacheFromRendered(
     const prefix = constants.imageDir
     for (let i = 0; i <= sampleCount; i++) {
         for (let j = 0; j < offsetRange; j++) {
-            cache.putString(imageBigInts[i] + BigInt(j), prefix + fileName + `${i}_${j}` + filetype)
+            const bIntFromRenderer = imageBigInts[i] + BigInt(j)
+            if (i === sampleCount && bIntFromRenderer > constants.absoluteMax) {
+                continue
+            }
+            cache.putString(bIntFromRenderer, prefix + fileName + `${i}_${j}` + filetype)
         }
     }
 }
