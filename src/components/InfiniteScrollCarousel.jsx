@@ -5,7 +5,6 @@ import CacheManager from "../imageGen/CacheManager"
 import ImageTaskQueue from "../imageGen/ImageTaskQueue"
 import { constants } from "../constants"
 import {
-    imageBigInts,
     getNearestImgFromPercent,
     preloadCacheFromRendered,
 } from "../imageGen/selectedImages"
@@ -36,7 +35,7 @@ function InfiniteScrollCarousel() {
             // cache.putString(3n, "./rendered/output_4.png")
             // cache.putString(18n, "https://picsum.photos/32/32")
             // cache.putString(19n, "https://picsum.photos/32/32")
-            cache.log()
+            // cache.log()
         }
         const queue = new ImageTaskQueue({
             maxConcurrency: constants.maxConcurrency,
@@ -57,29 +56,70 @@ function InfiniteScrollCarousel() {
 
         resetActiveImgQueue()
         function resetActiveImgQueue() {
+            // for render order, we need to enque images in view first.
+            /*  
+                0  [][][]  8
+                1  [][][]  7
+                2  [][][]  6
+                3  [][][]  0  |<- start
+                4  [][][]  1  |
+                5  [][][]  2  | end of onscreen
+                6  [][][]  3
+                7  [][][]  4
+                8  [][][]  5
+
+                we would render in order: 
+                3,4,5,6,7,8,2,1,0
+
+                first render all images from start to end of range, 
+                then from start - 1 to 0
+            */
+
+
+
             setAllLoading()
-            // console.log("enqueue View from", camera.position)
             queue.startNewBatch(constants.maxActiveImg)
-            let sent = []
-            let cached = []
             let sentLength = 0
+            // let sent = []
+            // let cached = []
 
             const start = camera.slidePosIdx
-            for (let i = 0; i < constants.maxActiveImg; i++) {
-                let idx = (i + start) % constants.maxActiveImg
-                // const imageIndex = BigInt(i) + camera.position
-                const imageIndex = BigInt(idx) + camera.position
+            let debug = []
+            let cnter = 0;
+            for (let i = start; i < constants.maxActiveImg; i++) {
+                const imageIndex = BigInt(cnter++) + camera.position
                 const queued = enqueueIndex(i, imageIndex)
+                debug.push({ elemID: i, imageIndex, queued })
                 if (!queued) {
-                    sent.push(imageIndex)
                     sentLength++
+                    // sent.push(imageIndex)
                 } else {
-                    cached.push({ i, imageIndex })
+                    // cached.push({ i, imageIndex })
                 }
             }
-            console.log({ sent })
+
+            cnter = -1;
+            for (let i = start - 1; i >= 0; i--) {
+                const imageIndex = BigInt(cnter--) + camera.position
+                const queued = enqueueIndex(i, imageIndex)
+                debug.push({ elemID: i, imageIndex, queued })
+
+                if (!queued) {
+                    sentLength++
+                    // sent.push(imageIndex)
+                } else {
+                    // cached.push({ i, imageIndex })
+                }
+            }
+            // console.log({ sent })
             // console.log({ cached })
+
+            // console.log("")
+            // console.log("position", camera.position)
+            // console.log("start", start)
+            console.log("debug", debug)
             queue.endNewBatch(sentLength)
+            console.log("~~~~~~~~~~~~~~~")
         }
         //window
         resize()
@@ -123,23 +163,28 @@ function InfiniteScrollCarousel() {
             //set new scroll pos
             let p = camera.getScroll()
             let newPos = getNearestImgFromPercent(p)
-            if (p === 1) {
-                console.log("fin")
-                let offset = camera.getEndRowOffest()
-                console.log({offset})
-                // camera.hideRows(Number(offset) / constants.colCount)
-                camera.hideRows(3)
-                // camera.hideRows(offset)
 
-                // newPos -= offset
+            if (p === 1) {
+                // console.log("")
+                // console.log("scroll fin")
+                camera.setEndState()
+            } else if (p === 0) {
+                // console.log("")
+                // console.log("scroll start")
+                camera.setStartState()
             } else {
                 camera.showAllRows()
-            }
-            if (constants.usePreloadedScroll) {
                 camera.updatePosition(newPos)
-            } else {
-                camera.updateScroll(p)
+                // should probably set camera.rowindex to the middle of its range?
+                // if (constants.usePreloadedScroll) {
+                    // camera.updatePosition(newPos)
+                // } else {
+                    // camera.updateScroll(p)
+                // }
             }
+
+            // console.log(p)
+            // console.log(camera.position)
 
             resetActiveImgQueue()
         }
@@ -154,9 +199,14 @@ function InfiniteScrollCarousel() {
         window.addEventListener("wheel", onWheel, { passive: false })
         function onWheel(e) {
             if (ctrlPressed) return // keep cntril + szoom behavior?
+            // console.log("")
+            // console.log("WHEEL")
             e.preventDefault()
             if (e.deltaY === undefined) return
-            camera.showAllRows()
+            // if(camera.position < constants.absoluteMax){
+            if (false) {
+                camera.showAllRows()
+            }
             const enqueueView = camera.processWheelEvent(e.deltaY)
             if (!enqueueView) return // imgs already rendered in view so we can exit
             resetActiveImgQueue()
@@ -337,8 +387,14 @@ function InfiniteScrollCarousel() {
             queue: queue,
             camera: camera,
         }
-        console.log(window.settings)
         window.s = window.settings
+        console.log(settings)
+        console.log(constants)
+        console.log(cache)
+        console.log(queue)
+        console.log(camera)
+
+
         // Cleanup: cancel all
         return () => {
             window.removeEventListener("scroll", onScroll)

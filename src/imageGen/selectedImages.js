@@ -8,19 +8,35 @@ import { constants, fileTypes } from "../constants.js"
      how to map scrolls tho...? 
 
 */
+
+// convert this to a class?
+export class selectedImagesManager {
+    constructor(constants) {
+        this.constants = constants
+    }
+}
+
+// convert this to a class ???
 const sampleCount = constants.scrollbarSegmentCount
 export let imageBigInts = new Array(sampleCount)
 genBigInts()
+// window.imageBigInts = imageBigInts
 
 export function genBigInts(max = constants.absoluteMax) {
     imageBigInts = new Array(sampleCount)
     for (let i = 0; i <= sampleCount; i++) {
-        imageBigInts[i] = (BigInt(parseInt((i / sampleCount) * 10_000)) * max) / BigInt(10_000)
+        imageBigInts[i] =
+            (BigInt(parseInt((i / (sampleCount - 0)) * 10_000)) * max) / BigInt(10_000)
     }
     return imageBigInts
 }
 
-export function preloadCacheFromRendered(cache, offsetRange = 1, fileName = "", filetype = fileTypes.webp) {
+export function preloadCacheFromRendered(
+    cache,
+    offsetRange = 1,
+    fileName = "",
+    filetype = fileTypes.webp
+) {
     filetype = "." + filetype
     const prefix = constants.imageDir
     for (let i = 0; i <= sampleCount; i++) {

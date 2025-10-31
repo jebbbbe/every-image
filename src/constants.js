@@ -54,7 +54,7 @@ class settingsManager {
         this.startRow = 0n
         this.rowCount = 20
         this.colCount = 3
-        this.maxActiveImg = undefined
+        this.maxActiveImg = this.rowCount * this.colCount
         this.maxImgElem = 500 // dont update...?
 
         this.imageWidth = 32
@@ -67,7 +67,6 @@ class settingsManager {
         this.absoluteMin = 0n
         this.absoluteMax = BigInt(2) ** BigInt(this.formatData.bits * 32 * 32) - 1n // 256^(3(32*32)) === 2^(24(32*32)) === 2^24576
         this.absoluteMaxBitLength = 3 * 8 * 32 * 32 // this might need to be a big int at some point
-
         // Rough storage calc= 32x32 RGBA = 4KB per image; 500/2 MB budget => ~64000 entries
         // must divide by 2 as use big int as key, so image data is used twice... not counting runtime....
         this.bytesPerImage = 32 * 32 * 4
@@ -78,7 +77,7 @@ class settingsManager {
         this.maxConcurrency = navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4
         // this.maxConcurrency = 3
 
-        this.usePreloadedScroll = true // quantize sscroll position for rendered images
+        this.usePreloadedScroll = true // quantize scroll position for rendered images
         this.usePreloadedCache = true // put rendered Images in cache
         this.useCustomImagesScroll = false // enable/ disable custom images for the scroll bar
         this.scrollbarSegmentCount = 25
