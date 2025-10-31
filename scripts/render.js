@@ -45,7 +45,7 @@ export async function renderManifest() {
                 bigIntArray: bInts,
                 format: format,
                 offsetRange: constants.scrollbarSegmentRangeOffset,
-                verbose:true,
+                verbose: true,
             })
         }
     }
@@ -69,7 +69,14 @@ export async function render({
 
     for (let i = 0; i < bigIntArray.length; i++) {
         for (let j = 0; j < offsetRange; j++) {
-            const pixeldata = bigIntToImageData(bigIntArray[i] + BigInt(j), width, height)
+            let bInt2Render = bigIntArray[i] + BigInt(j)
+            // if (i === bigIntArray.length - 1) {
+            //     // adjust offset so we dont go out of bounds. the last i+J should actually be the last val in bigIntArray
+            //     bInt2Render = bigIntArray[i] + BigInt(j - offsetRange - 1)
+            //     console.log(bInt2Render, bigIntArray[bigIntArray.length - 1])
+            // }
+            // fix for absolute max case here... also with rendering it fn...
+            const pixeldata = bigIntToImageData(bInt2Render, width, height)
 
             // Use canvas only to create ImageData
             const canvas = createCanvas(width, height)
