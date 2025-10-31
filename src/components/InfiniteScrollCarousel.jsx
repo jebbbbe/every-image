@@ -74,9 +74,6 @@ function InfiniteScrollCarousel() {
                 first render all images from start to end of range, 
                 then from start - 1 to 0
             */
-
-
-
             setAllLoading()
             queue.startNewBatch(constants.maxActiveImg)
             let sentLength = 0
@@ -117,9 +114,9 @@ function InfiniteScrollCarousel() {
             // console.log("")
             // console.log("position", camera.position)
             // console.log("start", start)
-            console.log("debug", debug)
+            // console.log("debug", debug)
+            // console.log("~~~~~~~~~~~~~~~")
             queue.endNewBatch(sentLength)
-            console.log("~~~~~~~~~~~~~~~")
         }
         //window
         resize()
@@ -158,12 +155,9 @@ function InfiniteScrollCarousel() {
 
         window.addEventListener("scroll", onScroll)
         function onScroll() {
-            // adjust track to nearest row
-            camera.alignRow()
-            //set new scroll pos
+            camera.alignRow()// adjust track to nearest row
             let p = camera.getScroll()
             let newPos = getNearestImgFromPercent(p)
-
             if (p === 1) {
                 // console.log("")
                 // console.log("scroll fin")
@@ -177,15 +171,11 @@ function InfiniteScrollCarousel() {
                 camera.updatePosition(newPos)
                 // should probably set camera.rowindex to the middle of its range?
                 // if (constants.usePreloadedScroll) {
-                    // camera.updatePosition(newPos)
+                // camera.updatePosition(newPos)
                 // } else {
-                    // camera.updateScroll(p)
+                // camera.updateScroll(p)
                 // }
             }
-
-            // console.log(p)
-            // console.log(camera.position)
-
             resetActiveImgQueue()
         }
 
