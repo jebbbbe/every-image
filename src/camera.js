@@ -65,7 +65,10 @@ export class ScrollCamera {
     }
 
     getViewHeight() {
-        return window.innerHeight
+        const header = document.querySelector("header")
+        const headerHeight = header ? header.offsetHeight : 0
+        console.log(headerHeight)
+        return window.innerHeight - headerHeight
     }
     getTrackHeight() {
         return this.track.getBoundingClientRect().height
@@ -173,7 +176,7 @@ export class ScrollCamera {
         }
 
         let newPos = this.position + BigInt(delta * constants.colCount)
-        
+
         if (newPos < constants.absoluteMin) {
             positionShift = 0
             newPos = 0n
