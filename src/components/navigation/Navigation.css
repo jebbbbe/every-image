@@ -6,7 +6,7 @@ header {
     height: var(--header-height);
     background-color: var(--header-color);
     border-bottom: 1px solid #ccc;
-    z-index: 1000;
+    z-index: 100;
 }
 header h1 {
     white-space: nowrap;
@@ -44,56 +44,6 @@ header h1 {
     gap: 10px;
     /* height: var(--icon-tray-height); */
     padding-right: var(--side-padding-right);
-}
-.icon-tray a {
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-}
-.icon-tray svg {
-    pointer-events: none;
-    height: 25px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding-top: 10px;
-    padding-bottom: 10px;
-}
-@media (hover: hover) and (pointer: fine) {
-    .icon-tray a:hover svg {
-        opacity: 0.5;
-    }
-    .icon-tray a:hover img {
-        opacity: 0.5;
-    }
-    .icon-tray button:hover svg {
-        opacity: 0.5;
-    }
-    .icon-tray button:hover img {
-        opacity: 0.5;
-    }
-}
-.settings-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0px;
-}
-.settings-btn svg {
-    transition: transform 0.3s ease, filter 0.3s ease;
-}
-.settings-btn:hover svg {
-    transform: rotate(30deg);
-    /* filter: hue-rotate(200deg); */
-}
-.settings-btn img {
-    transition: transform 0.3s ease, filter 0.3s ease;
-}
-.settings-btn:hover img {
-    transform: rotate(30deg);
-    /* filter: hue-rotate(200deg); */
 }
 
 /* media queries */
