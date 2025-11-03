@@ -67,7 +67,6 @@ export class ScrollCamera {
     getViewHeight() {
         const header = document.querySelector("header")
         const headerHeight = header ? header.offsetHeight : 0
-        console.log(headerHeight)
         return window.innerHeight - headerHeight
     }
     getTrackHeight() {
