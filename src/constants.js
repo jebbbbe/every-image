@@ -47,6 +47,8 @@ export const bijectionOptions = {
     none: "none",
     reverse: "reverse",
     randomAffine: "randomAffine",
+    rotateLeftByPixel:"rotateLeftByPixel",
+    rotateRightByPixel:"rotateRightByPixel",
 }
 
 class settingsManager {
@@ -199,6 +201,12 @@ class settingsManager {
                 break
             case bijectionOptions.randomAffine:
                 this.bijectionFunction = bijections.randomAffine
+                break
+            case bijectionOptions.rotateLeftByPixel:
+                this.bijectionFunction = bijections.rotateLeftByPixel
+                break
+            case bijectionOptions.rotateRightByPixel:
+                this.bijectionFunction = bijections.rotateRightByPixel
                 break
             default:
                 this.bijectionFunction = bijections.none

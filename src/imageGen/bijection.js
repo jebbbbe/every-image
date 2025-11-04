@@ -32,19 +32,14 @@ export function reverse(x) {
  * @param {bigint} n - absoluteMax.
  * @returns {bigint} The reversed value.
  */
-export function randomAffine(
-    x = 0n,
-    a = constants.absoluteMax / 256n - 1n,
-    b = constants.absoluteMax / 256n,
-    n = constants.absoluteMax
-) {
+export function randomAffine(x = 0n, a = constants.absoluteMax / 256n - 1n, b = constants.absoluteMax / 256n, n = constants.absoluteMax) {
     return (a * x + b) % n
 }
 
 export function randomChunkAffine(
     x = 0n,
     a = constants.absoluteMax / 2n - 1n,
-    b = 0n,//constants.absoluteMax / 2n,
+    b = 0n, //constants.absoluteMax / 2n,
     n = BigInt(2 ** constants.formatData.bits)
 ) {
     console.log(n)
@@ -110,4 +105,30 @@ export function rotateRight(value, shift, width) {
     const mask = (1n << BigInt(width)) - 1n
     shift = BigInt(shift % width)
     return ((value >> shift) | (value << (BigInt(width) - shift))) & mask
+}
+
+/**
+ * Rotate left (ROL) for BigInt
+ * Automatically uses pixel stride from constants
+ * @param {bigint} value - The input value to rotate
+ * @param {bigint} shift - The number of pixels to rotate
+ * @returns {bigint} - The rotated result
+ */
+export function rotateLeftByPixel(value, shift = 1n) {
+    const shiftMul = shift * BigInt(constants.formatData.bits)
+    const shiftInvMul = BigInt(constants.pixelCount * constants.formatData.bits) - shiftMul
+    return ((value << shiftMul) | (value >> shiftInvMul)) & constants.absoluteMax
+}
+
+/**
+ * Rotate right (ROR) for BigInt 
+ * Automatically uses pixel stride from constants
+ * @param {bigint} value - The input value to rotate
+ * @param {bigint} shift - The number of pixels to rotate
+ * @returns {bigint} - The rotated result
+ */
+export function rotateRightByPixel(value, shift = 1n) {
+    const shiftMul = shift * BigInt(constants.formatData.bits)
+    const shiftInvMul = BigInt(constants.pixelCount * constants.formatData.bits) - shiftMul
+    return ((value >> shiftMul) | (value << shiftInvMul)) & constants.absoluteMax
 }
