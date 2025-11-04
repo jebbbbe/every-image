@@ -85,3 +85,39 @@ export function randomImageData(width, height) {
     }
     return pixelData
 }
+
+
+// ENCODER
+
+// export function imageDataToR(hexBigInt, width, height) {}
+
+// export function imageDataToG(hexBigInt, width, height) {}
+
+// export function imageDataToB(hexBigInt, width, height) {}
+
+// export function imageDataToRG(hexBigInt, width, height) {}
+
+// export function imageDataToGB(hexBigInt, width, height) {}
+
+// export function imageDataToRB(hexBigInt, width, height) {}
+
+export function imageDataToRGB(hexBigInt, width, height) {}
+
+
+export function imageDataToRGBA(imageBuffer) {
+    const pixelCount = imageBuffer.length / 4 // RGBA format
+    const step = 32n
+    let shiftAmount = step //BigInt((pixelCount - 1) * Number(step))
+    let bInt = 0n
+    for (let i = 0; i < pixelCount; i++) {
+        const j = i * 4
+        const r = imageBuffer[j + 0] << n24
+        const g = imageBuffer[j + 1] << n16
+        const b = imageBuffer[j + 2] << n8
+        const a = imageBuffer[j + 3]
+        let pixelValue = r + g + b + a
+        bInt = (bInt << (shiftAmount)) + pixelValue
+    }
+    return bInt
+}
+

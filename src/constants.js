@@ -114,6 +114,8 @@ class settingsManager {
             //1:2
             { w: 16, h: 32 },
         ]
+        this.renderFormats = Object.keys(channelFormats)
+        this.renderBijecitons = []//[bijectionOptions.none]
         this.rendersInManifest = false
 
         this.updateSettings()
@@ -245,6 +247,13 @@ class settingsManager {
                 this.decoderFunction = decoders.rgbToImageData
                 return
         }
+    }
+
+    getImageDir(){
+        return `${this.channelFormat}/${this.imageWidth}_${this.imageWidth}`
+    }
+    getImageLoc(idx = 0, offset =1, ext = "webp"){
+        return `${this.channelFormat}/${this.imageWidth}_${this.imageWidth}/${idx}_${offset}.${ext}`
     }
 }
 
