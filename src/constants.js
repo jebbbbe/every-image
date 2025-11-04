@@ -47,8 +47,9 @@ export const bijectionOptions = {
     none: "none",
     reverse: "reverse",
     randomAffine: "randomAffine",
-    rotateLeftByPixel:"rotateLeftByPixel",
-    rotateRightByPixel:"rotateRightByPixel",
+    randomChunkAffine: "randomChunkAffine",
+    rotateLeftByPixel: "rotateLeftByPixel",
+    rotateRightByPixel: "rotateRightByPixel",
 }
 
 class settingsManager {
@@ -80,7 +81,7 @@ class settingsManager {
         // this.maxConcurrency = 3
 
         this.usePreloadedScroll = true // quantize scroll position for rendered images
-        this.usePreloadedCache = true // put rendered Images in cache
+        this.usePreloadedCache = false // put rendered Images in cache
         this.useCustomImagesScroll = false // enable/ disable custom images for the scroll bar
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
@@ -167,8 +168,7 @@ class settingsManager {
     //internal
     caculateAbsoluteMax() {
         //
-        this.absoluteMax =
-            BigInt(2) ** BigInt(this.formatData.bits * this.imageWidth * this.imageHeight) - 1n
+        this.absoluteMax = BigInt(2) ** BigInt(this.formatData.bits * this.imageWidth * this.imageHeight) - 1n
         this.imageAspect = this.imageWidth / this.imageHeight
         this.absoluteMaxBitLength = this.formatData.bits * this.imageWidth * this.imageHeight
     }
@@ -201,6 +201,9 @@ class settingsManager {
                 break
             case bijectionOptions.randomAffine:
                 this.bijectionFunction = bijections.randomAffine
+                break
+            case bijectionOptions.randomChunkAffine:
+                this.bijectionFunction = bijections.randomChunkAffine
                 break
             case bijectionOptions.rotateLeftByPixel:
                 this.bijectionFunction = bijections.rotateLeftByPixel

@@ -38,23 +38,22 @@ export function randomAffine(x = 0n, a = constants.absoluteMax / 256n - 1n, b = 
 
 export function randomChunkAffine(
     x = 0n,
-    a = constants.absoluteMax / 2n - 1n,
-    b = 0n, //constants.absoluteMax / 2n,
+    a = BigInt(2 ** constants.formatData.bits) / 12n - 1n, // Must be odd
+    b = BigInt(2 ** constants.formatData.bits) / 2n, //1n,  // can be any number, starting color is always this
     n = BigInt(2 ** constants.formatData.bits)
 ) {
-    console.log(n)
-
     let result = 0n
     const step = BigInt(constants.formatData.bits)
     let shiftAmount = BigInt((constants.pixelCount - 1) * Number(step))
     const mask = (1n << step) - 1n
     for (let i = 0; i < constants.pixelCount; i++) {
         let r = (x >> shiftAmount) & mask
-        // console.log(r)
         r = (a * r + b) % n
         result = (result << step) | r
         shiftAmount -= step
     }
+    // console.log("0x" + x.toString(16).padStart(6,"0"))
+    // console.log("0x" + result.toString(16).padStart(6,"0"))
     return result
 }
 
@@ -121,7 +120,7 @@ export function rotateLeftByPixel(value, shift = 1n) {
 }
 
 /**
- * Rotate right (ROR) for BigInt 
+ * Rotate right (ROR) for BigInt
  * Automatically uses pixel stride from constants
  * @param {bigint} value - The input value to rotate
  * @param {bigint} shift - The number of pixels to rotate
