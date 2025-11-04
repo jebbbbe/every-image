@@ -1,12 +1,22 @@
 # todo
--   [ ] end scroll behavior
--   [ ] random bijection
+-   [ ] selectedImages randomizaiton
+-   [ ] selectedImages
+-   [ ] settings update functions
+-   [ ] settingsManager scope
+-   [ ] render bijection in path
+-   [ ] how to get intreseting bijeciton effects with scrolling?
+-   [ ] image CDN
+-   [ ] swar.js
 -   [ ] async queue optimization
--   [ ] mobile debugging
 -   [ ] react rendering optimizaitons
--   [ ] sitemap with pages
 -   [ ] write up
--   [ ] settings menu
+-   [ ] mobile debugging
+-   [ ] sitemap with pages
+-   [ ] end scroll css offset bottom
+-   [ ] await/loading
+-   [x] end scroll behavior
+-   [x] random bijection
+-   [x] settings menu
 -   [x] bijections
 -   [x] Cache Manager
 -   [x] JS doc setup?
