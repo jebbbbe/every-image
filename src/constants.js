@@ -116,7 +116,7 @@ class settingsManager {
             { w: 16, h: 32 },
         ]
         this.renderFormats = Object.keys(channelFormats)
-        this.renderBijecitons = [] //[bijectionOptions.none]
+        this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse]
         this.rendersInManifest = false
 
         this.updateSettings()
@@ -166,7 +166,7 @@ class settingsManager {
         return this.rendersInManifest
     }
     setImageSrcDir() {
-        this.imagePathSegment = `${this.channelFormat}/${this.imageWidth}_${this.imageHeight}`
+        this.imagePathSegment = `${this.bijectionType}/${this.channelFormat}/${this.imageWidth}_${this.imageHeight}`
         this.imageSrcDir = `${this.imageBasePath}/${this.imagePathSegment}/`
     }
     createImageFilePath({ prefix = "", idx = 0, offset = 1, ext = "webp" }) {

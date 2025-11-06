@@ -6,7 +6,7 @@ import { fileURLToPath } from "url"
 import sharp from "sharp"
 import { constants, fileTypes, channelFormats } from "../src/constants.js"
 import { bigIntToImageData } from "../src/imageGen/imageGenerator.js"
-import { currView, getView } from "./manifest.js"
+import { currView, updateView } from "./manifest.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -31,22 +31,25 @@ export async function renderCurrView() {
 
 export async function renderManifest() {
     const manifest = constants.renderManifest
-    let formats = Object.keys(channelFormats)
-    // let formats = ["rgb"]
-    for (let i = 0; i < formats.length; i++) {
-        for (let j = 0; j < manifest.length; j++) {
-            const sizes = manifest[j]
-            const format = formats[i]
-            const bInts = getView(sizes.w, sizes.h, format)
-            // console.log(formats[i], sizes)
-            await render({
-                width: sizes.w,
-                height: sizes.h,
-                bigIntArray: bInts,
-                format: format,
-                offsetRange: constants.scrollbarSegmentRangeOffset,
-                verbose: true,
-            })
+    let formats = constants.renderFormats
+    let bijections = constants.renderBijecitons
+    for (let k = 0; k < bijections.length; k++) {
+        for (let i = 0; i < formats.length; i++) {
+            for (let j = 0; j < manifest.length; j++) {
+                const sizes = manifest[j]
+                const format = formats[i]
+                const bij = bijections[k]
+                const bInts = updateView(sizes.w, sizes.h, format, bij)
+                // console.log(formats[i], sizes)
+                await render({
+                    width: sizes.w,
+                    height: sizes.h,
+                    bigIntArray: bInts,
+                    format: format,
+                    offsetRange: constants.scrollbarSegmentRangeOffset,
+                    verbose: true,
+                })
+            }
         }
     }
 }
