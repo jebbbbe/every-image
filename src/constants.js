@@ -91,7 +91,8 @@ class settingsManager {
 
         // REMOTE
         this.imageBasePath = "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
-        this.imageDir = ""
+        this.imageSrcDir = ""
+        this.imagePathSegment = ""
         this.renderManifest = [
             //1:1
             { w: 1, h: 1 },
@@ -115,7 +116,7 @@ class settingsManager {
             { w: 16, h: 32 },
         ]
         this.renderFormats = Object.keys(channelFormats)
-        this.renderBijecitons = []//[bijectionOptions.none]
+        this.renderBijecitons = [] //[bijectionOptions.none]
         this.rendersInManifest = false
 
         this.updateSettings()
@@ -126,7 +127,7 @@ class settingsManager {
         this.updateChannelFormat()
         this.updateActiveImgCount()
         this.checkRenderManifest()
-        this.setImageDir()
+        this.setImageSrcDir()
         this.updateBijection()
     }
     updateImageDimentions(width = this.imageWidth, height = this.imageHeight) {
@@ -164,8 +165,15 @@ class settingsManager {
         this.rendersInManifest = false
         return this.rendersInManifest
     }
-    setImageDir() {
-        this.imageDir = `${this.imageBasePath}/${this.channelFormat}/${this.imageWidth}_${this.imageHeight}/`
+    setImageSrcDir() {
+        this.imagePathSegment = `${this.channelFormat}/${this.imageWidth}_${this.imageHeight}`
+        this.imageSrcDir = `${this.imageBasePath}/${this.imagePathSegment}/`
+    }
+    createImageFilePath({ prefix = "", idx = 0, offset = 1, ext = "webp" }) {
+        if (!prefix.endsWith("/") && prefix !== "") {
+            prefix = prefix + "/"
+        }
+        return `${prefix}${this.imagePathSegment}/${idx}_${offset}.${ext}`
     }
     //internal
     caculateAbsoluteMax() {
@@ -247,13 +255,6 @@ class settingsManager {
                 this.decoderFunction = decoders.rgbToImageData
                 return
         }
-    }
-
-    getImageDir(){
-        return `${this.channelFormat}/${this.imageWidth}_${this.imageWidth}`
-    }
-    getImageLoc(idx = 0, offset =1, ext = "webp"){
-        return `${this.channelFormat}/${this.imageWidth}_${this.imageWidth}/${idx}_${offset}.${ext}`
     }
 }
 

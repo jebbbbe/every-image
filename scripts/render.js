@@ -55,16 +55,9 @@ export async function renderManifest() {
 renders a batch of images, only good for a single w,h combo. 
 renders by specific BigInt so we can divide the spectum up, or use specific numbers
 */
-export async function render({
-    width = 32,
-    height = 32,
-    bigIntArray = [],
-    offsetRange,
-    format = "rgb",
-    fileType = fileTypes.webp,
-    verbose = true,
-}) {
-    const currSavePath = path.join(savePath, `${format}/${width}_${height}`)
+export async function render({ width = 32, height = 32, bigIntArray = [], offsetRange, format = "rgb", fileType = fileTypes.png, verbose = true }) {
+    // const currSavePath = path.join(savePath, `${format}/${width}_${height}`)
+    const currSavePath = path.join(savePath, constants.imagePathSegment)
     fs.mkdirSync(currSavePath, { recursive: true })
 
     for (let i = 0; i < bigIntArray.length; i++) {
@@ -76,7 +69,7 @@ export async function render({
             //     console.log(bInt2Render, bigIntArray[bigIntArray.length - 1])
             // }
             // fix for absolute max case here... also with rendering it fn...
-            if(bInt2Render > constants.absoluteMax){
+            if (bInt2Render > constants.absoluteMax) {
                 continue
             }
             const pixeldata = bigIntToImageData(bInt2Render, width, height)
@@ -88,16 +81,26 @@ export async function render({
             const imageData = new ImageData(pixeldata, width, height)
             ctx.putImageData(imageData, 0, 0)
 
-            const fileName = `${i}_${j}`
+            const saveFile = constants.createImageFilePath({
+                prefix: savePath,
+                idx: i,
+                offset: j,
+                ext: fileType === fileTypes.png ? "png" : "webp",
+            })
 
             if (fileType === fileTypes.png) {
                 // Save as PNG
                 const buffer = canvas.toBuffer("image/png")
-                fs.writeFileSync(path.join(currSavePath, `${fileName}.png`), buffer)
-                verbose && console.log(`Saving:`, `${fileName}.png`)
+                fs.writeFileSync(saveFile, buffer)
+                verbose && console.log(`Saving: ` + saveFile)
             } else {
                 const rgba = ctx.getImageData(0, 0, width, height).data // Uint8ClampedArray
-
+                const saveFile = constants.createImageFilePath({
+                    prefix: savePath,
+                    idx: i,
+                    offset: j,
+                    ext: "webp",
+                })
                 await sharp(Buffer.from(rgba), {
                     raw: {
                         width,
@@ -112,9 +115,8 @@ export async function render({
                         effort: 6, // max compression effort (slower, same quality)
                         exact: true, // preserve RGB of fully transparent pixels
                     })
-                    .toFile(path.join(currSavePath, `${fileName}.webp`))
-
-                verbose && console.log(`Saving:`, `${format}/${width}_${height}/${fileName}.webp`)
+                    .toFile(saveFile)
+                verbose && console.log(`Saving: ` + saveFile)
             }
         }
     }

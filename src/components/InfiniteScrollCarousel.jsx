@@ -327,7 +327,7 @@ function InfiniteScrollCarousel() {
                     const next = [...bu]
                     let url = cached
                     // if (typeof cached === "string" && !cached.startsWith("blob:")) {
-                    //     url = constants.imageDir + url
+                    //     url = constants.imageSrcDir + url
                     // }
                     next[rowIndex] = url
                     return next

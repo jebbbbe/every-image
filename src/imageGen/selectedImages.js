@@ -38,7 +38,7 @@ export function preloadCacheFromRendered(
     filetype = fileTypes.webp
 ) {
     filetype = "." + filetype
-    const prefix = constants.imageDir
+    const prefix = constants.imageSrcDir
     for (let i = 0; i <= sampleCount; i++) {
         for (let j = 0; j < offsetRange; j++) {
             const bIntFromRenderer = imageBigInts[i] + BigInt(j)
