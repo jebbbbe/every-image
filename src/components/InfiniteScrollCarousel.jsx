@@ -4,10 +4,7 @@ import { imageDataToBlobURL, bigIntToImageData, randomBigInt } from "../imageGen
 import CacheManager from "../imageGen/CacheManager"
 import ImageTaskQueue from "../imageGen/ImageTaskQueue"
 import { constants } from "../constants"
-import {
-    getNearestImgFromPercent,
-    preloadCacheFromRendered,
-} from "../imageGen/selectedImages"
+import { selectedImages } from "../imageGen/selectedImages"
 import ImageItem from "./imageItem/ImageItem"
 import { ScrollCamera } from "../camera"
 
@@ -25,7 +22,7 @@ function InfiniteScrollCarousel() {
         initCache()
         function initCache() {
             if (constants.usePreloadedCache && constants.rendersInManifest) {
-                preloadCacheFromRendered(cache, constants.scrollbarSegmentRangeOffset)
+                selectedImages.preloadCacheFromRendered(cache, constants.scrollbarSegmentRangeOffset)
             }
             // cache.putString(0n, "./samples/m.jpg")
             // cache.putString(1n, "https://picsum.photos/128/512")
@@ -157,7 +154,7 @@ function InfiniteScrollCarousel() {
         function onScroll() {
             camera.alignRow()// adjust track to nearest row
             let p = camera.getScroll()
-            let newPos = getNearestImgFromPercent(p)
+            let newPos = selectedImages.getNearestImgFromPercent(p)
             if (p === 1) {
                 // console.log("")
                 // console.log("scroll fin")

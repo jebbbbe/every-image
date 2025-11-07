@@ -12,7 +12,7 @@ import NavIcon from "./buttons/NavIcon"
 import NavLink from "./buttons/NavLink"
 import NavButton from "./buttons/NavButton"
 import { constants, bijectionOptions } from "../../constants.js"
-import { genBigInts } from "../../imageGen/selectedImages.js"
+import { selectedImages } from "../../imageGen/selectedImages.js"
 
 function Navigation() {
     const [isModalHidden, setIsModalHidden] = useState(true)
@@ -25,7 +25,7 @@ function Navigation() {
         // console.log("Width:", value)
         constants.imageWidth = value
         constants.updateSettings()
-        genBigInts()
+        selectedImages.genBigInts()
     }
     const handleHeightChange = (e) => {
         const value = e.target.value
@@ -33,7 +33,7 @@ function Navigation() {
         // console.log("Height:", value)
         constants.imageHeight = value
         constants.updateSettings()
-        genBigInts()
+        selectedImages.genBigInts()
     }
     const handleBijectionChange = (e) => {
         const value = e.target.value
@@ -41,7 +41,7 @@ function Navigation() {
         console.log("Bijection:", value)
         constants.bijectionType = value
         constants.updateSettings()
-        genBigInts()
+        selectedImages.genBigInts()
     }
     function logImage() {
         console.log("logImage")

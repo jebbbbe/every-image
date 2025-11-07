@@ -1,7 +1,7 @@
 import { constants } from "../src/constants.js"
-import { genBigInts } from "../src/imageGen/selectedImages.js"
+import { selectedImages } from "../src/imageGen/selectedImages.js"
 
-export const currView = genBigInts()
+export const currView = selectedImages.genBigInts()
 
 export function updateView(w, h, f, b, runGenBigInts = true) {
     constants.imageWidth = w
@@ -10,7 +10,7 @@ export function updateView(w, h, f, b, runGenBigInts = true) {
     constants.updateBijection(b)
     constants.updateSettings()
     if (!runGenBigInts) return
-    return genBigInts()
+    return selectedImages.genBigInts()
 }
 
 export const customView = [
