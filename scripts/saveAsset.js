@@ -4,7 +4,7 @@ import { createCanvas, ImageData } from "canvas"
 import sharp from "sharp"
 import { constants, fileTypes } from "../src/constants.js"
 
-export async function saveUIntArray({ pixeldata, width, height, saveFile, fileType, verbose }) {
+export async function saveUIntArray({ pixeldata, width, height, saveFile, fileType = "webp", verbose = true }) {
     // Use canvas only to create ImageData
     const canvas = createCanvas(width, height)
     const ctx = canvas.getContext("2d")
@@ -44,8 +44,8 @@ export async function saveUIntArray({ pixeldata, width, height, saveFile, fileTy
     }
 }
 
-export async function saveJSON({ obj, saveFile, verbose = false }) {
-    const jsonData = JSON.stringify(obj, null, 2)
-    fs.writeFile(saveFile, jsonData, "utf-8")
-    verbose && console.log(`✅ JSON saved to: ${saveFile}`)
+export async function saveJSON({ obj, saveFile, verbose = true }) {
+    const jsonData = JSON.stringify(obj, (_, value) => (typeof value === "bigint" ? value.toString() : value), 2)
+    fs.writeFileSync(saveFile, jsonData, "utf-8")
+    verbose && console.log(`Saving: ${saveFile}`)
 }

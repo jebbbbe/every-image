@@ -3,12 +3,13 @@ import { genBigInts } from "../src/imageGen/selectedImages.js"
 
 export const currView = genBigInts()
 
-export function updateView(w, h, f, b) {
+export function updateView(w, h, f, b, runGenBigInts = true) {
     constants.imageWidth = w
     constants.imageHeight = h
     constants.channelFormat = f
     constants.updateBijection(b)
     constants.updateSettings()
+    if (!runGenBigInts) return
     return genBigInts()
 }
 

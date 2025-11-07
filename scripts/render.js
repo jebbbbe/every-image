@@ -18,7 +18,7 @@ async function main() {
     renderManifest()
 }
 
-export async function renderCurrView() {
+async function renderCurrView() {
     await renderSlice({
         width: constants.imageWidth,
         height: constants.imageHeight,
@@ -28,10 +28,10 @@ export async function renderCurrView() {
     })
 }
 
-export async function renderManifest() {
+async function renderManifest() {
     const manifest = constants.renderManifest
-    let formats = constants.renderFormats
-    let bijections = constants.renderBijecitons
+    const formats = constants.renderFormats
+    const bijections = constants.renderBijecitons
     for (let k = 0; k < bijections.length; k++) {
         for (let i = 0; i < formats.length; i++) {
             for (let j = 0; j < manifest.length; j++) {
@@ -39,11 +39,10 @@ export async function renderManifest() {
                 const format = formats[i]
                 const bij = bijections[k]
                 const bInts = updateView(sizes.w, sizes.h, format, bij)
-                // console.log(formats[i], sizes)
                 await renderSlice({
+                    bigIntArray: bInts,
                     width: sizes.w,
                     height: sizes.h,
-                    bigIntArray: bInts,
                     format: format,
                     offsetRange: constants.scrollbarSegmentRangeOffset,
                     verbose: true,
@@ -57,7 +56,7 @@ export async function renderManifest() {
 renders a batch of images, only good for a single w,h combo. 
 renders by specific BigInt so we can divide the spectum up, or use specific numbers
 */
-export async function renderSlice({
+async function renderSlice({
     width = 32,
     height = 32,
     bigIntArray = [],
