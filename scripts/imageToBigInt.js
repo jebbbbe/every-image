@@ -12,7 +12,7 @@ import * as bijections from "../src/imageGen/bijection.js"
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const readPath = path.join(__dirname, "../public/samples")
-const savePath = path.join(__dirname, "../public/json")
+const savePath = path.join(__dirname, "../public/json/resized")
 fs.mkdirSync(readPath, { recursive: true })
 fs.mkdirSync(savePath, { recursive: true })
 const assets = {
@@ -50,8 +50,7 @@ const bijecitonMap = {
 main()
 export async function main() {
     const files = readAllFiles(readPath)
-    console.log(files)
-    renderJsonManifest(["mountain.jpg"])
+    renderJsonManifest(files)
     return
 
     const file = path.join(readPath, assets.mountain.file)
@@ -115,7 +114,7 @@ async function renderJsonManifest(assetsToRender) {
         paths[i] = path.join(readPath, assetsToRender[i])
         titles[i] = assetsToRender[i].split(".")[0] // remove ext
     }
-    const manifest = [{ w: 32, h: 32 }] //constants.renderManifest
+    const manifest = constants.renderManifest // [{ w: 32, h: 32 }]
     const formats = constants.renderFormats
     const bijectionArr = [bijectionOptions.none] //constants.renderBijecitons
     for (let k = 0; k < bijectionArr.length; k++) {
