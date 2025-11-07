@@ -1,23 +1,49 @@
 import { constants, fileTypes } from "../constants.js"
-/*
-    Writing them out like this lets me:
-    overwrite with specific images,
-    deal with scroll percentage mapping
-    I think we load them into cache manager? 
-    and have no state here?
-     how to map scrolls tho...? 
-
-*/
+import jsonScrollManifest from "../static/jsonScrollManifest.json" // import from generated to
 // convert this to a class?
 class SelectedImagesManager {
     constructor(constants) {
+        // compare passing constants v import singleton
         this.constants = constants
         this.sampleCount = constants.scrollbarSegmentCount
         this.imageBigInts // holds sccrollable indexes
-        this.genBigInts()
+        this.jsonScrollManifest = new Set(jsonScrollManifest)
+        // await this.genBigInts()
     }
 
-    genBigInts(max = this.constants.absoluteMax) {
+    async loadBigIntsFromFile() {
+        const prefix = ""
+        const file = prefix + this.constants.getJsonFilePath()
+        let contents = await this._getData()
+        console.log(file)
+        console.log(contents)
+    }
+    
+    async _getData(url = "https://jsonplaceholder.typicode.com/posts/1") {
+        try {
+            const response = await fetch(url)
+            if (!response.ok) throw new Error("Network response was not ok")
+            const data = await response.json()
+            console.log(data)
+        } catch (err) {
+            console.error("Fetch error:", err)
+        }
+    }
+
+    async genBigInts(max = this.constants.absoluteMax) {
+        let bInts = []
+        let jsonURL = constants.getJsonFilePath()
+        // check if render path should exist
+        if (this.jsonScrollManifest.has(jsonURL)) {
+            bInts = await this._getData(jsonURL)
+        } else {
+            // fallback to generate if we didnt make one already, this will remove slected images
+            bInts = this.generateScrollableBigInts()
+        }
+        return bInts
+    }
+
+    generateScrollableBigInts(max = this.constants.absoluteMax) {
         this.sampleCount = constants.scrollbarSegmentCount
         this.imageBigInts = new Array(this.sampleCount)
         for (let i = 0; i <= this.sampleCount; i++) {
@@ -64,7 +90,7 @@ class SelectedImagesManager {
 }
 
 export const selectedImages = new SelectedImagesManager(constants)
-
+await selectedImages.genBigInts()
 // convert this to a class ???
 // const sampleCount = constants.scrollbarSegmentCount
 // export let imageBigInts = new Array(sampleCount)

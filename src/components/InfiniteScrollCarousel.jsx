@@ -373,6 +373,7 @@ function InfiniteScrollCarousel() {
             cache: cache,
             queue: queue,
             camera: camera,
+            selectedImages:selectedImages,
         }
         window.s = window.settings
         console.log(settings)
@@ -380,6 +381,7 @@ function InfiniteScrollCarousel() {
         console.log(cache)
         console.log(queue)
         console.log(camera)
+        console.log(selectedImages)
 
 
         // Cleanup: cancel all

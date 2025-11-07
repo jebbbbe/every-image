@@ -4,7 +4,7 @@ import * as path from "path"
 import { fileURLToPath } from "url"
 import { constants, fileTypes } from "../src/constants.js"
 import { bigIntToImageData } from "../src/imageGen/imageGenerator.js"
-import { currView, updateView } from "./manifest.js"
+import { tmpView, updateView } from "./manifest.js"
 import { saveUIntArray } from "./saveAsset.js"
 
 const __filename = fileURLToPath(import.meta.url)
@@ -22,7 +22,7 @@ async function renderCurrView() {
     await renderSlice({
         width: constants.imageWidth,
         height: constants.imageHeight,
-        bigIntArray: currView,
+        bigIntArray: await tmpView(),
         offsetRange: constants.scrollbarSegmentRangeOffset,
         fileType: fileTypes.webp,
     })

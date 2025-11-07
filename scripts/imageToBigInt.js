@@ -147,7 +147,7 @@ async function renderJsonSlice({ pathArray = [], titles = [], width = 32, height
         bInt = biject(bInt)
         bIntFiles[titles[i]] = bInt
     }
-    let saveFile = constants.imagePathSegment.replaceAll("/", "_") + ".json"
+    let saveFile = constants.getJsonFilePath()
     saveFile = path.join(savePath, saveFile)
     await saveJSON({ obj: bIntFiles, saveFile, verbose })
 }

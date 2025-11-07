@@ -1,16 +1,20 @@
 import { constants } from "../src/constants.js"
 import { selectedImages } from "../src/imageGen/selectedImages.js"
 
-export const currView = selectedImages.genBigInts()
+export async function tmpView() {
+    // return customView
+    return await selectedImages.genBigInts()
+}
 
-export function updateView(w, h, f, b, runGenBigInts = true) {
+
+export async function updateView(w, h, f, b, runGenBigInts = true) {
     constants.imageWidth = w
     constants.imageHeight = h
     constants.channelFormat = f
     constants.updateBijection(b)
     constants.updateSettings()
     if (!runGenBigInts) return
-    return selectedImages.genBigInts()
+    return await selectedImages.genBigInts()
 }
 
 export const customView = [
