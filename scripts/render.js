@@ -1,12 +1,11 @@
 import { shim } from "./shim.js"
 import * as fs from "fs"
 import * as path from "path"
-import { createCanvas, ImageData } from "canvas"
 import { fileURLToPath } from "url"
-import sharp from "sharp"
-import { constants, fileTypes, channelFormats } from "../src/constants.js"
+import { constants, fileTypes } from "../src/constants.js"
 import { bigIntToImageData } from "../src/imageGen/imageGenerator.js"
 import { currView, updateView } from "./manifest.js"
+import { saveUIntArray } from "./saveAsset.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -20,7 +19,7 @@ async function main() {
 }
 
 export async function renderCurrView() {
-    await render({
+    await renderSlice({
         width: constants.imageWidth,
         height: constants.imageHeight,
         bigIntArray: currView,
@@ -41,7 +40,7 @@ export async function renderManifest() {
                 const bij = bijections[k]
                 const bInts = updateView(sizes.w, sizes.h, format, bij)
                 // console.log(formats[i], sizes)
-                await render({
+                await renderSlice({
                     width: sizes.w,
                     height: sizes.h,
                     bigIntArray: bInts,
@@ -58,7 +57,15 @@ export async function renderManifest() {
 renders a batch of images, only good for a single w,h combo. 
 renders by specific BigInt so we can divide the spectum up, or use specific numbers
 */
-export async function render({ width = 32, height = 32, bigIntArray = [], offsetRange, format = "rgb", fileType = fileTypes.png, verbose = true }) {
+export async function renderSlice({
+    width = 32,
+    height = 32,
+    bigIntArray = [],
+    offsetRange,
+    format = "rgb",
+    fileType = fileTypes.png,
+    verbose = true,
+}) {
     // const currSavePath = path.join(savePath, `${format}/${width}_${height}`)
     const currSavePath = path.join(savePath, constants.imagePathSegment)
     fs.mkdirSync(currSavePath, { recursive: true })
@@ -76,51 +83,13 @@ export async function render({ width = 32, height = 32, bigIntArray = [], offset
                 continue
             }
             const pixeldata = bigIntToImageData(bInt2Render, width, height)
-
-            // Use canvas only to create ImageData
-            const canvas = createCanvas(width, height)
-            const ctx = canvas.getContext("2d")
-
-            const imageData = new ImageData(pixeldata, width, height)
-            ctx.putImageData(imageData, 0, 0)
-
             const saveFile = constants.createImageFilePath({
                 prefix: savePath,
                 idx: i,
                 offset: j,
                 ext: fileType === fileTypes.png ? "png" : "webp",
             })
-
-            if (fileType === fileTypes.png) {
-                // Save as PNG
-                const buffer = canvas.toBuffer("image/png")
-                fs.writeFileSync(saveFile, buffer)
-                verbose && console.log(`Saving: ` + saveFile)
-            } else {
-                const rgba = ctx.getImageData(0, 0, width, height).data // Uint8ClampedArray
-                const saveFile = constants.createImageFilePath({
-                    prefix: savePath,
-                    idx: i,
-                    offset: j,
-                    ext: "webp",
-                })
-                await sharp(Buffer.from(rgba), {
-                    raw: {
-                        width,
-                        height,
-                        channels: 4,
-                        premultiplied: true, // canvas pixels are premultiplied RGBA
-                    },
-                })
-                    .toColorspace("srgb") //  be explicit about colorspace
-                    .webp({
-                        lossless: true, // exact colors, no chroma subsampling
-                        effort: 6, // max compression effort (slower, same quality)
-                        exact: true, // preserve RGB of fully transparent pixels
-                    })
-                    .toFile(saveFile)
-                verbose && console.log(`Saving: ` + saveFile)
-            }
+            await saveUIntArray({ pixeldata, width, height, saveFile, fileType, verbose })
         }
     }
 }

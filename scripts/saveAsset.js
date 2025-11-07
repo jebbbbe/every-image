@@ -1,0 +1,51 @@
+import { shim } from "./shim.js"
+import * as fs from "fs"
+import { createCanvas, ImageData } from "canvas"
+import sharp from "sharp"
+import { constants, fileTypes } from "../src/constants.js"
+
+export async function saveUIntArray({ pixeldata, width, height, saveFile, fileType, verbose }) {
+    // Use canvas only to create ImageData
+    const canvas = createCanvas(width, height)
+    const ctx = canvas.getContext("2d")
+
+    const imageData = new ImageData(pixeldata, width, height)
+    ctx.putImageData(imageData, 0, 0)
+
+    if (fileType === fileTypes.png) {
+        // Save as PNG
+        const buffer = canvas.toBuffer("image/png")
+        fs.writeFileSync(saveFile, buffer)
+        verbose && console.log(`Saving: ` + saveFile)
+    } else {
+        const rgba = ctx.getImageData(0, 0, width, height).data // Uint8ClampedArray
+        const saveFile = constants.createImageFilePath({
+            prefix: savePath,
+            idx: i,
+            offset: j,
+            ext: "webp",
+        })
+        await sharp(Buffer.from(rgba), {
+            raw: {
+                width,
+                height,
+                channels: 4,
+                premultiplied: true, // canvas pixels are premultiplied RGBA
+            },
+        })
+            .toColorspace("srgb") //  be explicit about colorspace
+            .webp({
+                lossless: true, // exact colors, no chroma subsampling
+                effort: 6, // max compression effort (slower, same quality)
+                exact: true, // preserve RGB of fully transparent pixels
+            })
+            .toFile(saveFile)
+        verbose && console.log(`Saving: ` + saveFile)
+    }
+}
+
+export async function saveJSON({ obj, saveFile, verbose = false }) {
+    const jsonData = JSON.stringify(obj, null, 2)
+    fs.writeFile(saveFile, jsonData, "utf-8")
+    verbose && console.log(`✅ JSON saved to: ${saveFile}`)
+}

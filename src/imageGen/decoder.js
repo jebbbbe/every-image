@@ -15,16 +15,16 @@ const n8 = 8
 
 export function rToImageData(hexBigInt, width, height) {
     const pixelCount = width * height
-    const pixelData = new Uint8ClampedArray(pixelCount * 4) // RGBA output
+    const bufferLength = pixelCount * 4
+    const pixelData = new Uint8ClampedArray(bufferLength)
     const step = 8n // 1 byte per pixel
     let shiftAmount = BigInt((pixelCount - 1) * Number(step))
-    for (let i = 0; i < pixelCount; i++) {
+    for (let i = 0; i < bufferLength; i += 4) {
         let r = Number((hexBigInt >> shiftAmount) & Big0xff)
-        let j = i * 4
-        pixelData[j + 0] = r
-        pixelData[j + 1] = r
-        pixelData[j + 2] = r
-        pixelData[j + 3] = A
+        pixelData[i + 0] = r
+        pixelData[i + 1] = r
+        pixelData[i + 2] = r
+        pixelData[i + 3] = A
         shiftAmount -= step
     }
     return pixelData
@@ -42,33 +42,33 @@ export function rToImageData(hexBigInt, width, height) {
 
 export function rgbToImageData(hexBigInt, width, height) {
     const pixelCount = width * height
-    const pixelData = new Uint8ClampedArray(pixelCount * 4) // RGBA format
+    const bufferLength = pixelCount * 4
+    const pixelData = new Uint8ClampedArray(bufferLength)
     const step = 24n
     let shiftAmount = BigInt(pixelCount - 1 - 0) * step // Each pixel is 3 bytes (24 bits)
-    for (let i = 0; i < pixelCount; i++) {
+    for (let i = 0; i < bufferLength; i += 4) {
         let pixelValue = Number((hexBigInt >> shiftAmount) & Big0xffffff) // Extract 24-bit RGB
         // Store RGBA values
-        let j = i * 4
-        pixelData[j + 0] = (pixelValue >> n16) & n0xff
-        pixelData[j + 1] = (pixelValue >> n8) & n0xff
-        pixelData[j + 2] = pixelValue & n0xff
-        pixelData[j + 3] = A
+        pixelData[i + 0] = (pixelValue >> n16) & n0xff
+        pixelData[i + 1] = (pixelValue >> n8) & n0xff
+        pixelData[i + 2] = pixelValue & n0xff
+        pixelData[i + 3] = A
         shiftAmount -= step
     }
     return pixelData
 }
 export function rgbaToImageData(hexBigInt, width, height) {
     const pixelCount = width * height
-    const pixelData = new Uint8ClampedArray(pixelCount * 4)
+    const bufferLength = pixelCount * 4
+    const pixelData = new Uint8ClampedArray(bufferLength)
     const step = 32n
     let shiftAmount = BigInt((pixelCount - 1) * Number(step))
-    for (let i = 0; i < pixelCount; i++) {
+    for (let i = 0; i < bufferLength; i += 4) {
         let pixelValue = Number((hexBigInt >> shiftAmount) & Big0xffffffff)
-        let j = i * 4
-        pixelData[j + 0] = (pixelValue >> n24) & n0xff
-        pixelData[j + 1] = (pixelValue >> n16) & n0xff
-        pixelData[j + 2] = (pixelValue >> n8) & n0xff
-        pixelData[j + 3] = pixelValue & n0xff
+        pixelData[i + 0] = (pixelValue >> n24) & n0xff
+        pixelData[i + 1] = (pixelValue >> n16) & n0xff
+        pixelData[i + 2] = (pixelValue >> n8) & n0xff
+        pixelData[i + 3] = pixelValue & n0xff
         shiftAmount -= step
     }
     return pixelData
@@ -86,10 +86,18 @@ export function randomImageData(width, height) {
     return pixelData
 }
 
-
 // ENCODER
 
-// export function imageDataToR(hexBigInt, width, height) {}
+export function imageDataToR(imageBuffer) {
+    const pixelCount = imageBuffer.length
+    const step = 8n
+    let bInt = 0n
+    for (let i = 0; i < pixelCount; i += 4) {
+        const pixelValue = BigInt(imageBuffer[i + 0])
+        bInt = (bInt << step) + pixelValue
+    }
+    return bInt
+}
 
 // export function imageDataToG(hexBigInt, width, height) {}
 
@@ -101,23 +109,31 @@ export function randomImageData(width, height) {
 
 // export function imageDataToRB(hexBigInt, width, height) {}
 
-export function imageDataToRGB(hexBigInt, width, height) {}
-
-
-export function imageDataToRGBA(imageBuffer) {
-    const pixelCount = imageBuffer.length / 4 // RGBA format
-    const step = 32n
-    let shiftAmount = step //BigInt((pixelCount - 1) * Number(step))
+export function imageDataToRGB(imageBuffer) {
+    const pixelCount = imageBuffer.length
+    const step = 24n
     let bInt = 0n
-    for (let i = 0; i < pixelCount; i++) {
-        const j = i * 4
-        const r = imageBuffer[j + 0] << n24
-        const g = imageBuffer[j + 1] << n16
-        const b = imageBuffer[j + 2] << n8
-        const a = imageBuffer[j + 3]
-        let pixelValue = r + g + b + a
-        bInt = (bInt << (shiftAmount)) + pixelValue
+    for (let i = 0; i < pixelCount; i += 4) {
+        const r = imageBuffer[i + 0] << n16
+        const g = imageBuffer[i + 1] << n8
+        const b = imageBuffer[i + 2]
+        let pixelValue = BigInt(r | g | b)
+        bInt = (bInt << step) + pixelValue
     }
     return bInt
 }
 
+export function imageDataToRGBA(imageBuffer) {
+    const pixelCount = imageBuffer.length
+    const step = 32n
+    let bInt = 0n
+    for (let i = 0; i < pixelCount; i += 4) {
+        const r = imageBuffer[i + 0] << n24
+        const g = imageBuffer[i + 1] << n16
+        const b = imageBuffer[i + 2] << n8
+        const a = imageBuffer[i + 3]
+        let pixelValue = BigInt(r | g | b | a)
+        bInt = (bInt << step) + pixelValue
+    }
+    return bInt
+}
