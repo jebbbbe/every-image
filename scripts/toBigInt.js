@@ -48,7 +48,7 @@ const bijecitonMap = {
 }
 
 main()
-async function main() {
+export async function main() {
     const files = readAllFiles(readPath)
     console.log(files)
     renderJsonManifest(["mountain.jpg"])

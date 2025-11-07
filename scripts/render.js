@@ -13,7 +13,7 @@ const savePath = path.join(__dirname, "../public/rendered")
 fs.mkdirSync(savePath, { recursive: true })
 
 main()
-async function main() {
+export async function main() {
     // renderCurrView()
     renderManifest()
 }
