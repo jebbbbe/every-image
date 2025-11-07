@@ -3,6 +3,7 @@ import * as fs from "fs"
 import { createCanvas, ImageData } from "canvas"
 import sharp from "sharp"
 import { constants, fileTypes } from "../src/constants.js"
+import * as transportCodec from "../src/utils/transportCodec.js"
 
 export async function saveUIntArray({ pixeldata, width, height, saveFile, fileType = "webp", verbose = true }) {
     // Use canvas only to create ImageData
@@ -45,7 +46,7 @@ export async function saveUIntArray({ pixeldata, width, height, saveFile, fileTy
 }
 
 export async function saveJSON({ obj, saveFile, verbose = true }) {
-    const jsonData = JSON.stringify(obj, (_, value) => (typeof value === "bigint" ? value.toString() : value), 2)
+    const jsonData = JSON.stringify(obj, transportCodec.stringifyBigIntToJson, 2)
     fs.writeFileSync(saveFile, jsonData, "utf-8")
     verbose && console.log(`Saving: ${saveFile}`)
 }
