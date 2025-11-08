@@ -47,10 +47,9 @@ const bijecitonMap = {
     reverse: "reverse",
 }
 
-main()
 export async function main() {
     const files = readAllFiles(readPath)
-    renderJsonManifest(files)
+    await renderJsonManifest(files)
     return
 
     const file = path.join(readPath, assets.mountain.file)

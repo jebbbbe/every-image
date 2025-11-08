@@ -12,10 +12,9 @@ const __dirname = path.dirname(__filename)
 const savePath = path.join(__dirname, "../public/rendered")
 fs.mkdirSync(savePath, { recursive: true })
 
-main()
 export async function main() {
     // renderCurrView()
-    renderManifest()
+    await renderManifest()
 }
 
 async function renderCurrView() {
@@ -38,7 +37,7 @@ async function renderManifest() {
                 const sizes = manifest[j]
                 const format = formats[i]
                 const bij = bijections[k]
-                const bInts = updateView(sizes.w, sizes.h, format, bij)
+                const bInts = await updateView(sizes.w, sizes.h, format, bij)
                 await renderSlice({
                     bigIntArray: bInts,
                     width: sizes.w,
@@ -56,15 +55,7 @@ async function renderManifest() {
 renders a batch of images, only good for a single w,h combo. 
 renders by specific BigInt so we can divide the spectum up, or use specific numbers
 */
-async function renderSlice({
-    width = 32,
-    height = 32,
-    bigIntArray = [],
-    offsetRange,
-    format = "rgb",
-    fileType = fileTypes.png,
-    verbose = true,
-}) {
+async function renderSlice({ width = 32, height = 32, bigIntArray = [], offsetRange, format = "rgb", fileType = fileTypes.png, verbose = true }) {
     // const currSavePath = path.join(savePath, `${format}/${width}_${height}`)
     const currSavePath = path.join(savePath, constants.imagePathSegment)
     fs.mkdirSync(currSavePath, { recursive: true })
