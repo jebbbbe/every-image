@@ -19,29 +19,29 @@ function Navigation() {
     const [imageWidth, setImageWidth] = useState(constants.imageWidth)
     const [imageHeight, setImageHeight] = useState(constants.imageHeight)
     const [bijectionType, setBijectionType] = useState(constants.bijectionType)
-    const handleWidthChange = (e) => {
+    const handleWidthChange = async (e) => {
         const value = e.target.value
         setImageWidth(value)
         // console.log("Width:", value)
         constants.imageWidth = value
         constants.updateSettings()
-        selectedImages.genBigInts()
+        await selectedImages.genBigInts()
     }
-    const handleHeightChange = (e) => {
+    const handleHeightChange = async (e) => {
         const value = e.target.value
         setImageHeight(value)
         // console.log("Height:", value)
         constants.imageHeight = value
         constants.updateSettings()
-        selectedImages.genBigInts()
+        await selectedImages.genBigInts()
     }
-    const handleBijectionChange = (e) => {
+    const handleBijectionChange =  async(e) => {
         const value = e.target.value
         setBijectionType(value)
         console.log("Bijection:", value)
         constants.bijectionType = value
         constants.updateSettings()
-        selectedImages.genBigInts()
+        await selectedImages.genBigInts()
     }
     function logImage() {
         console.log("logImage")
