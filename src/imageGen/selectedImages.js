@@ -4,6 +4,10 @@ import jsonScrollManifest from "../static/jsonScrollManifest.json" with { type: 
 import defaultURLContent from "../static//scroll/none_rgb_32_32.json" with { type: "json" }
 const defaultURL = "none_rgb_32_32.json"
 
+for(let i = 0; i <defaultURLContent.length ; i ++){
+    defaultURLContent[i] = transportCodec.parseJsontoBigInt(undefined, defaultURLContent[i])
+}
+
 class SelectedImagesManager {
     constructor(constants) {
         // compare passing constants v import singleton
@@ -12,7 +16,7 @@ class SelectedImagesManager {
         this.imageBigInts // holds sccrollable indexes
         this.jsonScrollManifest = new Set(jsonScrollManifest)
         this.fetchCache = new Map()
-        // this.fetchCache.set(defaultURL,defaultURLContent)
+        this.fetchCache.set(defaultURL,defaultURLContent)
     }
 
     async genBigInts() {
@@ -39,6 +43,7 @@ class SelectedImagesManager {
             // fallback to generate if we didnt make one already, this will remove slected images
             bInts = this.generateScrollableBigInts()
         }
+        this.imageBigInts = bInts
         return bInts
     }
 
@@ -98,6 +103,7 @@ class SelectedImagesManager {
 
     getNearestImgFromPercent(percent) {
         const idx = Math.trunc(percent * this.sampleCount)
+        console.log(this.imageBigInts)
         return this.imageBigInts[idx]
     }
 }
