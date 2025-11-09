@@ -1,5 +1,5 @@
-import * as decoders from "./imageGen/decoder.js"
-import * as bijections from "./imageGen/bijection.js"
+import * as imageCodec from "./utils/imageCodec.js"
+import * as bijections from "./utils/bijection.js"
 
 const b8 = {
     bits: 8, // number of bits per chunk
@@ -66,7 +66,7 @@ class settingsManager {
         this.pixelCount = this.imageWidth * this.imageHeight
         this.channelFormat = channelFormats.rgb
         this.formatData = formatData[this.channelFormat]
-        this.decoderFunction = decoders.rgbToImageData
+        this.decoderFunction = imageCodec.rgbToImageData
         this.absoluteMin = 0n
         this.absoluteMax = BigInt(2) ** BigInt(this.formatData.bits * 32 * 32) - 1n // 256^(3(32*32)) === 2^(24(32*32)) === 2^24576
         this.absoluteMaxBitLength = 3 * 8 * 32 * 32 // this might need to be a big int at some point
@@ -233,31 +233,31 @@ class settingsManager {
     setDecoder() {
         switch (this.channelFormat) {
             case channelFormats.r:
-                this.decoderFunction = decoders.rToImageData
+                this.decoderFunction = imageCodec.rToImageData
                 return
             case channelFormats.g:
-                this.decoderFunction = decoders.gToImageData
+                this.decoderFunction = imageCodec.gToImageData
                 return
             case channelFormats.b:
-                this.decoderFunction = decoders.bToImageData
+                this.decoderFunction = imageCodec.bToImageData
                 return
             case channelFormats.rg:
-                this.decoderFunction = decoders.rgToImageData
+                this.decoderFunction = imageCodec.rgToImageData
                 return
             case channelFormats.gb:
-                this.decoderFunction = decoders.gbToImageData
+                this.decoderFunction = imageCodec.gbToImageData
                 return
             case channelFormats.rb:
-                this.decoderFunction = decoders.rbToImageData
+                this.decoderFunction = imageCodec.rbToImageData
                 return
             case channelFormats.rgb:
-                this.decoderFunction = decoders.rgbToImageData
+                this.decoderFunction = imageCodec.rgbToImageData
                 return
             case channelFormats.rgba:
-                this.decoderFunction = decoders.rgbaToImageData
+                this.decoderFunction = imageCodec.rgbaToImageData
                 return
             default:
-                this.decoderFunction = decoders.rgbToImageData
+                this.decoderFunction = imageCodec.rgbToImageData
                 return
         }
     }

@@ -3,6 +3,16 @@ export function setConstantRef(c) {
     constants = c
 }
 
+export const inverseMap = new Map([
+    ["none", none], // reversable by default
+    ["reverse", reverse], // reversable by default
+    // ["rotateLeft", rotateRight],
+    // ["rotateRight", rotateLeft],
+    ["rotateLeftByPixel", rotateRightByPixel],
+    ["rotateRightByPixel", rotateLeftByPixel],
+
+])
+
 /**
  * Identity bijection — returns the input unchanged.
  *
@@ -35,6 +45,12 @@ export function reverse(x) {
 export function randomAffine(x = 0n, a = constants.absoluteMax / 256n - 1n, b = constants.absoluteMax / 256n, n = constants.absoluteMax) {
     return (a * x + b) % n
 }
+
+export function InvertRandomAffine(x = 0n, a = constants.absoluteMax / 256n - 1n, b = constants.absoluteMax / 256n, n = constants.absoluteMax) {
+    return (a * x + b) % n
+    y = (a * x + b) % n
+}
+
 
 export function randomChunkAffine(
     x = 0n,

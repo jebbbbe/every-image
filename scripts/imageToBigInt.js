@@ -6,8 +6,8 @@ import sharp from "sharp"
 import { constants, bijectionOptions, fileTypes, channelFormats } from "../src/constants.js"
 import { saveJSON } from "./saveAsset.js"
 import { updateView } from "./manifest.js"
-import * as decoders from "../src/imageGen/decoder.js"
-import * as bijections from "../src/imageGen/bijection.js"
+import * as imageCodec from "../src/imageGen/imageCodec.js"
+import * as bijections from "../src/utils/bijection.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -97,9 +97,9 @@ async function pathToUintArray(filePath, width, height, fit = "cover") {
 }
 
 function uIntToBigInt(uIntArr, w = 2, h = 2) {
-    let decodedBInt = decoders.imageDataToRGBA(uIntArr)
-    let tmpArr = decoders.rgbaToImageData(decodedBInt, w, h)
-    let cBint = decoders.imageDataToRGBA(tmpArr)
+    let decodedBInt = imageCodec.imageDataToRGBA(uIntArr)
+    let tmpArr = imageCodec.rgbaToImageData(decodedBInt, w, h)
+    let cBint = imageCodec.imageDataToRGBA(tmpArr)
     console.log(decodedBInt)
     console.log(cBint)
     console.log(cBint === decodedBInt)
@@ -128,7 +128,7 @@ async function renderJsonManifest(assetsToRender) {
                     titles: titles,
                     width: sizes.w,
                     height: sizes.h,
-                    formatFunction: decoders[formatMap[constants.channelFormat]],
+                    formatFunction: imageCodec[formatMap[constants.channelFormat]],
                     biject: bijections[bijecitonMap[constants.bijectionType]],
                     verbose: true,
                 })
