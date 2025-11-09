@@ -1,6 +1,9 @@
 import { constants, fileTypes } from "../constants.js"
-import jsonScrollManifest from "../static/jsonScrollManifest.json" // import from generated to
-// convert this to a class?
+import * as transportCodec from "../utils/transportCodec.js"
+import jsonScrollManifest from "../static/jsonScrollManifest.json" with { type: "json" }
+import defaultURLContent from "../static//scroll/none_rgb_32_32.json" with { type: "json" }
+const defaultURL = "none_rgb_32_32.json"
+
 class SelectedImagesManager {
     constructor(constants) {
         // compare passing constants v import singleton
@@ -8,34 +11,30 @@ class SelectedImagesManager {
         this.sampleCount = constants.scrollbarSegmentCount
         this.imageBigInts // holds sccrollable indexes
         this.jsonScrollManifest = new Set(jsonScrollManifest)
-        // await this.genBigInts()
+        this.fetchCache = new Map()
+        // this.fetchCache.set(defaultURL,defaultURLContent)
     }
 
-    async loadBigIntsFromFile() {
-        const prefix = ""
-        const file = prefix + this.constants.getJsonFilePath()
-        let contents = await this._getData()
-        console.log(file)
-        console.log(contents)
-    }
-    
-    async _getData(url = "https://jsonplaceholder.typicode.com/posts/1") {
-        try {
-            const response = await fetch(url)
-            if (!response.ok) throw new Error("Network response was not ok")
-            const data = await response.json()
-            console.log(data)
-        } catch (err) {
-            console.error("Fetch error:", err)
-        }
-    }
-
-    async genBigInts(max = this.constants.absoluteMax) {
-        let bInts = []
+    async genBigInts() {
+        let bInts;
         let jsonURL = constants.getJsonFilePath()
-        // check if render path should exist
         if (this.jsonScrollManifest.has(jsonURL)) {
-            bInts = await this._getData(jsonURL)
+            // check if render path should exist
+            const fetched = this.fetchCache.get(jsonURL)
+            if(fetched === undefined){
+                try{
+                    // fetch 
+                    bInts = await this._getData(jsonURL)
+                    this.fetchCache.set(jsonURL, bInts)
+                }catch(err){
+                    // generate for fallback
+                    console.log(err)
+                    bInts = this.generateScrollableBigInts()
+                }
+            }else{
+                // use pre-fetched data
+                bInts = fetched
+            }
         } else {
             // fallback to generate if we didnt make one already, this will remove slected images
             bInts = this.generateScrollableBigInts()
@@ -50,6 +49,20 @@ class SelectedImagesManager {
             this.imageBigInts[i] = (BigInt(parseInt((i / (this.sampleCount - 0)) * 10_000)) * max) / BigInt(10_000)
         }
         return this.imageBigInts
+    }
+
+    async _getData(url = defaultURL) {
+        url = this.constants.scrollBasePath + url
+        try {
+            const response = await fetch(url)
+            if (!response.ok) throw new Error("Network response was not ok")
+            // const data = await response.json() // requires custom parser to ddeal with big int
+            const text = await response.text();
+            const data = JSON.parse(text, transportCodec.parseJsontoBigInt);
+            return data
+        } catch (err) {
+            console.error("Fetch error:", err)
+        }
     }
 
     preloadCacheFromRendered(cache, offsetRange = 1, fileName = "", filetype = fileTypes.webp) {
@@ -89,54 +102,6 @@ class SelectedImagesManager {
     }
 }
 
+
 export const selectedImages = new SelectedImagesManager(constants)
 await selectedImages.genBigInts()
-// convert this to a class ???
-// const sampleCount = constants.scrollbarSegmentCount
-// export let imageBigInts = new Array(sampleCount)
-// genBigInts()
-// window.imageBigInts = imageBigInts
-
-// export function genBigInts(max = constants.absoluteMax) {
-//     imageBigInts = new Array(sampleCount)
-//     for (let i = 0; i <= sampleCount; i++) {
-//         imageBigInts[i] = (BigInt(parseInt((i / (sampleCount - 0)) * 10_000)) * max) / BigInt(10_000)
-//     }
-//     return imageBigInts
-// }
-
-// export function preloadCacheFromRendered(cache, offsetRange = 1, fileName = "", filetype = fileTypes.webp) {
-//     filetype = "." + filetype
-//     const prefix = constants.imageSrcDir
-//     for (let i = 0; i <= this.sampleCount; i++) {
-//         for (let j = 0; j < offsetRange; j++) {
-//             const bIntFromRenderer = this.imageBigInts[i] + BigInt(j)
-//             if (i === this.sampleCount && bIntFromRenderer > constants.absoluteMax) {
-//                 continue
-//             }
-//             cache.putString(bIntFromRenderer, prefix + fileName + `${i}_${j}` + filetype)
-//         }
-//     }
-// }
-
-// function overwriteImages(precomputed, replaced = undefined) {
-//     // i dont have a way to prevent collisions yet.. def a smart way to do this.
-//     // might be faster to run this during genBigInts? idk yet
-//     if (replaced !== undefined) {
-//         replaced = new Array.from({ length: this.sampleCount }).fill(false)
-//     }
-//     for (let i = 0; i < precomputed.length; i++) {
-//         const p = Number(precomputed[i] / constants.absoluteMax)
-//         const idx = getNearestIndex(p)
-//         this.imageBigInts[idx] = precomputed[i]
-//     }
-// }
-
-// export function getNearestIndex(percent) {
-//     return Math.trunc(percent * this.sampleCount)
-// }
-
-// export function getNearestImgFromPercent(percent) {
-//     const idx = Math.trunc(percent * this.sampleCount)
-//     return this.imageBigInts[idx]
-// }

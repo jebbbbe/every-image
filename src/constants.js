@@ -90,7 +90,9 @@ class settingsManager {
         this.bijectionFunction = bijections.none
 
         // REMOTE
-        this.imageBasePath = "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
+        const cdnURL = ""
+        this.imageBasePath = cdnURL + "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
+        this.scrollBasePath = cdnURL + "/json/scroll/"
         this.imageSrcDir = ""
         this.imagePathSegment = ""
         this.renderManifest = [
