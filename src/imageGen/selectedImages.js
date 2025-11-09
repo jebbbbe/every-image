@@ -103,7 +103,6 @@ class SelectedImagesManager {
 
     getNearestImgFromPercent(percent) {
         const idx = Math.trunc(percent * this.sampleCount)
-        console.log(this.imageBigInts)
         return this.imageBigInts[idx]
     }
 }
