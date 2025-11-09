@@ -22,7 +22,7 @@ class SelectedImagesManager {
     async genBigInts() {
         let bInts;
         let jsonURL = constants.getJsonFilePath()
-        if (this.jsonScrollManifest.has(jsonURL)) {
+        if (this.constants.useCustomScrollImages && this.jsonScrollManifest.has(jsonURL)) {
             // check if render path should exist
             const fetched = this.fetchCache.get(jsonURL)
             if(fetched === undefined){

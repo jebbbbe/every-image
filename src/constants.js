@@ -82,7 +82,7 @@ class settingsManager {
 
         this.usePreloadedScroll = true // quantize scroll position for rendered images
         this.usePreloadedCache = false // put rendered Images in cache
-        this.useCustomImagesScroll = false // enable/ disable custom images for the scroll bar
+        this.useCustomScrollImages = true // enable/ disable custom images for the scroll bar
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
