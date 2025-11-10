@@ -3,11 +3,8 @@ import * as fs from "fs"
 import * as path from "path"
 import { fileURLToPath } from "url"
 import sharp from "sharp"
-import { constants, bijectionOptions, fileTypes, channelFormats } from "../src/constants.js"
+import { constants } from "../src/constants.js"
 import { saveJSON } from "./saveAsset.js"
-import { updateConstant } from "./manifest.js"
-import * as imageCodec from "../src/utils/imageCodec.js"
-import * as bijections from "../src/utils/bijection.js"
 import * as core from "./core.js"
 
 const __filename = fileURLToPath(import.meta.url)

@@ -4,7 +4,6 @@ import * as path from "path"
 import { fileURLToPath } from "url"
 import { constants, fileTypes } from "../src/constants.js"
 import { bigIntToImageData } from "../src/imageGen/imageGenerator.js"
-import { tmpView, updateConstant } from "./manifest.js"
 import { saveUIntArray } from "./saveAsset.js"
 import * as core from "./core.js"
 
