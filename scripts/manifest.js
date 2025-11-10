@@ -7,7 +7,7 @@ export async function tmpView() {
 }
 
 
-export async function updateView(w, h, f, b, runGenBigInts = true) {
+export async function updateConstant(w, h, f, b, runGenBigInts = true) {
     constants.imageWidth = w
     constants.imageHeight = h
     constants.channelFormat = f

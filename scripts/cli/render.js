@@ -1,2 +1,2 @@
 import { main as render } from "../render.js"
-await render()
+await render({ verbose: true })

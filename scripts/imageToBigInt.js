@@ -5,9 +5,10 @@ import { fileURLToPath } from "url"
 import sharp from "sharp"
 import { constants, bijectionOptions, fileTypes, channelFormats } from "../src/constants.js"
 import { saveJSON } from "./saveAsset.js"
-import { updateView } from "./manifest.js"
-import * as imageCodec from "../src/imageGen/imageCodec.js"
+import { updateConstant } from "./manifest.js"
+import * as imageCodec from "../src/utils/imageCodec.js"
 import * as bijections from "../src/utils/bijection.js"
+import * as core from "./core.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -47,35 +48,19 @@ const bijecitonMap = {
     reverse: "reverse",
 }
 
-export async function main() {
-    const files = readAllFiles(readPath)
-    await renderJsonManifest(files)
-    return
+export async function main({ verbose = true }) {
+    const assetsToRender = core.readAllFiles(readPath)
+    const paths = new Array(assetsToRender.length)
+    const titles = new Array(assetsToRender.length)
+    for (let i = 0; i < assetsToRender.length; i++) {
+        paths[i] = path.join(readPath, assetsToRender[i])
+        titles[i] = assetsToRender[i].split(".")[0] // remove ext
+    }
 
-    const file = path.join(readPath, assets.mountain.file)
-    const width = 32
-    const height = 32
-    let buffer = await pathToUintArray(file, width, height)
-    const data = buffer.data
-
-    console.log(typeof data)
-    console.log(data)
-    // console.log("")
-    // const decodedBInt = uIntToBigInt(buffer.data, width, height)
-    let saveloc = path.join(readPath, "test")
-    // fs.mkdirSync(saveloc, { recursive: true })
-    saveloc = path.join(saveloc, "M.png")
-    console.log(saveloc)
-    console.log(saveloc)
-    console.log(saveloc)
-    console.log(saveloc)
-    await saveUIntArray({
-        pixeldata: data, //decodedBInt,
-        width,
-        height,
-        saveFile: saveloc,
-        fileType: "png",
-        verbose: true,
+    await core.renderFromCallback(renderJsonSlice, {
+        pathArray: paths,
+        titles: titles,
+        verbose: verbose,
     })
 }
 
@@ -96,47 +81,6 @@ async function pathToUintArray(filePath, width, height, fit = "cover") {
     }
 }
 
-function uIntToBigInt(uIntArr, w = 2, h = 2) {
-    let decodedBInt = imageCodec.imageDataToRGBA(uIntArr)
-    let tmpArr = imageCodec.rgbaToImageData(decodedBInt, w, h)
-    let cBint = imageCodec.imageDataToRGBA(tmpArr)
-    console.log(decodedBInt)
-    console.log(cBint)
-    console.log(cBint === decodedBInt)
-    return decodedBInt
-}
-
-async function renderJsonManifest(assetsToRender) {
-    const paths = new Array(assetsToRender.length)
-    const titles = new Array(assetsToRender.length)
-    for (let i = 0; i < assetsToRender.length; i++) {
-        paths[i] = path.join(readPath, assetsToRender[i])
-        titles[i] = assetsToRender[i].split(".")[0] // remove ext
-    }
-    const manifest = constants.renderManifest // [{ w: 32, h: 32 }]
-    const formats = constants.renderFormats
-    const bijectionArr = [bijectionOptions.none] //constants.renderBijecitons
-    for (let k = 0; k < bijectionArr.length; k++) {
-        for (let i = 0; i < formats.length; i++) {
-            for (let j = 0; j < manifest.length; j++) {
-                const sizes = manifest[j]
-                const format = formats[i]
-                const bij = bijectionArr[k]
-                const bInts = updateView(sizes.w, sizes.h, format, bij, false)
-                await renderJsonSlice({
-                    pathArray: paths,
-                    titles: titles,
-                    width: sizes.w,
-                    height: sizes.h,
-                    formatFunction: imageCodec[formatMap[constants.channelFormat]],
-                    biject: bijections[bijecitonMap[constants.bijectionType]],
-                    verbose: true,
-                })
-            }
-        }
-    }
-}
-
 async function renderJsonSlice({ pathArray = [], titles = [], width = 32, height = 32, formatFunction, biject, verbose = true }) {
     let bIntFiles = {}
     for (let i = 0; i < pathArray.length; i++) {
@@ -149,13 +93,4 @@ async function renderJsonSlice({ pathArray = [], titles = [], width = 32, height
     let saveFile = constants.getJsonFilePath()
     saveFile = path.join(savePath, saveFile)
     await saveJSON({ obj: bIntFiles, saveFile, verbose })
-}
-
-export function readAllFiles(dirPath) {
-    try {
-        return fs.readdirSync(dirPath).filter((file) => fs.statSync(path.join(dirPath, file)).isFile())
-    } catch (err) {
-        console.error(`Failed to read directory ${dirPath}:`, err)
-        return []
-    }
 }

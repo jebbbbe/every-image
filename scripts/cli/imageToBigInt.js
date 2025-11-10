@@ -1,2 +1,2 @@
 import { main as imageToBigInt } from "../imageToBigInt.js"
-await imageToBigInt()
+await imageToBigInt({ verbose: true })
