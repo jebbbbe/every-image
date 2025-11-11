@@ -12,12 +12,20 @@ const __dirname = path.dirname(__filename)
 const readPath = path.join(__dirname, "../public/json/resized")
 const savePath = path.join(__dirname, "../public/json/scroll")
 const manifestFile = path.join(__dirname, "../src/static/scrollManifest.json")
+const defaultCopySrc = path.join(__dirname, "../public/json/scroll/" + constants.defaultScrollFile)
+const defaultCopyDst = path.join(__dirname, "../src/static/defaultScroll.json")
 
 export async function main({ verbose = true }) {
-    constants.useCustomScrollImages = false // turn off 
+    constants.useCustomScrollImages = false // turn off
     let fileNames = []
+    // rendder all scroll files
     await core.renderFromCallback(renderScrollLists, { fileNames, verbose })
+    // render file name manifest for client
     await saveJSON({ obj: fileNames, saveFile: manifestFile })
+    // render default positions for client
+    fs.copyFileSync(defaultCopySrc, defaultCopyDst)
+    verbose && console.log(`Copying: ${defaultCopySrc}`)
+    verbose && console.log(`to:      ${defaultCopyDst}`)
 }
 
 async function renderScrollLists({ width = 32, height = 32, bInts = [], offsetRange, format = "rgb", verbose = true, fileNames }) {

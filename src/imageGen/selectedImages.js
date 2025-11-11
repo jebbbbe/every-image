@@ -1,11 +1,10 @@
 import { constants, fileTypes } from "../constants.js"
 import * as transportCodec from "../utils/transportCodec.js"
 import jsonScrollManifest from "../static/scrollManifest.json" with { type: "json" }
-import defaultURLContent from "../static//scroll/none_rgb_32_32.json" with { type: "json" }
-const defaultURL = "none_rgb_32_32.json"
+import defaultScrollContent from "../static/defaultScroll.json" with { type: "json" }
 
-for(let i = 0; i <defaultURLContent.length ; i ++){
-    defaultURLContent[i] = transportCodec.parseJsontoBigInt(undefined, defaultURLContent[i])
+for(let i = 0; i <defaultScrollContent.length ; i ++){
+    defaultScrollContent[i] = transportCodec.parseJsontoBigInt(undefined, defaultScrollContent[i])
 }
 
 class SelectedImagesManager {
@@ -16,7 +15,7 @@ class SelectedImagesManager {
         this.imageBigInts // holds sccrollable indexes
         this.jsonScrollManifest = new Set(jsonScrollManifest)
         this.fetchCache = new Map()
-        this.fetchCache.set(defaultURL,defaultURLContent)
+        this.fetchCache.set(constants.defaultScrollFile,defaultScrollContent)
     }
 
     async genBigInts() {
@@ -56,7 +55,7 @@ class SelectedImagesManager {
         return this.imageBigInts
     }
 
-    async _getData(url = defaultURL) {
+    async _getData(url = this.constants.defaultScrollFile) {
         url = this.constants.scrollBasePath + url
         try {
             const response = await fetch(url)

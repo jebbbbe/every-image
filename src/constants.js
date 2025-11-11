@@ -95,6 +95,7 @@ class settingsManager {
         this.scrollBasePath = cdnURL + "/json/scroll/"
         this.imageSrcDir = ""
         this.imagePathSegment = ""
+        this.defaultScrollFile = "none_rgb_32_32.json"
         this.renderManifest = [
             //1:1
             { w: 1, h: 1 },
