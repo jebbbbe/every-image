@@ -1,6 +1,6 @@
 import { constants, fileTypes } from "../constants.js"
 import * as transportCodec from "../utils/transportCodec.js"
-import jsonScrollManifest from "../static/jsonScrollManifest.json" with { type: "json" }
+import jsonScrollManifest from "../static/scrollManifest.json" with { type: "json" }
 import defaultURLContent from "../static//scroll/none_rgb_32_32.json" with { type: "json" }
 const defaultURL = "none_rgb_32_32.json"
 
