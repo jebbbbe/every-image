@@ -32,15 +32,21 @@ export async function renderFromCallback(callback, args = {}) {
                 const format = formats[j]
                 const sizes = manifest[k]
                 const bInts = await updateConstant(sizes.w, sizes.h, format, bij)
-                await callback({
-                    width: sizes.w,
-                    height: sizes.h,
-                    formatFunction: imageCodec[formatMap[constants.channelFormat]],
-                    biject: bijections[bijecitonMap[constants.bijectionType]],
-                    bInts: bInts,
-                    verbose: true,
-                    ...args,
-                })
+                try{
+                    await callback({
+                        width: sizes.w,
+                        height: sizes.h,
+                        formatFunction: imageCodec[formatMap[constants.channelFormat]],
+                        biject: bijections[bijecitonMap[constants.bijectionType]],
+                        bInts: bInts,
+                        verbose: true,
+                        ...args,
+                    })
+                }
+                catch(e){
+                    console.log(e)
+                    return
+                }
             }
         }
     }

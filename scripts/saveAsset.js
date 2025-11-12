@@ -5,7 +5,7 @@ import sharp from "sharp"
 import { constants, fileTypes } from "../src/constants.js"
 import * as transportCodec from "../src/utils/transportCodec.js"
 
-export async function saveUIntArray({ pixeldata, width, height, saveFile, fileType = "webp", verbose = true }) {
+export async function saveUIntArray({ pixeldata, width, height, saveFile, fileType = "webp", savePath, i, j, verbose = true }) {
     // Use canvas only to create ImageData
     const canvas = createCanvas(width, height)
     const ctx = canvas.getContext("2d")

@@ -46,6 +46,8 @@ const bijecitonMap = {
 }
 
 export async function main({ verbose = true }) {
+    verbose && console.log("Converting custom images to json")
+    constants.useCustomScrollImages = false // turn off
     const assetsToRender = core.readAllFiles(readPath)
     const paths = new Array(assetsToRender.length)
     const titles = new Array(assetsToRender.length)
@@ -84,7 +86,7 @@ async function renderJsonSlice({ pathArray = [], titles = [], width = 32, height
         const file = pathArray[i]
         const buffer = await pathToUintArray(file, width, height)
         let bInt = formatFunction(buffer.data)
-        bInt = biject(bInt)
+        bInt = biject(bInt) // we need this to be inverted?
         bIntFiles[titles[i]] = bInt
     }
     let saveFile = constants.getJsonFilePath()

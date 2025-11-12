@@ -14,9 +14,13 @@ const savePath = path.join(__dirname, "../public/json/scroll")
 const manifestFile = path.join(__dirname, "../src/static/scrollManifest.json")
 const defaultCopySrc = path.join(__dirname, "../public/json/scroll/" + constants.defaultScrollFile)
 const defaultCopyDst = path.join(__dirname, "../src/static/defaultScroll.json")
+fs.mkdirSync(readPath, { recursive: true })
+fs.mkdirSync(savePath, { recursive: true })
+
 
 export async function main({ verbose = true }) {
-    constants.useCustomScrollImages = false // turn off
+    verbose && console.log("Saving custom json to scroll array format")
+    // constants.useCustomScrollImages = false // turn off
     let fileNames = []
     // rendder all scroll files
     await core.renderFromCallback(renderScrollLists, { fileNames, verbose })
@@ -43,6 +47,8 @@ async function renderScrollLists({ width = 32, height = 32, bInts = [], offsetRa
     // determine addition order
     // bInts[0] = sorted[0]
     let sIdx = 0
+
+    // bInts[0] = sorted[sIdx++] // test
     for (let i = 1; i < bInts.length; i++) {
         if (bInts[i] > sorted[sIdx]) {
             bInts[i - 1] = sorted[sIdx++]

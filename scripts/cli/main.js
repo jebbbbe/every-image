@@ -8,7 +8,7 @@ await imageToBigInt({ verbose: true })
 // update json of generated images
 await imageToScrollPos({ verbose: true })
 //  update scroll arrays
-await render({ verbose: true })
+await render({ verbose: true, useCustomScrollImages: true })
 //  update render out srcs
 
 

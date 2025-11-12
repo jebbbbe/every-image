@@ -1,2 +1,2 @@
 import { main as render } from "../render.js"
-await render({ verbose: true })
+await render({ verbose: true, useCustomScrollImages: true /*fileType: fileTypes.webp*/ })

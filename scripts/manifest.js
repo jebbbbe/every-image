@@ -1,11 +1,19 @@
+import * as fs from "fs"
 import { constants } from "../src/constants.js"
 import { selectedImages } from "../src/imageGen/selectedImages.js"
+import * as transportCodec from "../src/utils/transportCodec.js"
+
+// overwrite this method to use fs instead of fetch, so we can get files in same format with node
+selectedImages._getData = function (url) {
+    url = this.constants.scrollBasePath + url
+    const jsonText = fs.readFileSync(url, "utf8")
+    const obj = JSON.parse(jsonText, transportCodec.parseJsontoBigInt)
+}
 
 export async function tmpView() {
     // return customView
     return await selectedImages.genBigInts()
 }
-
 
 export async function updateConstant(w, h, f, b, runGenBigInts = true) {
     constants.imageWidth = w
