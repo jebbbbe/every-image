@@ -29,7 +29,6 @@ class SelectedImagesManager {
                     // fetch 
                     bInts = await this._getData(jsonURL)
                     this.fetchCache.set(jsonURL, bInts)
-                    console.warn("load sucsess")
                 }catch(err){
                     // generate for fallback
                     console.error(err)

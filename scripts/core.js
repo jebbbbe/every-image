@@ -47,15 +47,9 @@ const bijecitonMap = {
 }
 
 export async function renderFromCallback(callback, args = {}) {
-    // const manifest = constants.renderManifest
-    // const formats = constants.renderFormats
-    // const bijectionArr = constants.renderBijecitons
-    const manifest = [
-        { w: 32, h: 32 },
-        { w: 64, h: 64 },
-    ]
-    const formats = ["r", "rgb"]
-    const bijectionArr = [bijectionOptions.none, bijectionOptions.reverse]
+    const manifest = constants.renderManifest
+    const formats = constants.renderFormats
+    const bijectionArr = constants.renderBijecitons
     for (let i = 0; i < bijectionArr.length; i++) {
         for (let j = 0; j < formats.length; j++) {
             for (let k = 0; k < manifest.length; k++) {

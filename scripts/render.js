@@ -1,29 +1,19 @@
 import { shim } from "./shim.js"
 import * as fs from "fs"
 import * as path from "path"
-// import { fileURLToPath } from "url"
-// import { constants, fileTypes } from "../src/constants.js"
 import { bigIntToImageData } from "../src/imageGen/imageGenerator.js"
 import { saveUIntArray } from "./saveAsset.js"
 import * as core from "./core.js"
 
 const share = core.share
 const constants = share.constants
-const transportCodec = share.transportCodec
-const bijections = share.bijections
 const fileTypes = share.fileTypes
 const locaitons = core.locaitons
 
-// const __filename = fileURLToPath(import.meta.url)
-// const __dirname = path.dirname(__filename)
-// const savePath = path.join(__dirname, "../public/rendered")
-// const jsonReadPath = path.join(__dirname, "../public")
-// fs.mkdirSync(savePath, { recursive: true })
-
 export async function main({ verbose = true, useCustomScrollImages = true, fileType = fileTypes.webp }) {
     verbose && console.log("Saving Images as webp")
-    constants.useCustomScrollImages = true//useCustomScrollImages // turn off
-    constants.scrollBasePath = locaitons.scrollDir + "/" //path.join(jsonReadPath, constants.scrollBasePath) // turn off
+    constants.useCustomScrollImages = useCustomScrollImages // turn off
+    constants.scrollBasePath = locaitons.scrollDir + "/"
 
     await core.renderFromCallback(renderSlice, {
         offsetRange: constants.scrollbarSegmentRangeOffset,

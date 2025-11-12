@@ -60,8 +60,8 @@ class settingsManager {
         this.maxActiveImg = this.rowCount * this.colCount
         this.maxImgElem = 500 // dont update...?
 
-        this.imageWidth = 32
-        this.imageHeight = 32
+        this.imageWidth = 64
+        this.imageHeight = 64
         this.imageAspect = 1
         this.pixelCount = this.imageWidth * this.imageHeight
         this.channelFormat = channelFormats.rgb
@@ -97,28 +97,28 @@ class settingsManager {
         this.imagePathSegment = ""
         this.defaultScrollFile = "none_rgb_32_32.json"
         this.renderManifest = [
-            //1:1
-            { w: 1, h: 1 },
-            { w: 2, h: 2 },
-            { w: 3, h: 3 },
-            { w: 4, h: 4 },
+            // // 1:1
+            // { w: 1, h: 1 },
+            // { w: 2, h: 2 },
+            // { w: 3, h: 3 },
+            // { w: 4, h: 4 },
             { w: 32, h: 32 },
             { w: 64, h: 64 },
 
-            //2:1
-            { w: 32, h: 16 },
-            //16:9
-            { w: 32, h: 18 },
-            //3:4
-            { w: 32, h: 24 },
-            // 4:3
-            { w: 24, h: 32 },
-            //9:16
-            { w: 18, h: 32 },
-            //1:2
-            { w: 16, h: 32 },
+            // //2:1
+            // { w: 32, h: 16 },
+            // //16:9
+            // { w: 32, h: 18 },
+            // //3:4
+            // { w: 32, h: 24 },
+            // // 4:3
+            // { w: 24, h: 32 },
+            // //9:16
+            // { w: 18, h: 32 },
+            // //1:2
+            // { w: 16, h: 32 },
         ]
-        this.renderFormats = Object.keys(channelFormats)
+        this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
         this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse]
         this.rendersInManifest = false
 

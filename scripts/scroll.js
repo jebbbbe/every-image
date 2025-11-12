@@ -8,7 +8,6 @@ import { log } from "console"
 const share = core.share
 const constants = share.constants
 const transportCodec = share.transportCodec
-const bijections = share.bijections
 const locaitons = core.locaitons
 
 export async function main({ verbose = true }) {

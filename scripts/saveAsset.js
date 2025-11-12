@@ -3,7 +3,6 @@ import * as fs from "fs"
 import * as path from "path"
 import { createCanvas, ImageData } from "canvas"
 import sharp from "sharp"
-// import { constants, fileTypes } from "../src/constants.js"
 import * as transportCodec from "../src/utils/transportCodec.js"
 
 export const fileTypes = {
