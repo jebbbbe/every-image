@@ -81,7 +81,7 @@ class settingsManager {
         // this.maxConcurrency = 3
 
         this.usePreloadedScroll = true // quantize scroll position for rendered images
-        this.usePreloadedCache = false // put rendered Images in cache
+        this.usePreloadedCache = true // put rendered Images in cache
         this.useCustomScrollImages = true // enable/ disable custom images for the scroll bar
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
@@ -173,8 +173,8 @@ class settingsManager {
         this.imageSrcDir = `${this.imageBasePath}/${this.imagePathSegment}/`
     }
     createImageFilePath({ prefix = "", idx = 0, offset = 1, ext = "webp" }) {
-        if (!prefix.endsWith("/") && prefix !== "") {
-            prefix = prefix + "/"
+        if (prefix && !prefix.endsWith("/")) {
+            prefix += "/"
         }
         return `${prefix}${this.imagePathSegment}/${idx}_${offset}.${ext}`
     }

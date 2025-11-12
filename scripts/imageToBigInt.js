@@ -1,63 +1,29 @@
 import { shim } from "./shim.js"
 import * as fs from "fs"
 import * as path from "path"
-import { fileURLToPath } from "url"
 import sharp from "sharp"
-import { constants } from "../src/constants.js"
-import { saveJSON } from "./saveAsset.js"
 import * as core from "./core.js"
+import { saveJSON, readAllFiles } from "./saveAsset.js"
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
-const readPath = path.join(__dirname, "../public/samples")
-const savePath = path.join(__dirname, "../public/json/resized")
-fs.mkdirSync(readPath, { recursive: true })
-fs.mkdirSync(savePath, { recursive: true })
-const assets = {
-    mountain: {
-        file: "mountain.jpg",
-    },
-}
-
-// read a image and generate a big int.
-// will have to worry about aspect and resolution of render manifest....
-// prob best to make json and load in the background...?
-/* 
-output in json
-save with same file format, bijeciton/format/W+H/Index+offset
-{
-    "mountain" : "bigIntStuff"
-}
-*/
-
-const formatMap = {
-    r: "imageDataToR",
-    // g: "g",
-    // b: "b",
-    // rg: "rg",
-    // gb: "gb",
-    // rb: "rb",
-    rgb: "imageDataToRGB",
-    rgba: "imageDataToRGBA",
-}
-const bijecitonMap = {
-    none: "none",
-    reverse: "reverse",
-}
+const share = core.share
+const constants = share.constants
+const locaitons = core.locaitons
+const bijections = share.bijections
 
 export async function main({ verbose = true }) {
     verbose && console.log("Converting custom images to json")
     constants.useCustomScrollImages = false // turn off
-    const assetsToRender = core.readAllFiles(readPath)
-    const paths = new Array(assetsToRender.length)
+    const assetsToRender = readAllFiles(locaitons.sampleDir)
+    const pathArray = new Array(assetsToRender.length)
     const titles = new Array(assetsToRender.length)
+
     for (let i = 0; i < assetsToRender.length; i++) {
-        paths[i] = path.join(readPath, assetsToRender[i])
+        pathArray[i] = path.join(locaitons.sampleDir, assetsToRender[i])
         titles[i] = assetsToRender[i].split(".")[0] // remove ext
     }
 
     await core.renderFromCallback(renderJsonSlice, {
-        pathArray: paths,
+        pathArray: pathArray,
         titles: titles,
         verbose: verbose,
     })
@@ -80,16 +46,33 @@ async function pathToUintArray(filePath, width, height, fit = "cover") {
     }
 }
 
-async function renderJsonSlice({ pathArray = [], titles = [], width = 32, height = 32, formatFunction, biject, verbose = true }) {
+async function renderJsonSlice({
+    pathArray = [],
+    titles = [],
+    width = 32,
+    height = 32,
+    formatFunction,
+    bijectFunction,
+    bijectionType,
+    verbose = true,
+    renderTest = false,
+}) {
     let bIntFiles = {}
+    let bijInv = bijections.inverseMap.get(bijectionType)
+    if (bijectionType === undefined) {
+        console.error("couldnt find Inverse Bijeciton")
+        bijInv = bijections.none
+    }
+
     for (let i = 0; i < pathArray.length; i++) {
         const file = pathArray[i]
         const buffer = await pathToUintArray(file, width, height)
         let bInt = formatFunction(buffer.data)
-        bInt = biject(bInt) // we need this to be inverted?
+        // bInt = bijectFunction(bInt) // we need this to be inverted?
+        bInt = bijInv(bInt) // we need this to be inverted?
         bIntFiles[titles[i]] = bInt
     }
     let saveFile = constants.getJsonFilePath()
-    saveFile = path.join(savePath, saveFile)
+    saveFile = path.join(locaitons.resizedDir, saveFile)
     await saveJSON({ obj: bIntFiles, saveFile, verbose })
 }

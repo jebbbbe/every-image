@@ -1,42 +1,35 @@
 import { shim } from "./shim.js"
 import * as fs from "fs"
 import * as path from "path"
-import { fileURLToPath } from "url"
-import { constants } from "../src/constants.js"
-import * as transportCodec from "../src/utils/transportCodec.js"
 import * as core from "./core.js"
 import { saveJSON } from "./saveAsset.js"
+import { log } from "console"
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
-const readPath = path.join(__dirname, "../public/json/resized")
-const savePath = path.join(__dirname, "../public/json/scroll")
-const manifestFile = path.join(__dirname, "../src/static/scrollManifest.json")
-const defaultCopySrc = path.join(__dirname, "../public/json/scroll/" + constants.defaultScrollFile)
-const defaultCopyDst = path.join(__dirname, "../src/static/defaultScroll.json")
-fs.mkdirSync(readPath, { recursive: true })
-fs.mkdirSync(savePath, { recursive: true })
-
+const share = core.share
+const constants = share.constants
+const transportCodec = share.transportCodec
+const bijections = share.bijections
+const locaitons = core.locaitons
 
 export async function main({ verbose = true }) {
     verbose && console.log("Saving custom json to scroll array format")
-    // constants.useCustomScrollImages = false // turn off
+    constants.useCustomScrollImages = false // turn off
     let fileNames = []
     // rendder all scroll files
     await core.renderFromCallback(renderScrollLists, { fileNames, verbose })
     // render file name manifest for client
-    await saveJSON({ obj: fileNames, saveFile: manifestFile })
+    await saveJSON({ obj: fileNames, saveFile: locaitons.manifestFile })
     // render default positions for client
-    fs.copyFileSync(defaultCopySrc, defaultCopyDst)
-    verbose && console.log(`Copying: ${defaultCopySrc}`)
-    verbose && console.log(`to:      ${defaultCopyDst}`)
+    fs.copyFileSync(locaitons.defaultCopySrc, locaitons.defaultCopyDst)
+    verbose && console.log(`Copying: ${locaitons.defaultCopySrc}`)
+    verbose && console.log(`to:      ${locaitons.defaultCopyDst}`)
 }
 
-async function renderScrollLists({ width = 32, height = 32, bInts = [], offsetRange, format = "rgb", verbose = true, fileNames }) {
+async function renderScrollLists({ bigIntArray = [], bijectionType, verbose = true, fileNames }) {
     // read json/resized slice
     let filename = constants.getJsonFilePath()
     fileNames.push(filename)
-    let currPath = path.join(readPath, filename)
+    let currPath = path.join(locaitons.resizedDir, filename)
     const jsonText = fs.readFileSync(currPath, "utf8")
     //parse based on storage type
     const obj = JSON.parse(jsonText, transportCodec.parseJsontoBigInt)
@@ -45,19 +38,16 @@ async function renderScrollLists({ width = 32, height = 32, bInts = [], offsetRa
     // sort values
     const sorted = Object.values(obj).sort()
     // determine addition order
-    // bInts[0] = sorted[0]
+    // bigIntArray[0] = sorted[sIdx++] // test
     let sIdx = 0
-
-    // bInts[0] = sorted[sIdx++] // test
-    for (let i = 1; i < bInts.length; i++) {
-        if (bInts[i] > sorted[sIdx]) {
-            bInts[i - 1] = sorted[sIdx++]
+    for (let i = 1; i < bigIntArray.length; i++) {
+        if (bigIntArray[i] > sorted[sIdx]) {
+            bigIntArray[i - 1] = sorted[sIdx++]
         }
         if (sIdx > sorted.length) {
             break
         }
     }
-    let savefile = path.join(savePath, filename)
-    // save file
-    await saveJSON({ obj: bInts, saveFile: savefile })
+    let savefile = path.join(locaitons.scrollDir, filename)
+    await saveJSON({ obj: bigIntArray, saveFile: savefile, verbose })
 }

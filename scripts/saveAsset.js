@@ -1,9 +1,15 @@
 import { shim } from "./shim.js"
 import * as fs from "fs"
+import * as path from "path"
 import { createCanvas, ImageData } from "canvas"
 import sharp from "sharp"
-import { constants, fileTypes } from "../src/constants.js"
+// import { constants, fileTypes } from "../src/constants.js"
 import * as transportCodec from "../src/utils/transportCodec.js"
+
+export const fileTypes = {
+    png: "png",
+    webp: "webp",
+}
 
 export async function saveUIntArray({ pixeldata, width, height, saveFile, fileType = "webp", savePath, i, j, verbose = true }) {
     // Use canvas only to create ImageData
@@ -20,12 +26,6 @@ export async function saveUIntArray({ pixeldata, width, height, saveFile, fileTy
         verbose && console.log(`Saving: ` + saveFile)
     } else {
         const rgba = ctx.getImageData(0, 0, width, height).data // Uint8ClampedArray
-        const saveFile = constants.createImageFilePath({
-            prefix: savePath,
-            idx: i,
-            offset: j,
-            ext: "webp",
-        })
         await sharp(Buffer.from(rgba), {
             raw: {
                 width,
@@ -49,4 +49,13 @@ export async function saveJSON({ obj, saveFile, verbose = true }) {
     const jsonData = JSON.stringify(obj, transportCodec.stringifyBigIntToJson, 2)
     fs.writeFileSync(saveFile, jsonData, "utf-8")
     verbose && console.log(`Saving: ${saveFile}`)
+}
+
+export function readAllFiles(dirPath) {
+    try {
+        return fs.readdirSync(dirPath).filter((file) => fs.statSync(path.join(dirPath, file)).isFile())
+    } catch (err) {
+        console.error(`Failed to read directory ${dirPath}:`, err)
+        return []
+    }
 }

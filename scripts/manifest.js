@@ -8,6 +8,7 @@ selectedImages._getData = function (url) {
     url = this.constants.scrollBasePath + url
     const jsonText = fs.readFileSync(url, "utf8")
     const obj = JSON.parse(jsonText, transportCodec.parseJsontoBigInt)
+    return obj
 }
 
 export async function tmpView() {

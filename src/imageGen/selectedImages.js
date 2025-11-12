@@ -29,13 +29,15 @@ class SelectedImagesManager {
                     // fetch 
                     bInts = await this._getData(jsonURL)
                     this.fetchCache.set(jsonURL, bInts)
+                    console.warn("load sucsess")
                 }catch(err){
                     // generate for fallback
-                    console.log(err)
+                    console.error(err)
                     bInts = this.generateScrollableBigInts()
                 }
             }else{
                 // use pre-fetched data
+                console.warn("already fetched")
                 bInts = fetched
             }
         } else {
