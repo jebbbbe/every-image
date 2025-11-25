@@ -1,4 +1,4 @@
-import { constants, fileTypes } from "../constants.js"
+import { fileTypes } from "../constants.js"
 import * as transportCodec from "../utils/transportCodec.js"
 import jsonScrollManifest from "../static/scrollManifest.json" with { type: "json" }
 import defaultScrollContent from "../static/defaultScroll.json" with { type: "json" }
@@ -7,7 +7,7 @@ for(let i = 0; i <defaultScrollContent.length ; i ++){
     defaultScrollContent[i] = transportCodec.parseJsontoBigInt(undefined, defaultScrollContent[i])
 }
 
-class SelectedImagesManager {
+export class SelectedImagesManager {
     constructor(constants) {
         // compare passing constants v import singleton
         this.constants = constants
@@ -20,7 +20,7 @@ class SelectedImagesManager {
 
     async genBigInts() {
         let bInts;
-        let jsonURL = constants.getJsonFilePath()
+        let jsonURL = this.constants.getJsonFilePath()
         if (this.constants.useCustomScrollImages && this.jsonScrollManifest.has(jsonURL)) {
             // check if render path should exist
             const fetched = this.fetchCache.get(jsonURL)
@@ -48,7 +48,7 @@ class SelectedImagesManager {
     }
 
     generateScrollableBigInts(max = this.constants.absoluteMax) {
-        this.sampleCount = constants.scrollbarSegmentCount
+        this.sampleCount = this.constants.scrollbarSegmentCount
         this.imageBigInts = new Array(this.sampleCount)
         for (let i = 0; i <= this.sampleCount; i++) {
             this.imageBigInts[i] = (BigInt(parseInt((i / (this.sampleCount - 0)) * 10_000)) * max) / BigInt(10_000)
@@ -72,11 +72,11 @@ class SelectedImagesManager {
 
     preloadCacheFromRendered(cache, offsetRange = 1, fileName = "", filetype = fileTypes.webp) {
         filetype = "." + filetype
-        const prefix = constants.imageSrcDir
+        const prefix = this.constants.imageSrcDir
         for (let i = 0; i <= this.sampleCount; i++) {
             for (let j = 0; j < offsetRange; j++) {
                 const bIntFromRenderer = this.imageBigInts[i] + BigInt(j)
-                if (i === this.sampleCount && bIntFromRenderer > constants.absoluteMax) {
+                if (i === this.sampleCount && bIntFromRenderer > this.constants.absoluteMax) {
                     continue
                 }
                 cache.putString(bIntFromRenderer, prefix + fileName + `${i}_${j}` + filetype)
@@ -91,7 +91,7 @@ class SelectedImagesManager {
             replaced = new Array.from({ length: this.sampleCount }).fill(false)
         }
         for (let i = 0; i < precomputed.length; i++) {
-            const p = Number(precomputed[i] / constants.absoluteMax)
+            const p = Number(precomputed[i] / this.constants.absoluteMax)
             const idx = getNearestIndex(p)
             this.imageBigInts[idx] = precomputed[i]
         }
@@ -106,7 +106,3 @@ class SelectedImagesManager {
         return this.imageBigInts[idx]
     }
 }
-
-
-export const selectedImages = new SelectedImagesManager(constants)
-await selectedImages.genBigInts()

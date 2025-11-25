@@ -1,9 +1,12 @@
-import { constants } from "./constants"
 const verbose = false
+
 export class ScrollCamera {
-    constructor(track, dummy) {
-        this.position = constants.startRow
-        this.scrollPercentage = Number(constants.startRow / constants.absoluteMax)
+    constructor(constants) {
+        this.constants = constants
+    }
+    setRefs(track, dummy) {
+        this.position = this.constants.startRow
+        this.scrollPercentage = Number(this.constants.startRow / this.constants.absoluteMax)
         try {
             // try to disable scroll restoration
             history.scrollRestoration = "manual"
@@ -25,6 +28,13 @@ export class ScrollCamera {
         this.maxScrollInView
         this.maxScroll = this.getMaxScroll()
     }
+    resetCamera() {
+        console.log("reset Cam")
+        if (this.onResetFn) {
+            // set from InfiniteScrollCarousel.jsx,
+            this.onResetFn()
+        }
+    }
     updateScroll(p = this.getScroll()) {
         this.scrollPercentage = p
         if (p === 1) {
@@ -38,13 +48,9 @@ export class ScrollCamera {
         // this.debugHighlight()
     }
     percentToBigIntRange(p = this.scrollPercentage) {
-        return (BigInt(Math.floor(p * 10_000_000_000)) * constants.absoluteMax) / 10_000_000_000n
+        return (BigInt(Math.floor(p * 10_000_000_000)) * this.constants.absoluteMax) / 10_000_000_000n
     }
-    bigIntToPercent(
-        numerator = this.position,
-        denominator = constants.absoluteMax,
-        k = constants.absoluteMaxBitLength
-    ) {
+    bigIntToPercent(numerator = this.position, denominator = this.constants.absoluteMax, k = this.constants.absoluteMaxBitLength) {
         const shift = k > 53 ? BigInt(k - 53) : 0n
         const numScaled = Number(numerator >> shift)
         const denScaled = Number(denominator >> shift)
@@ -56,7 +62,7 @@ export class ScrollCamera {
         this.rowHeight = this.getRowHeight()
         this.dummyHeight = this.getDummyHeight()
 
-        const rowCount = constants.rowCount
+        const rowCount = this.constants.rowCount
         this.rowsInView = Math.ceil(this.viewHeight / this.rowHeight)
         this.viewBounds.count = rowCount - this.rowsInView
         this.viewBounds.height = this.viewBounds.count * this.rowHeight
@@ -73,7 +79,7 @@ export class ScrollCamera {
         return this.track.getBoundingClientRect().height
     }
     getRowHeight() {
-        return this.track.getBoundingClientRect().height / constants.rowCount
+        return this.track.getBoundingClientRect().height / this.constants.rowCount
     }
     getDummyHeight() {
         return this.dummy.getBoundingClientRect().height
@@ -81,15 +87,13 @@ export class ScrollCamera {
 
     getScroll() {
         const scrollTop = window.scrollY
-        const docHeight =
-            document.documentElement.scrollHeight - document.documentElement.clientHeight
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
         let pct = docHeight > 0 ? scrollTop / docHeight : 0
         if (pct > 0.999999) pct = 1
         return pct
     }
     setScroll(pct) {
-        const docHeight =
-            document.documentElement.scrollHeight - document.documentElement.clientHeight
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
         const scrollTop = Math.max(0, Math.min(1, pct)) * docHeight
         window.scrollTo({ top: scrollTop, behavior: "instant" }) // remove `behavior` for instant jump
     }
@@ -97,7 +101,7 @@ export class ScrollCamera {
         this.processWheelEvent(-this.getFloorTrackHeightDelta())
     }
     getEndRowOffest() {
-        // return BigInt(constants.colCount * (this.rowsInView - 1) - 1)
+        // return BigInt(this.constants.colCount * (this.rowsInView - 1) - 1)
         return this.slideIndex + this.rowsInView - 1
         // return this.slidePosIdx + this.rowsInView -1
     }
@@ -174,9 +178,9 @@ export class ScrollCamera {
             delta = -(this.viewBounds.count - slideIndex + this.slideIndex)
         }
 
-        let newPos = this.position + BigInt(delta * constants.colCount)
+        let newPos = this.position + BigInt(delta * this.constants.colCount)
 
-        if (newPos < constants.absoluteMin) {
+        if (newPos < this.constants.absoluteMin) {
             positionShift = 0
             newPos = 0n
             slideIndex = 0
@@ -208,7 +212,7 @@ export class ScrollCamera {
 
         this.trackScrollHeight = trackScrollHeight
         this.slideIndex = slideIndex
-        this.slidePosIdx = this.slideIndex * constants.colCount
+        this.slidePosIdx = this.slideIndex * this.constants.colCount
         this.updatePosition(newPos)
         this.setTrackAnimationDelay(p)
         let enqueueView = false
@@ -224,16 +228,14 @@ export class ScrollCamera {
     }
 
     getMaxScroll() {
-        this.maxScroll =
-            constants.absoluteMax - BigInt((this.rowsInView - 1) * constants.colCount) + 1n
-        this.maxScrollInView =
-            constants.absoluteMax - BigInt(constants.rowCount * constants.colCount)
+        this.maxScroll = this.constants.absoluteMax - BigInt((this.rowsInView - 1) * this.constants.colCount) + 1n
+        this.maxScrollInView = this.constants.absoluteMax - BigInt(this.constants.rowCount * this.constants.colCount)
         return this.maxScroll
     }
     setStartState() {
         this.position = 0n
         this.slideIndex = 0
-        this.slidePosIdx = this.slideIndex * constants.colCount
+        this.slidePosIdx = this.slideIndex * this.constants.colCount
         this.trackScrollHeight = 0
         this.setTrackAnimationDelay(0)
         this.showAllRows()
@@ -242,7 +244,7 @@ export class ScrollCamera {
     setEndState() {
         this.position = this.maxScroll
         this.slideIndex = this.viewBounds.count - 1
-        this.slidePosIdx = this.slideIndex * constants.colCount
+        this.slidePosIdx = this.slideIndex * this.constants.colCount
         this.trackScrollHeight = this.slideIndex * this.rowHeight
         this.setTrackAnimationDelay(this.trackScrollHeight / this.trackHeight)
         this.hideRows(this.viewBounds.count + this.rowsInView - 2) // this.hideRows(this.slideIndex + this.rowsInView - 1)

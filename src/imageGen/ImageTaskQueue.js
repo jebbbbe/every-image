@@ -167,11 +167,14 @@ export default class ImageTaskQueue {
      */
     clear() {
         // Reset internal state
-        this.queue = []
         this.activeCount = 0
-        this.currentBatchIndex = 0
-        // if (typeof this.cache.clear === "function") {
-        //     this.cache.clear()
-        // }
+        this.batchQueueLength = 2000
+        this.batchQueue = Array.from({ length: this.batchQueueLength }, () => [])
+        this.currentBatchIndex = this.batchQueueLength - 1
+        this.readIndexes = new Array(this.batchQueueLength).fill(0)
+        this.writeIndex = undefined
+        this.renderBatchIndex = undefined
+        this.sendCount = 0
+        this.completeCount = 0
     }
 }

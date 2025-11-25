@@ -1,4 +1,4 @@
-import { constants } from "../constants.js"
+import { constants } from "../main.js"
 import { AverageLogger } from "./logger.js"
 
 const logger = new AverageLogger()

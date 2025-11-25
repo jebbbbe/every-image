@@ -13,7 +13,6 @@ const locaitons = core.locaitons
 export async function main({ verbose = true, useCustomScrollImages = true, fileType = fileTypes.webp }) {
     verbose && console.log("Saving Images as webp")
     constants.useCustomScrollImages = useCustomScrollImages // turn off
-    constants.scrollBasePath = locaitons.scrollDir + "/"
 
     await core.renderFromCallback(renderSlice, {
         offsetRange: constants.scrollbarSegmentRangeOffset,

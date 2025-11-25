@@ -1,12 +1,8 @@
 import "./InfiniteScrollCarousel.css"
 import React, { useEffect, useRef, useState } from "react"
 import { imageDataToBlobURL, bigIntToImageData, randomBigInt } from "../imageGen/imageGenerator"
-import CacheManager from "../imageGen/CacheManager"
-import ImageTaskQueue from "../imageGen/ImageTaskQueue"
-import { constants } from "../constants"
-import { selectedImages } from "../imageGen/selectedImages"
 import ImageItem from "./imageItem/ImageItem"
-import { ScrollCamera } from "../camera"
+import { constants, selectedImages, camera, cache, queue, initCache } from "../main"
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null)
@@ -15,42 +11,10 @@ function InfiniteScrollCarousel() {
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
 
     useEffect(() => {
-        const camera = new ScrollCamera(trackRef.current, dummyRef.current)
-        const cache = new CacheManager(constants.maxEntries)
+        camera.setRefs(trackRef.current, dummyRef.current)
         cache.clear()
-
-        initCache()
-        function initCache() {
-            if (constants.usePreloadedCache && constants.rendersInManifest) {
-                selectedImages.preloadCacheFromRendered(cache, constants.scrollbarSegmentRangeOffset)
-            }
-            // cache.putString(0n, "./samples/m.jpg")
-            // cache.putString(1n, "https://picsum.photos/128/512")
-            // cache.putString(0n, "./rendered/output_1.png")
-            // cache.putString(1n, "./rendered/output_2.png")
-            // cache.putString(2n, "./rendered/output_3.png")
-            // cache.putString(3n, "./rendered/output_4.png")
-            // cache.putString(18n, "https://picsum.photos/32/32")
-            // cache.putString(19n, "https://picsum.photos/32/32")
-            // cache.log()
-        }
-        const queue = new ImageTaskQueue({
-            maxConcurrency: constants.maxConcurrency,
-            cacheManager: cache,
-        })
         queue.setFunctionRefs(generateBlob, updateUI)
-        // updateCarousel()
-        // function updateCarousel() {
-        //     const currTrack = trackRef.current
-        //     const scrollTop = window.scrollY
-        //     const docHeight = document.documentElement.scrollHeight - window.innerHeight
-        //     let pct = docHeight > 0 ? scrollTop / docHeight : 0
-        //     const repeat = 1_000_000
-        //     pct = (pct * repeat) % 1
-        //     camera.updateScroll(pct)
-        //     // currTrack.style.animationDelay = `-${camera.scrollPercentage.toFixed(3)}s`
-        // }
-
+        camera.onResetFn = resetActiveImgQueue
         resetActiveImgQueue()
         function resetActiveImgQueue() {
             // for render order, we need to enque images in view first.
@@ -117,9 +81,10 @@ function InfiniteScrollCarousel() {
         }
         //window
         resize()
-        // window.addEventListener("resize", resize)
+        window.addEventListener("resize", resize)
         function resize() {
-            camera.resize()
+            console.log("reseize Event")
+            // camera.resize()
         }
 
         // Interaction
@@ -373,7 +338,7 @@ function InfiniteScrollCarousel() {
             cache: cache,
             queue: queue,
             camera: camera,
-            selectedImages:selectedImages,
+            selectedImages: selectedImages,
         }
         window.s = window.settings
         console.log(settings)

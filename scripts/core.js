@@ -1,17 +1,19 @@
 import * as fs from "fs"
 import * as path from "path"
 import { fileURLToPath } from "url"
-import { updateConstant } from "./manifest.js"
-
 import { shim } from "./shim.js"
-import { constants, bijectionOptions, fileTypes, channelFormats } from "../src/constants.js"
+import { bijectionOptions, fileTypes, channelFormats } from "../src/constants.js"
 import * as imageCodec from "../src/utils/imageCodec.js"
 import * as transportCodec from "../src/utils/transportCodec.js"
 import * as bijections from "../src/utils/bijection.js"
+import { settingsManager } from "../src/constants.js"
+import { SelectedImagesManager } from "../src/imageGen/selectedImages.js"
 
-const share = { constants, bijectionOptions, fileTypes, channelFormats, imageCodec, transportCodec, bijections }
-export { share }
+//constants init
+const constants = new settingsManager()
+bijections.setConstantRef(constants)
 
+// paths
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const locaitons = {
@@ -28,8 +30,21 @@ fs.mkdirSync(locaitons.resizedDir, { recursive: true })
 fs.mkdirSync(locaitons.scrollDir, { recursive: true })
 fs.mkdirSync(locaitons.renderedDir, { recursive: true })
 fs.mkdirSync(path.join(__dirname, "../src/static"), { recursive: true })
-
 export { locaitons }
+
+// shared ctx setup
+constants.scrollBasePath = locaitons.scrollDir + "/"
+const selectedImages = new SelectedImagesManager(constants)
+// overwrite this method to use fs instead of fetch, so we can get files in same format with node
+selectedImages._getData = function (url) {
+    url = this.constants.scrollBasePath + url
+    const jsonText = fs.readFileSync(url, "utf8")
+    const obj = JSON.parse(jsonText, transportCodec.parseJsontoBigInt)
+    return obj
+}
+await selectedImages.genBigInts()
+const share = { constants, bijectionOptions, fileTypes, channelFormats, imageCodec, transportCodec, bijections }
+export { share }
 
 const formatMap = {
     r: "imageDataToR",
@@ -76,4 +91,14 @@ export async function renderFromCallback(callback, args = {}) {
             }
         }
     }
+}
+
+export async function updateConstant(w, h, f, b, runGenBigInts = true) {
+    constants.imageWidth = w
+    constants.imageHeight = h
+    constants.channelFormat = f
+    constants.updateBijection(b)
+    constants.updateSettings()
+    if (!runGenBigInts) return
+    return await selectedImages.genBigInts()
 }

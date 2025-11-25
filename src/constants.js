@@ -52,7 +52,7 @@ export const bijectionOptions = {
     rotateRightByPixel: "rotateRightByPixel",
 }
 
-class settingsManager {
+export class settingsManager {
     constructor() {
         this.startRow = 0n
         this.rowCount = 20
@@ -158,6 +158,7 @@ class settingsManager {
         this.maxActiveImg = Math.min(this.maxActiveImg, this.maxImgElem)
     }
     checkRenderManifest() {
+        // needs update!!!
         const m = this.renderManifest
         for (let i = 0; i < m.length; i++) {
             if (m[i].w === this.imageWidth && m[i].h === this.imageHeight) {
@@ -263,6 +264,3 @@ class settingsManager {
         }
     }
 }
-
-export const constants = new settingsManager()
-bijections.setConstantRef(constants)
