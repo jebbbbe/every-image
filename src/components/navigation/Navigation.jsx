@@ -124,12 +124,12 @@ function Navigation() {
                         {/* WIDTH SLIDER */}
                         <form className="settings-form">
                             <label htmlFor="widthSlider">Width: {imageWidth}</label>
-                            <input id="widthSlider" type="range" min="0" max="64" value={imageWidth} onChange={handleWidthChange} />
+                            <input id="widthSlider" type="range" min="3" max="64" value={imageWidth} onChange={handleWidthChange} />
                         </form>
                         {/* HEIGHT SLIDER */}
                         <form className="settings-form">
                             <label htmlFor="heightSlider">Height: {imageHeight}</label>
-                            <input id="heightSlider" type="range" min="0" max="64" value={imageHeight} onChange={handleHeightChange} />
+                            <input id="heightSlider" type="range" min="3" max="64" value={imageHeight} onChange={handleHeightChange} />
                         </form>
                         {/* BIJECTION DROPDOWN */}
                         <form className="settings-form">

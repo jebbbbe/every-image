@@ -51,18 +51,16 @@ function ImageItem({ src = undefined, alt = undefined, blobLoading = true, index
     }
 
     return (
-        <div className="carousel-item">
-            <div className="carousel-card">
-                <LoadingSkeleton additionalClasses={loaderClass} />
-                <img
-                    /* logic to get theloading state when we have blob and load state for img*/
-                    src={src}
-                    alt={alt}
-                    className={"carousel-img " + imgClass}
-                    onLoad={() => setStatus(statusLoaded)}
-                    onError={() => setStatus(statusError)}
-                />
-            </div>
+        <div className="carousel-card">
+            <LoadingSkeleton additionalClasses={loaderClass} />
+            <img
+                /* logic to get theloading state when we have blob and load state for img*/
+                src={src}
+                alt={alt}
+                className={"carousel-img " + imgClass}
+                onLoad={() => setStatus(statusLoaded)}
+                onError={() => setStatus(statusError)}
+            />
         </div>
     )
 }

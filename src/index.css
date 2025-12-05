@@ -21,9 +21,10 @@
     --background-color: #f0f0f0;
 
     /* Image Size */
-    --image-width: 300px;
+    --base-width: 300px;
     --image-aspect: 1/1;
-    --image-height: calc(var(--image-width) / var(--image-aspect));
+    --image-height: calc(var(--base-width) / max(var(--image-aspect), 1));
+    --image-width: calc(var(--base-width) * min(var(--image-aspect), 1));
     --image-gap: 25px;
 
     /* carousel */
@@ -66,30 +67,30 @@ body::-webkit-scrollbar {
 
 @media (max-width: 1000px) {
     :root {
-        --image-width: 250px;
+        --base-width: 250px;
         --image-gap: 20px;
     }
 }
 @media (max-width: 830px) {
     :root {
-        --image-width: 200px;
+        --base-width: 200px;
     }
 }
 @media (max-width: 680px) {
     :root {
-        --image-width: 173px;
+        --base-width: 173px;
     }
 }
 
 @media (max-width: 680px) {
     :root {
-        --image-width: 173px;
+        --base-width: 173px;
     }
 }
 
 @media (max-width: 600px) {
     :root {
-        --image-width: calc(var(--vw) * 0.8);
+        --base-width: calc(var(--vw) * 0.8);
         --image-gap: calc(var(--vw) * 0.1);
     }
 }

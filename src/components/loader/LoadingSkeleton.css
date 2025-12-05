@@ -1,14 +1,13 @@
 .loading-skeleton {
     position: absolute;
-    top: calc(var(--image-height) * .05);
-    left: calc(var(--image-width) * .05);
-    width: calc(var(--image-width) * .9);
-    height: calc(var(--image-height) * .9);
-    border-radius: calc(var(--image-width) * .05);
-    margin: none;
+    top: calc(var(--image-height) * 0.05);
+    left: 50%;
+    width: calc(var(--image-width) * 0.9);
+    height: calc(var(--image-height) * 0.9);
+    transform: translateX(-50%);
+    border-radius: calc(var(--image-width) * 0.05);
     background-color: rgba(0, 0, 0, 0.175);
     animation: fadeBackground 0.4s infinite alternate;
-    /* transition: opacity 200ms ease; */
 }
 
 .loading-skeleton.is-hidden {

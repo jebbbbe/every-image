@@ -1,18 +1,17 @@
-.carousel-item {
-    width: var(--image-width);
-    aspect-ratio: var(--image-aspect);
-}
 .carousel-card {
     position: relative;
-    width: var(--image-width);
-    aspect-ratio: var(--image-aspect);
+    width: var(--base-width);
+    height: var(--image-height);
+    overflow: hidden;
 }
 .carousel-img {
     position: absolute;
+    top: 0;
+    left: 50%;
     width: var(--image-width);
-    aspect-ratio: var(--image-aspect);
+    height: var(--image-height);
+    transform: translateX(-50%);
     image-rendering: pixelated;
-    /* transition: opacity 200ms ease; */
     opacity: 1;
 }
 .carousel-img.is-hidden {
