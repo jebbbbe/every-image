@@ -59,6 +59,7 @@ export class settingsManager {
         this.colCount = 3
         this.maxActiveImg = this.rowCount * this.colCount
         this.maxImgElem = 500 // dont update...?
+        this.pixelateImages = true
 
         this.imageWidth = 64
         this.imageHeight = 64
@@ -199,6 +200,8 @@ export class settingsManager {
     updateCSS() {
         document.documentElement.style.setProperty("--row-count", this.rowCount)
         document.documentElement.style.setProperty("--image-aspect", this.imageAspect)
+        document.documentElement.style.setProperty("--image-rendering", this.pixelateImages ? "pixelated":"auto")
+        // document.documentElement.style.setProperty("--image-rendering","auto")
     }
     updateBijection(_bijectionType = this.bijectionType) {
         if (bijectionOptions[_bijectionType] === undefined) {

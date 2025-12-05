@@ -11,7 +11,7 @@
     width: var(--image-width);
     height: var(--image-height);
     transform: translateX(-50%);
-    image-rendering: pixelated;
+    image-rendering: var(--image-rendering);
     opacity: 1;
 }
 .carousel-img.is-hidden {

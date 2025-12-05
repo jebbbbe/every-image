@@ -34,6 +34,9 @@
     --translate-y: calc(-1 * var(--row-count) * var(--row-height));
     /* --dummy-height: calc(var(--row-count) * var(--row-height) * 400); */
     --dummy-height: 1400000px;
+
+    --image-rendering: pixelated;
+    /* --image-rendering: auto; */
 }
 
 html {
