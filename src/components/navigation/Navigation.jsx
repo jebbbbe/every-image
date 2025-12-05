@@ -27,53 +27,59 @@ function Navigation() {
         setImageWidth(value)
         // console.log("Width:", value)
         constants.imageWidth = value
-        await generalUpdate()
+        // await generalUpdate()
     }
     const handleHeightChange = async (e) => {
         const value = e.target.value
         setImageHeight(value)
         // console.log("Height:", value)
         constants.imageHeight = value
-        await generalUpdate()
+        // await generalUpdate()
     }
     const handleBijectionChange = async (e) => {
         const value = e.target.value
         setBijectionType(value)
         // console.log("Bijection:", value)
         constants.bijectionType = value
-        await generalUpdate()
+        // await generalUpdate()
+    }
+    const closeModal = async (e) => {
+        console.log("close settings")
+        setIsModalHidden(true)
+        await generalUpdate() // we can update only here, instead of when interacting with the sliders.
     }
 
     async function generalUpdate() {
+        console.log("///////////////////////////////////////////////")
         console.log("update from settings...")
         // on settings change we need too: 
         // update constant values
         console.log("update constants")
         constants.updateSettings()
+        console.log(constants)
         // generate new selected image list
         console.log("update selectedImages")
         await selectedImages.genBigInts()
+        console.log(selectedImages)
         // clear the task queue
         console.log("update queue")
         queue.clear() // ensure this actually clears job queue....
+        console.log(queue)
         // clear the cache
         console.log("update cache")
         cache.maxEntries = constants.maxEntries
         cache.clear()
+        console.log(cache)
         // add defaults to cache..
         console.log("update cache defaults")
         initCache()
+        console.log(cache)
         // update cameraPosition from either percent or something...?
         console.log("update camera + dom")
+        camera.updateScroll()
         camera.resetCamera()
+        console.log(camera)
     }
-
-    async function closeModal() {
-        console.log("close settings")
-        setIsModalHidden(true)
-        // await generalUpdate() // we can update only here, instead of when interacting with the sliders.
-    }
-
     function logImage() {
         console.log("logImage")
     }
@@ -122,6 +128,7 @@ function Navigation() {
                 </div>
             </header>
             <div className={`modal ${isModalHidden ? "hidden" : ""}`}>
+                <div className="modal-background" onClick={closeModal}></div>
                 <div className="modal-content">
                     <span className="close-modal" onClick={closeModal}>
                         &times;

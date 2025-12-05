@@ -6,6 +6,16 @@
     top: 0;
     width: var(--vw);
     height: var(--vh);
+    font-family: var(--font-family);
+    /* background-color: rgba(0, 0, 0, 0.5); */
+}
+.modal-background{
+    /* display: none; */
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: var(--vw);
+    height: var(--vh);
     background-color: rgba(0, 0, 0, 0.5);
     font-family: var(--font-family);
 }
