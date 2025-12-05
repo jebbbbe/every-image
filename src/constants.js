@@ -197,10 +197,23 @@ export class settingsManager {
         // this.maxStorageBytes just update the prob
         this.maxEntries = Math.floor(this.maxStorageBytes / this.bytesPerImage)
     }
+    caculateImagesPerRow() {
+        // pagew = caroselslide width
+        // if(pagew <= 600){
+        //     this.rowCount = 1 // for mobile
+        //      return
+        // }
+
+        // const imgW = get img width
+        // const gapW = get IMg this.gap
+        // const usedWidth = gapW + (gapW + imgW) * this.rowCount
+        // const avalaibleCount =  // HOW TO CACULATE BEFORE/AFTER CHANGE HAS MADE. WILL NEEDD TO DECREMENT WHEN TO MANY IN PAGE...
+        // this.rowCount = Math.min(this.rowCount, 10)
+    }
     updateCSS() {
         document.documentElement.style.setProperty("--row-count", this.rowCount)
         document.documentElement.style.setProperty("--image-aspect", this.imageAspect)
-        document.documentElement.style.setProperty("--image-rendering", this.pixelateImages ? "pixelated":"auto")
+        document.documentElement.style.setProperty("--image-rendering", this.pixelateImages ? "pixelated" : "auto")
         // document.documentElement.style.setProperty("--image-rendering","auto")
     }
     updateBijection(_bijectionType = this.bijectionType) {

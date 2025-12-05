@@ -1,18 +1,18 @@
 # todo
--   [ ] settings update functions
--   [ ] resize canvass settings
--   [ ] how to get intreseting bijeciton effects with scrolling?
--   [ ] vertical css fix
--   [ ] write up
 -   [ ] mobile debugging
+-   [ ] resize page, add more row count
+-   [ ] how to get intreseting bijeciton effects with scrolling?
+-   [ ] write up
 for after making public:
 -   [ ] swar.js
 -   [ ] reduce Big Int size in Json
--   [ ] pass selected indexes in json insteadd of entrire array
+-   [ ] pass selected indexes in json instead of entrire array
 -   [ ] async queue optimization
 -   [ ] react rendering optimizaitons
 -   [ ] end scroll css offset bottom
 -   [ ] sitemap with pages
+-   [x] settings update functions
+-   [x] vertical css fix
 -   [x] selectedImages
 -   [x] settingsManager scope
 -   [x] render bijection in path
