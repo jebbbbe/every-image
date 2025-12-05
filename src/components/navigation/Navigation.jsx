@@ -11,8 +11,10 @@ import React, { cache as reactCache, useState } from "react";
 import NavIcon from "./buttons/NavIcon"
 import NavLink from "./buttons/NavLink"
 import NavButton from "./buttons/NavButton"
+import SettingSlider from "./sliders/SettingSlider.jsx"
+import SettingsInputSlider from "./sliders/SettingsInputSlider.jsx"
 import { constants, selectedImages, camera, cache, queue, initCache } from "../../main"
-import {  bijectionOptions } from "../../constants.js"
+import { bijectionOptions } from "../../constants.js"
 // import { selectedImages } from "../../imageGen/selectedImages.js"
 
 function Navigation() {
@@ -66,6 +68,11 @@ function Navigation() {
         camera.resetCamera()
     }
 
+    async function closeModal() {
+        console.log("close settings")
+        setIsModalHidden(true)
+        // await generalUpdate() // we can update only here, instead of when interacting with the sliders.
+    }
 
     function logImage() {
         console.log("logImage")
@@ -116,21 +123,25 @@ function Navigation() {
             </header>
             <div className={`modal ${isModalHidden ? "hidden" : ""}`}>
                 <div className="modal-content">
-                    <span className="close-modal" onClick={() => setIsModalHidden(true)}>
+                    <span className="close-modal" onClick={closeModal}>
                         &times;
                     </span>
                     <p className="modal-title">SETTINGS</p>
                     <div className="settings-container">
-                        {/* WIDTH SLIDER */}
-                        <form className="settings-form">
-                            <label htmlFor="widthSlider">Width: {imageWidth}</label>
-                            <input id="widthSlider" type="range" min="3" max="64" value={imageWidth} onChange={handleWidthChange} />
-                        </form>
-                        {/* HEIGHT SLIDER */}
-                        <form className="settings-form">
-                            <label htmlFor="heightSlider">Height: {imageHeight}</label>
-                            <input id="heightSlider" type="range" min="3" max="64" value={imageHeight} onChange={handleHeightChange} />
-                        </form>
+                        <SettingsInputSlider
+                            label="Width"
+                            value={imageWidth}
+                            min={3}
+                            max={64}
+                            onChange={handleWidthChange}
+                        />
+                        <SettingsInputSlider
+                            label="Height"
+                            value={imageHeight}
+                            min={3}
+                            max={64}
+                            onChange={handleHeightChange}
+                        />
                         {/* BIJECTION DROPDOWN */}
                         <form className="settings-form">
                             <label htmlFor="bijectionSelect">Bijection</label>
