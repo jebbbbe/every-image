@@ -28,3 +28,12 @@
         background-color: rgba(0, 0, 0, 0.1);
     }
 }
+
+@media (max-width: 600px) {
+    .loading-skeleton {
+        left: 50%;
+        width: calc(var(--image-render-width) * 0.9);
+        height: calc(var(--image-height) * 0.9);
+        transform: translateX(-50%);
+    }
+}

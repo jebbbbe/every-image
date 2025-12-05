@@ -17,3 +17,18 @@
 .carousel-img.is-hidden {
     opacity: 0;
 }
+
+@media (max-width: 600px) {
+    .carousel-card {
+        width: var(--image-width); /* card width stays fixed */
+        height: var(--image-height);
+        flex: 0 0 auto; /* don’t let flexbox resize it */
+    }
+
+    .carousel-img {
+        width: var(--image-render-width);
+        height: var(--image-height);
+        left: 50%;
+        transform: translateX(-50%); /* keep narrower images centered */
+    }
+}

@@ -90,7 +90,7 @@ body::-webkit-scrollbar {
 
 @media (max-width: 600px) {
     :root {
-        --base-width: calc(var(--vw) * 0.8);
-        --image-gap: calc(var(--vw) * 0.1);
+        --base-width: 80vw;
+        --image-gap: 10vw;
     }
 }
