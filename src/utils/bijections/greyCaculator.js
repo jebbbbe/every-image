@@ -1,7 +1,8 @@
 export const greyModes = {
     array: 0,
     packedInt: 1,
-    bigInt: 2,
+    packedBij: 2,
+    bigInt: 3,
 }
 export class GreyCaculator {
     constructor(w, n, mode = greyModes.array) {
@@ -21,8 +22,43 @@ export class GreyCaculator {
         } else if (this.mode === greyModes.bigInt) {
             this.bij = this.greyFromBigInt
             this.inv = this.greyToBigInt
+        } else if (this.mode === greyModes.packedBij) {
+            this.bij = this.greyFromPackedBijection
+            this.inv = this.greyToPackedBijection
         }
     }
+    //bij channel
+    greyFromPackedBijection(int, w = this.w, n = this.n, bij = reverse) {
+        const nMax = n - 1
+        let out = 0
+        let mul = 1
+        let parity = 0
+        for (let i = 0; i < w; i++) {
+            const v = int % n
+            int = Math.floor(int / n)
+            const id = (parity & 1) === 0 ? v : nMax - v
+            out += bij(id, n) * mul
+            mul *= n
+            parity += id
+        }
+        return out
+    }
+    greyToPackedBijection(int, w = this.w, n = this.n, inv = reverse) {
+        const nMax = n - 1
+        let out = 0
+        let mul = 1
+        let parity = 0
+        for (let i = 0; i < w; i++) {
+            const id = int % n
+            int = Math.floor(int / n)
+            let v = (parity & 1) === 0 ? id : nMax - id
+            out += inv(v, n) * mul
+            mul *= n
+            parity += id
+        }
+        return out
+    }
+
     //int
     greyFromPacked(int, w = this.w, n = this.n) {
         const nMax = n - 1
@@ -83,4 +119,20 @@ export class GreyCaculator {
         }
         return out
     }
+}
+
+/*
+n  2**x -1
+a  slope  must be even...?
+b y int 
+*/
+function randomAffine(x, a, b, n) {
+    return (a * x + b) % n
+}
+function InvertRandomAffine(x, a, b, n) {
+    return (a * x + b) % n
+    y = (a * x + b) % n
+}
+function reverse(x, n) {
+    return n - 1 - x
 }

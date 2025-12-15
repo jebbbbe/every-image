@@ -5,24 +5,25 @@ import { GreyCaculator, greyModes } from "./greyCaculator.js"
 testPackInt()
 
 function testPackInt() {
-    const w = 16
-    const n = 2
+    const w = 3
+    const n = 3
     const total = n ** w
-
-    const calc = new GreyCaculator(w, n, greyModes.packedInt)
+    // const mode = greyModes.packedInt
+    const mode = greyModes.packedBij
+    const calc = new GreyCaculator(w, n, mode)
     const fn = {
         bij: calc.bij.bind(calc),
         inv: calc.inv.bind(calc),
     }
 
-    // for (let i = 0; i < 4; i++) {
-    //     let curr = i
-    //     let bijed = fn.bij(curr)
-    //     let inved = fn.inv(bijed)
-    //     // console.log(curr, bijed, inved)
-    //     console.log(packedToArr(curr, w, n), packedToArr(bijed, w, n), packedToArr(inved, w, n))
-    // }
-    // return
+    for (let i = 0; i < total; i++) {
+        let curr = i
+        let bijed = fn.bij(curr)
+        let inved = fn.inv(bijed)
+        // console.log(curr, bijed, inved)
+        console.log(packedToArr(curr, w, n), packedToArr(bijed, w, n), packedToArr(inved, w, n))
+    }
+    return
 
     const results = {
         total,
