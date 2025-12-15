@@ -1,9 +1,18 @@
 # todo
--   [ ] mobile debugging
--   [ ] resize page, add more row count
+
 -   [ ] how to get intreseting bijeciton effects with scrolling?
+-   [ ] find ~100 images for the scroll effects...
+-   [ ] loading sccreen...?
+-   [ ] image fade
+    -   [ ] better, invertable random affine bijecciton
+    -   [ ] better testing for grey, probably neeed a test suite.
+    -   [ ] grey + random bij
+    -   [ ] pick little or big endian
+-   [ ] mobile debugging
+    -   [ ] resize page, add more row count
 -   [ ] write up
-for after making public:
+
+        for after making public:
 -   [ ] swar.js
 -   [ ] reduce Big Int size in Json
 -   [ ] pass selected indexes in json instead of entrire array
