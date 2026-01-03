@@ -1,11 +1,6 @@
 import { fileTypes } from "../constants.js"
-import * as transportCodec from "../utils/transportCodec.js"
 import jsonScrollManifest from "../static/scrollManifest.json" with { type: "json" }
 import defaultScrollContent from "../static/defaultScroll.json" with { type: "json" }
-
-for(let i = 0; i <defaultScrollContent.length ; i ++){
-    defaultScrollContent[i] = transportCodec.parseJsontoBigInt(undefined, defaultScrollContent[i])
-}
 
 export class SelectedImagesManager {
     constructor(constants) {
@@ -15,6 +10,9 @@ export class SelectedImagesManager {
         this.imageBigInts // holds sccrollable indexes
         this.jsonScrollManifest = new Set(jsonScrollManifest)
         this.fetchCache = new Map()
+        for(let i = 0; i < defaultScrollContent.length ; i ++){
+            defaultScrollContent[i] = constants.transportBigIntRead(undefined, defaultScrollContent[i])
+        }
         this.fetchCache.set(constants.defaultScrollFile,defaultScrollContent)
     }
 
@@ -63,7 +61,7 @@ export class SelectedImagesManager {
             if (!response.ok) throw new Error("Network response was not ok")
             // const data = await response.json() // requires custom parser to ddeal with big int
             const text = await response.text();
-            const data = JSON.parse(text, transportCodec.parseJsontoBigInt);
+            const data = JSON.parse(text, this.constants.transportBigIntRead);
             return data
         } catch (err) {
             console.error("Fetch error:", err)

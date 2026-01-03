@@ -1,4 +1,5 @@
 import * as imageCodec from "./utils/imageCodec.js"
+import * as transportCodec from "./utils/transportCodec.js"
 import * as bijections from "./utils/bijection.js"
 
 const b8 = {
@@ -122,6 +123,8 @@ export class settingsManager {
         this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
         this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse]
         this.rendersInManifest = false
+        this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
+        this.transportBigIntRead = transportCodec.parseJsontoBigInt
 
         this.updateSettings()
     }

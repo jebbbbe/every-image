@@ -17,7 +17,7 @@ export async function main({ verbose = true }) {
     // rendder all scroll files
     await core.renderFromCallback(renderScrollLists, { fileNames, verbose })
     // render file name manifest for client
-    await saveJSON({ obj: fileNames, saveFile: locaitons.manifestFile })
+    await saveJSON({ obj: fileNames, saveFile: locaitons.manifestFile, codex: constants.transportBigIntWrite })
     // render default positions for client
     fs.copyFileSync(locaitons.defaultCopySrc, locaitons.defaultCopyDst)
     verbose && console.log(`Copying: ${locaitons.defaultCopySrc}`)
@@ -31,7 +31,7 @@ async function renderScrollLists({ bigIntArray = [], bijectionType, verbose = tr
     let currPath = path.join(locaitons.resizedDir, filename)
     const jsonText = fs.readFileSync(currPath, "utf8")
     //parse based on storage type
-    const obj = JSON.parse(jsonText, transportCodec.parseJsontoBigInt)
+    const obj = JSON.parse(jsonText, constants.transportBigIntRead)
     // validate keys
     // tbd...
     // sort values
@@ -48,5 +48,5 @@ async function renderScrollLists({ bigIntArray = [], bijectionType, verbose = tr
         }
     }
     let savefile = path.join(locaitons.scrollDir, filename)
-    await saveJSON({ obj: bigIntArray, saveFile: savefile, verbose })
+    await saveJSON({ obj: bigIntArray, saveFile: savefile, verbose, codex: constants.transportBigIntWrite })
 }

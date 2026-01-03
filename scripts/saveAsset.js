@@ -44,8 +44,8 @@ export async function saveUIntArray({ pixeldata, width, height, saveFile, fileTy
     }
 }
 
-export async function saveJSON({ obj, saveFile, verbose = true }) {
-    const jsonData = JSON.stringify(obj, transportCodec.stringifyBigIntToJson, 2)
+export async function saveJSON({ obj, saveFile, verbose = true, codex = transportCodec.stringifyBigIntToJson }) {
+    const jsonData = JSON.stringify(obj, codex, 2)
     fs.writeFileSync(saveFile, jsonData, "utf-8")
     verbose && console.log(`Saving: ${saveFile}`)
 }

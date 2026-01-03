@@ -74,5 +74,5 @@ async function renderJsonSlice({
     }
     let saveFile = constants.getJsonFilePath()
     saveFile = path.join(locaitons.resizedDir, saveFile)
-    await saveJSON({ obj: bIntFiles, saveFile, verbose })
+    await saveJSON({ obj: bIntFiles, saveFile, verbose, codex:constants.transportBigIntWrite })
 }

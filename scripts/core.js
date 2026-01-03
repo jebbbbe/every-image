@@ -39,7 +39,7 @@ const selectedImages = new SelectedImagesManager(constants)
 selectedImages._getData = function (url) {
     url = this.constants.scrollBasePath + url
     const jsonText = fs.readFileSync(url, "utf8")
-    const obj = JSON.parse(jsonText, transportCodec.parseJsontoBigInt)
+    const obj = JSON.parse(jsonText, constants.transportBigIntRead)
     return obj
 }
 await selectedImages.genBigInts()
