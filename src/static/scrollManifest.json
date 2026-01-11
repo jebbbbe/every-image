@@ -6,5 +6,6 @@
   "reverse_r_32_32.json",
   "reverse_r_64_64.json",
   "reverse_rgb_32_32.json",
-  "reverse_rgb_64_64.json"
+  "reverse_rgb_64_64.json",
+  "scatter_r_32_32.json"
 ]

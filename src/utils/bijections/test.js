@@ -1,15 +1,16 @@
 import { customBijection } from "./imageFade.js"
 import { GreyCaculator, greyModes } from "./greyCaculator.js"
+import { logAlignedArray } from "./logAlignedArray.js"
 
 // testGreyArray()
 testPackInt()
 
 function testPackInt() {
-    const w = 3
-    const n = 3
+    const w = 4
+    const n = 4
     const total = n ** w
     // const mode = greyModes.packedInt
-    const mode = greyModes.packedBij
+    const mode = greyModes.array
     const calc = new GreyCaculator(w, n, mode)
     const fn = {
         bij: calc.bij.bind(calc),
@@ -21,7 +22,33 @@ function testPackInt() {
         let bijed = fn.bij(curr)
         let inved = fn.inv(bijed)
         // console.log(curr, bijed, inved)
-        console.log(packedToArr(curr, w, n), packedToArr(bijed, w, n), packedToArr(inved, w, n))
+        let currResult = packedToArr(curr, w, n)
+        let bijResult = packedToArr(bijed, w, n)
+        let invResult = packedToArr(inved, w, n)
+
+        currResult = logAlignedArray({
+            array: currResult,
+            max: n,
+            radix: 10,
+            log: false,
+        })
+
+        bijResult = logAlignedArray({
+            array: bijResult,
+            max: n,
+            radix: 10,
+            log: false,
+        })
+
+        invResult = logAlignedArray({
+            array: invResult,
+            max: n,
+            radix: 10,
+            log: false,
+        })
+
+        console.log(currResult + " " + bijResult + " " + invResult)
+        // console.log(packedToArr(curr, w, n), packedToArr(bijed, w, n), packedToArr(inved, w, n))
     }
     return
 

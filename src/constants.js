@@ -2,6 +2,8 @@ import * as imageCodec from "./utils/imageCodec.js"
 import * as transportCodec from "./utils/transportCodec.js"
 import * as bijections from "./utils/bijection.js"
 
+import { updateParams, customBijection } from "./utils/bijections/customBijection.js"
+
 const b8 = {
     bits: 8, // number of bits per chunk
     valueCount: 256, //2^8 = 256^1
@@ -51,6 +53,8 @@ export const bijectionOptions = {
     randomChunkAffine: "randomChunkAffine",
     rotateLeftByPixel: "rotateLeftByPixel",
     rotateRightByPixel: "rotateRightByPixel",
+    custom: "custom",
+    scatter: "scatter",
 }
 
 export class settingsManager {
@@ -62,8 +66,8 @@ export class settingsManager {
         this.maxImgElem = 500 // dont update...?
         this.pixelateImages = true
 
-        this.imageWidth = 64
-        this.imageHeight = 64
+        this.imageWidth = 32
+        this.imageHeight = 32
         this.imageAspect = 1
         this.pixelCount = this.imageWidth * this.imageHeight
         this.channelFormat = channelFormats.rgb
@@ -88,7 +92,7 @@ export class settingsManager {
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionType = bijectionOptions.none
+        this.bijectionType = bijectionOptions.scatter
         this.bijectionFunction = bijections.none
 
         // REMOTE
@@ -121,7 +125,7 @@ export class settingsManager {
             // { w: 16, h: 32 },
         ]
         this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
-        this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse]
+        this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse, bijectionOptions.scatter]
         this.rendersInManifest = false
         this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
         this.transportBigIntRead = transportCodec.parseJsontoBigInt
@@ -136,6 +140,7 @@ export class settingsManager {
         this.checkRenderManifest()
         this.setImageSrcDir()
         this.updateBijection()
+        updateParams(this)
     }
     updateImageDimentions(width = this.imageWidth, height = this.imageHeight) {
         this.imageWidth = width
@@ -206,7 +211,6 @@ export class settingsManager {
         //     this.rowCount = 1 // for mobile
         //      return
         // }
-
         // const imgW = get img width
         // const gapW = get IMg this.gap
         // const usedWidth = gapW + (gapW + imgW) * this.rowCount
@@ -246,6 +250,9 @@ export class settingsManager {
                 break
             case bijectionOptions.rotateRightByPixel:
                 this.bijectionFunction = bijections.rotateRightByPixel
+                break
+            case bijectionOptions.custom:
+                this.bijectionFunction = customBijection
                 break
             default:
                 this.bijectionFunction = bijections.none
