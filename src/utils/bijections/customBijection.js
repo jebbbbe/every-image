@@ -1,6 +1,6 @@
 import * as A from "./randomAffine.js"
 import { intToGrey, greyToInt } from "./packedGrey.js"
-
+import { getStrideFromChannel, getStrideCount } from "./stride.js"
 const params = {
     greySearch: {},
     greyFn: () => {},
@@ -14,9 +14,9 @@ export function updateParams(constants) {
     // 4 pixels
     const pixelCount = 2
     const channelPerPixel = constants.formatData.bits / 8
-    const greySearch = getStride(pixelCount * channelPerPixel)
+    const greySearch = getStrideFromChannel(pixelCount * channelPerPixel)
     greySearch.count = getStrideCount(greySearch, imageInfo)
-    const greyRun = getStride(channelPerPixel)
+    const greyRun = getStrideFromChannel(channelPerPixel)
     greyRun.count = getStrideCount(greyRun, greySearch)
 
     params.greyFn = (x) => intToGrey(x, greyRun)
@@ -24,7 +24,7 @@ export function updateParams(constants) {
 
     // 1 channel or match channels per pixel
     const cnt = channelPerPixel // 1
-    const bijSearch = getStride(cnt)
+    const bijSearch = getStrideFromChannel(cnt)
     bijSearch.count = getStrideCount(bijSearch, imageInfo)
 
     if (cnt === 1) {
@@ -76,18 +76,4 @@ export function calculateOnFeild(hexBigInt, params, calc) {
     return result
 }
 
-export function getStride(size) {
-    size = Number(size)
-    // size is the number of channels, every channel is 8 bits
-    const bitWidth = BigInt(size * 8)
-    return {
-        bitWidth,
-        bitMask: (1n << bitWidth) - 1n,
-    }
-}
-export function getStrideCount(a, b) {
-    if (b.bitWidth > a.bitWidth) {
-        ;[a, b] = [b, a]
-    }
-    return a.bitWidth / b.bitWidth
-}
+
