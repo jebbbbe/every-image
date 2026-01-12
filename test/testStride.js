@@ -9,7 +9,7 @@ function main() {
     let common = stride.getCommonStrides(constants)
     // console.log(common)
     const log = new Logger()
-    log.logStride(common.strides.image)
-    log.logStride(common.strides.pixel)
-    log.logStride(common.strides.channel)
+    log.logStride(common.image)
+    log.logStride(common.pixel)
+    log.logStride(common.channel)
 }

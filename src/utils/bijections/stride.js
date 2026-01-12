@@ -30,11 +30,14 @@ export function getCommonStrides(c) {
     image.count = 1
     pixel.count = getStrideCount(image, pixel) // pixel per image
     channel.count = getStrideCount(pixel, channel) // channel per pixel
-    const strides = { image, pixel, channel }
     return {
-        strides,
+        image,
+        pixel,
+        channel,
         pixelPerImage: pixel.count,
         channelPerPixel: channel.count,
         channelPerImage: getStrideCount(image, channel),
+        imageWidth: BigInt(c.imageWidth),
+        imageHeight: BigInt(c.imageHeight),
     }
 }
