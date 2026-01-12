@@ -3,11 +3,11 @@ const affine16 = { a: 26125n, b: 62303n, n: 65536n, invA: 22725n }
 const affine24 = { a: 1664525n, b: 7271263n, n: 16777216n, invA: 14702789n }
 const affine32 = { a: 1664525n, b: 1013904223n, n: 4294967296n, invA: 4276115653n }
 
-function affine(x, { a, b, n }) {
+export function affine(x, { a, b, n }) {
     return (a * x + b) % n
 }
 
-function invertAffine(y, { b, n, invA }) {
+export function invertAffine(y, { b, n, invA }) {
     return (invA * ((y - b + n) % n)) % n
 }
 
@@ -21,7 +21,7 @@ export const invertRandomAffine24Bit = (y) => invertAffine(y, affine24)
 export const invertRandomAffine32Bit = (y) => invertAffine(y, affine32)
 
 //used to get invA
-function modInv({ a, n }) {
+export function modInv({ a, n }) {
     // Extended Euclid for BigInt
     let t = 0n,
         newT = 1n

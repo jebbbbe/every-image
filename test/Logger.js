@@ -1,12 +1,55 @@
 import chalk from "chalk"
+import { randomAffine8Bit, randomAffine16Bit, randomAffine24Bit, randomAffine32Bit } from "../src/utils/bijections/randomAffine.js"
 
 export class Logger {
-    constructor(w = undefined, s = undefined) {
-        this.width = w
-        this.split = s
-        this.jitterColor = (x) => x
+    constructor({ width, split, colorFn } = {}) {
+        this.width = width
+        this.split = split
+        this.delimiter = " "
+        this.colorize = this.formatColor
+        this.randomize = undefined
+        this.colorModes = {
+            foreground: 0,
+            background: 1,
+            randomForeground: 2,
+            randomBackground: 3,
+        }
+        this.setColorMode(colorFn)
+    }
+    setColorMode(fn) {
+        this.colorize = this.formatColor
+        this.randomize = undefined
+        if (fn === this.colorModes.foreground) {
+            this.colorize = this.formatColor
+        } else if (fn === this.colorModes.background) {
+            this.colorize = this.formatBGColor
+        } else if (fn === this.colorModes.randomForeground) {
+            this.colorize = this.formatRandomColor
+            this.setRandomfn()
+        } else if (fn === this.colorModes.randomBackground) {
+            this.colorize = this.formatRandomBGColor
+            this.setRandomfn()
+        }
+    }
+    setRandomfn() {
+        const s = this.split
+        if (s === 2) {
+            this.randomize = randomAffine8Bit
+        } else if (s === 4) {
+            this.randomize = randomAffine16Bit
+        } else if (s === 6) {
+            this.randomize = randomAffine24Bit
+        } else if (s === 8) {
+            this.randomize = randomAffine32Bit
+        } else {
+            this.randomize = undefined
+        }
     }
     // internal methods
+    setDelimiter(d = " ") {
+        // or just set directly
+        this.delimiter = d
+    }
     setWidth(w) {
         this.width = w
     }
@@ -50,10 +93,10 @@ export class Logger {
     logAlignedBigInt(x, w = this.width, s = this.split) {
         let format = this.formatBigInt(x, w)
         format = format.slice(2)
-        // let str = format
         let str = ""
+        const d = this.delimiter
         for (let i = 0; i < format.length; i++) {
-            if (i % s === 0) str += " "
+            if (i % s === 0) str += d
             str += format[i]
         }
         str = "0x" + str
@@ -61,29 +104,23 @@ export class Logger {
         return str
     }
     // alignColor
-    logAlignedColorBigInt(x, w = this.width, s = this.split) {
+    logAlignedColorBigInt(x, w = this.width, s = this.split, d = this.delimiter) {
         let format = this.formatBigInt(x, w)
         format = format.slice(2)
-        // let str = format
-        let str = " "
+        let str = ""
         let hex = ""
         for (let i = 0; i < format.length; i++) {
             if (i % s === 0 && i !== 0) {
-                hex = this.formatColor(hex)
-                hex += " "
-                str += hex
+                str += this.colorize(hex) + d
                 hex = ""
             }
             hex += format[i]
         }
         if (hex !== "") {
-            hex = this.formatColor(hex)
-            hex += " "
-            str += hex
+            str += this.colorize(hex) + d
             hex = ""
         }
-
-        str = "0x" + str
+        str = "0x" + d + str
         console.log(str)
         return str
     }
@@ -93,15 +130,35 @@ export class Logger {
         hex = "#" + hex
         return chalk.hex(hex)(str)
     }
+    formatBGColor(str) {
+        let hex = str.padStart(6, "0")
+        hex = hex.substring(0, 6) // trim alpha chars if they exist
+        hex = "#" + hex
+        return chalk.bgHex(hex)(str)
+    }
     formatRandomColor(str) {
         let hex = str.padStart(6, "0")
         hex = hex.substring(0, 6) // trim alpha chars if they exist
         hex = "0x" + hex
         hex = BigInt(hex)
-        hex = fn(hex)
+        if (typeof this.randomize === "function") {
+            hex = this.randomize(hex)
+        }
         hex = hex.toString(16).padStart(6, "0")
         hex = "#" + hex.slice(2)
         return chalk.hex(hex)(str)
+    }
+    formatRandomBGColor(str) {
+        let hex = str.padStart(6, "0")
+        hex = hex.substring(0, 6) // trim alpha chars if they exist
+        hex = "0x" + hex
+        hex = BigInt(hex)
+        if (typeof this.randomize === "function") {
+            hex = this.randomize(hex)
+        }
+        hex = hex.toString(16).padStart(6, "0")
+        hex = "#" + hex.slice(2)
+        return chalk.bgHex(hex)(str)
     }
 
     //stride
