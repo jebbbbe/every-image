@@ -54,7 +54,6 @@ export const bijectionOptions = {
     rotateLeftByPixel: "rotateLeftByPixel",
     rotateRightByPixel: "rotateRightByPixel",
     custom: "custom",
-    scatter: "scatter",
 }
 
 export class settingsManager {
@@ -92,7 +91,7 @@ export class settingsManager {
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionType = bijectionOptions.scatter
+        this.bijectionType = bijectionOptions.none
         this.bijectionFunction = bijections.none
 
         // REMOTE
@@ -125,7 +124,7 @@ export class settingsManager {
             // { w: 16, h: 32 },
         ]
         this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
-        this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse, bijectionOptions.scatter]
+        this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse] //  bijectionOptions.custom
         this.rendersInManifest = false
         this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
         this.transportBigIntRead = transportCodec.parseJsontoBigInt
@@ -140,6 +139,7 @@ export class settingsManager {
         this.checkRenderManifest()
         this.setImageSrcDir()
         this.updateBijection()
+        //external
         updateParams(this)
     }
     updateImageDimentions(width = this.imageWidth, height = this.imageHeight) {

@@ -1,6 +1,6 @@
 import * as stride from "./stride.js"
 import * as affine from "./randomAffine.js"
-import { calculateOnFeild } from "./customBijection.js"
+import { calculateOnFeild } from "./bijectionBuilder.js"
 const state = {
     pattern: [0, 2],
 }
