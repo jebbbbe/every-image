@@ -34,11 +34,10 @@ export class SelectedImagesManager {
                 }
             }else{
                 // use pre-fetched data
-                console.warn("already fetched")
                 bInts = fetched
             }
         } else {
-            // fallback to generate if we didnt make one already, this will remove slected images
+            // fallback to generate if we didnt make one already, this will remove selected images
             bInts = this.generateScrollableBigInts()
         }
         this.imageBigInts = bInts

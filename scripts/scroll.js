@@ -11,6 +11,7 @@ const transportCodec = share.transportCodec
 const locaitons = core.locaitons
 
 export async function main({ verbose = true }) {
+    verbose && console.log("")
     verbose && console.log("Saving custom json to scroll array format")
     constants.useCustomScrollImages = false // turn off
     let fileNames = []

@@ -8,6 +8,7 @@ import * as transportCodec from "../src/utils/transportCodec.js"
 import * as bijections from "../src/utils/bijection.js"
 import { settingsManager } from "../src/constants.js"
 import { SelectedImagesManager } from "../src/imageGen/selectedImages.js"
+import { ImageGenerator } from "../src/imageGen/imageGenerator.js"
 
 //constants init
 const constants = new settingsManager()
@@ -35,6 +36,7 @@ export { locaitons }
 // shared ctx setup
 constants.scrollBasePath = locaitons.scrollDir + "/"
 const selectedImages = new SelectedImagesManager(constants)
+const imageGenerator = new ImageGenerator(constants)
 // overwrite this method to use fs instead of fetch, so we can get files in same format with node
 selectedImages._getData = function (url) {
     url = this.constants.scrollBasePath + url
@@ -43,7 +45,7 @@ selectedImages._getData = function (url) {
     return obj
 }
 await selectedImages.genBigInts()
-const share = { constants, bijectionOptions, fileTypes, channelFormats, imageCodec, transportCodec, bijections }
+const share = { constants, bijectionOptions, fileTypes, channelFormats, imageCodec, transportCodec, bijections, imageGenerator }
 export { share }
 
 const formatMap = {
@@ -81,7 +83,6 @@ export async function renderFromCallback(callback, args = {}) {
                         bijectionType: constants.bijectionType,
                         bijectFunction: bijections[bijecitonMap[constants.bijectionType]],
                         bigIntArray: bInts,
-                        verbose: true,
                         ...args,
                     })
                 } catch (e) {

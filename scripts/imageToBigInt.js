@@ -11,6 +11,7 @@ const locaitons = core.locaitons
 const bijections = share.bijections
 
 export async function main({ verbose = true }) {
+    verbose && console.log("")
     verbose && console.log("Converting custom images to json")
     constants.useCustomScrollImages = false // turn off
     const assetsToRender = readAllFiles(locaitons.sampleDir)

@@ -1,16 +1,17 @@
 import { shim } from "./shim.js"
 import * as fs from "fs"
 import * as path from "path"
-import { bigIntToImageData } from "../src/imageGen/imageGenerator.js"
 import { saveUIntArray } from "./saveAsset.js"
 import * as core from "./core.js"
 
 const share = core.share
 const constants = share.constants
 const fileTypes = share.fileTypes
+const imageGenerator = share.imageGenerator
 const locaitons = core.locaitons
 
 export async function main({ verbose = true, useCustomScrollImages = true, fileType = fileTypes.webp }) {
+    verbose && console.log("")
     verbose && console.log("Saving Images as webp")
     constants.useCustomScrollImages = useCustomScrollImages // turn off
 
@@ -37,6 +38,7 @@ async function renderSlice({
 }) {
     const currSavePath = path.join(locaitons.renderedDir, constants.imagePathSegment)
     fs.mkdirSync(currSavePath, { recursive: true })
+    const oneLine = true
     for (let i = 0; i < bigIntArray.length; i++) {
         for (let j = 0; j < offsetRange; j++) {
             let bInt2Render = bigIntArray[i] + BigInt(j)
@@ -49,7 +51,7 @@ async function renderSlice({
             if (bInt2Render > constants.absoluteMax) {
                 continue
             }
-            const pixeldata = bigIntToImageData(bInt2Render, width, height)
+            const pixeldata = imageGenerator.bigIntToImageData(bInt2Render, width, height)
             const saveFile = constants.createImageFilePath({
                 prefix: locaitons.renderedDir,
                 idx: i,
@@ -57,10 +59,13 @@ async function renderSlice({
                 ext: fileType === fileTypes.png ? "png" : "webp",
             })
             try {
-                await saveUIntArray({ pixeldata, width, height, saveFile, fileType, verbose })
+                await saveUIntArray({ pixeldata, width, height, saveFile, fileType, verbose, oneLine })
             } catch (e) {
                 throw new Error(e)
             }
         }
+    }
+    if (oneLine) {
+        console.log("")
     }
 }

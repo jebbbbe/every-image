@@ -4,11 +4,11 @@ import { main as imageToScrollPos } from "../scroll.js"
 import { main as render } from "../render.js"
 
 // update order:
-await imageToBigInt({ verbose: true })
 // update json of generated images
-await imageToScrollPos({ verbose: true })
+await imageToBigInt({ verbose: true })
 //  update scroll arrays
-await render({ verbose: true, useCustomScrollImages: true })
+await imageToScrollPos({ verbose: true })
 //  update render out srcs
+await render({ verbose: true, useCustomScrollImages: true })
 
 // probably should have a src of non selected iamges?...

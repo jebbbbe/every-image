@@ -10,7 +10,7 @@ export const fileTypes = {
     webp: "webp",
 }
 
-export async function saveUIntArray({ pixeldata, width, height, saveFile, fileType = "webp", savePath, i, j, verbose = true }) {
+export async function saveUIntArray({ pixeldata, width, height, saveFile, fileType = "webp", savePath, i, j, verbose = true, oneLine = false }) {
     // Use canvas only to create ImageData
     const canvas = createCanvas(width, height)
     const ctx = canvas.getContext("2d")
@@ -40,7 +40,11 @@ export async function saveUIntArray({ pixeldata, width, height, saveFile, fileTy
                 exact: true, // preserve RGB of fully transparent pixels
             })
             .toFile(saveFile)
-        verbose && console.log(`Saving: ` + saveFile)
+        if (verbose && oneLine) {
+            process.stdout.write(`\rSaving: ${saveFile}`)
+        } else if (verbose) {
+            console.log(`Saving: ` + saveFile + "\r")
+        }
     }
 }
 

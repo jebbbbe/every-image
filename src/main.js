@@ -2,6 +2,7 @@ import * as imageCodec from "./utils/imageCodec.js"
 import * as bijections from "./utils/bijection.js"
 import { settingsManager } from "./constants.js"
 import { SelectedImagesManager } from "./imageGen/selectedImages.js"
+import { ImageGenerator } from "./imageGen/imageGenerator.js"
 import { ScrollCamera } from "./camera.js"
 import CacheManager from "./imageGen/CacheManager.js"
 import ImageTaskQueue from "./imageGen/ImageTaskQueue.js"
@@ -22,7 +23,9 @@ const queue = new ImageTaskQueue({
     cacheManager: cache,
 })
 
-export { constants, selectedImages, camera, cache, queue }
+const imageGenerator = new ImageGenerator(constants)
+
+export { constants, selectedImages, camera, cache, queue, imageGenerator }
 
 export function initCache() {
     if (constants.usePreloadedCache && constants.rendersInManifest) {

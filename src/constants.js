@@ -124,7 +124,7 @@ export class settingsManager {
             // { w: 16, h: 32 },
         ]
         this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
-        this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse] //  bijectionOptions.custom
+        this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse, bijectionOptions.custom]
         this.rendersInManifest = false
         this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
         this.transportBigIntRead = transportCodec.parseJsontoBigInt

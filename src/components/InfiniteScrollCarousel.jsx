@@ -1,8 +1,7 @@
 import "./InfiniteScrollCarousel.css"
 import React, { useEffect, useRef, useState } from "react"
-import { imageDataToBlobURL, bigIntToImageData, randomBigInt } from "../imageGen/imageGenerator"
 import ImageItem from "./imageItem/ImageItem"
-import { constants, selectedImages, camera, cache, queue, initCache } from "../main"
+import { constants, selectedImages, camera, cache, queue, imageGenerator, initCache } from "../main"
 
 function InfiniteScrollCarousel() {
     const trackRef = useRef(null)
@@ -179,7 +178,7 @@ function InfiniteScrollCarousel() {
             switch (e.key) {
                 //debug
                 case "ArrowRight":
-                    enqueueIndex(0, randomBigInt())
+                    enqueueIndex(0, imageGenerator.randomBigInt())
 
                     setLoading((load) => {
                         const next = [...load]
@@ -218,7 +217,7 @@ function InfiniteScrollCarousel() {
                 case "ArrowLeft":
                     for (let i = 0; i < constants.maxActiveImg; i++) {
                         // const imageIndex = BigInt(i);
-                        const imageIndex = randomBigInt()
+                        const imageIndex = imageGenerator.randomBigInt()
                         enqueueIndex(i, imageIndex)
                     }
                     return
@@ -311,10 +310,10 @@ function InfiniteScrollCarousel() {
         }
 
         async function generateBlob(imageIndex) {
-            const data = bigIntToImageData(imageIndex)
+            const data = imageGenerator.bigIntToImageData(imageIndex)
             // await delay(700 * Math.random() + 50)
             // await delay(500)
-            return imageDataToBlobURL(data)
+            return imageGenerator.imageDataToBlobURL(data)
         }
 
         function updateUI(url, rowIndex, batch = "", currBatch = "", verbose = false) {
