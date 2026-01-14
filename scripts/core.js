@@ -17,7 +17,7 @@ bijections.setConstantRef(constants)
 // paths
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-const locaitons = {
+const locations = {
     sampleDir: path.join(__dirname, "../public/samples"),
     resizedDir: path.join(__dirname, "../public/json/resized"),
     scrollDir: path.join(__dirname, "../public/json/scroll"),
@@ -26,15 +26,15 @@ const locaitons = {
     defaultCopySrc: path.join(__dirname, "../public/json/scroll/" + constants.defaultScrollFile),
     defaultCopyDst: path.join(__dirname, "../src/static/defaultScroll.json"),
 }
-fs.mkdirSync(locaitons.sampleDir, { recursive: true })
-fs.mkdirSync(locaitons.resizedDir, { recursive: true })
-fs.mkdirSync(locaitons.scrollDir, { recursive: true })
-fs.mkdirSync(locaitons.renderedDir, { recursive: true })
+fs.mkdirSync(locations.sampleDir, { recursive: true })
+fs.mkdirSync(locations.resizedDir, { recursive: true })
+fs.mkdirSync(locations.scrollDir, { recursive: true })
+fs.mkdirSync(locations.renderedDir, { recursive: true })
 fs.mkdirSync(path.join(__dirname, "../src/static"), { recursive: true })
-export { locaitons }
+export { locations }
 
 // shared ctx setup
-constants.scrollBasePath = locaitons.scrollDir + "/"
+constants.scrollBasePath = locations.scrollDir + "/"
 const selectedImages = new SelectedImagesManager(constants)
 const imageGenerator = new ImageGenerator(constants)
 // overwrite this method to use fs instead of fetch, so we can get files in same format with node

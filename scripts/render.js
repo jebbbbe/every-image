@@ -8,7 +8,7 @@ const share = core.share
 const constants = share.constants
 const fileTypes = share.fileTypes
 const imageGenerator = share.imageGenerator
-const locaitons = core.locaitons
+const locations = core.locations
 
 export async function main({ verbose = true, useCustomScrollImages = true, fileType = fileTypes.webp }) {
     verbose && console.log("")
@@ -36,7 +36,7 @@ async function renderSlice({
     fileType = fileTypes.webp,
     verbose = true,
 }) {
-    const currSavePath = path.join(locaitons.renderedDir, constants.imagePathSegment)
+    const currSavePath = path.join(locations.renderedDir, constants.imagePathSegment)
     fs.mkdirSync(currSavePath, { recursive: true })
     const oneLine = true
     for (let i = 0; i < bigIntArray.length; i++) {
@@ -53,7 +53,7 @@ async function renderSlice({
             }
             const pixeldata = imageGenerator.bigIntToImageData(bInt2Render, width, height)
             const saveFile = constants.createImageFilePath({
-                prefix: locaitons.renderedDir,
+                prefix: locations.renderedDir,
                 idx: i,
                 offset: j,
                 ext: fileType === fileTypes.png ? "png" : "webp",

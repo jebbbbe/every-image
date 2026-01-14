@@ -7,19 +7,19 @@ import { saveJSON, readAllFiles } from "./saveAsset.js"
 
 const share = core.share
 const constants = share.constants
-const locaitons = core.locaitons
+const locations = core.locations
 const bijections = share.bijections
 
 export async function main({ verbose = true }) {
     verbose && console.log("")
     verbose && console.log("Converting custom images to json")
     constants.useCustomScrollImages = false // turn off
-    const assetsToRender = readAllFiles(locaitons.sampleDir)
+    const assetsToRender = readAllFiles(locations.sampleDir)
     const pathArray = new Array(assetsToRender.length)
     const titles = new Array(assetsToRender.length)
 
     for (let i = 0; i < assetsToRender.length; i++) {
-        pathArray[i] = path.join(locaitons.sampleDir, assetsToRender[i])
+        pathArray[i] = path.join(locations.sampleDir, assetsToRender[i])
         titles[i] = assetsToRender[i].split(".")[0] // remove ext
     }
 
@@ -74,6 +74,6 @@ async function renderJsonSlice({
         bIntFiles[titles[i]] = bInt
     }
     let saveFile = constants.getJsonFilePath()
-    saveFile = path.join(locaitons.resizedDir, saveFile)
+    saveFile = path.join(locations.resizedDir, saveFile)
     await saveJSON({ obj: bIntFiles, saveFile, verbose, codex:constants.transportBigIntWrite })
 }

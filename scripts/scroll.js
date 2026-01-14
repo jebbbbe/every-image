@@ -8,7 +8,7 @@ import { log } from "console"
 const share = core.share
 const constants = share.constants
 const transportCodec = share.transportCodec
-const locaitons = core.locaitons
+const locations = core.locations
 
 export async function main({ verbose = true }) {
     verbose && console.log("")
@@ -18,18 +18,18 @@ export async function main({ verbose = true }) {
     // rendder all scroll files
     await core.renderFromCallback(renderScrollLists, { fileNames, verbose })
     // render file name manifest for client
-    await saveJSON({ obj: fileNames, saveFile: locaitons.manifestFile, codex: constants.transportBigIntWrite })
+    await saveJSON({ obj: fileNames, saveFile: locations.manifestFile, codex: constants.transportBigIntWrite })
     // render default positions for client
-    fs.copyFileSync(locaitons.defaultCopySrc, locaitons.defaultCopyDst)
-    verbose && console.log(`Copying: ${locaitons.defaultCopySrc}`)
-    verbose && console.log(`to:      ${locaitons.defaultCopyDst}`)
+    fs.copyFileSync(locations.defaultCopySrc, locations.defaultCopyDst)
+    verbose && console.log(`Copying: ${locations.defaultCopySrc}`)
+    verbose && console.log(`to:      ${locations.defaultCopyDst}`)
 }
 
 async function renderScrollLists({ bigIntArray = [], bijectionType, verbose = true, fileNames }) {
     // read json/resized slice
     let filename = constants.getJsonFilePath()
     fileNames.push(filename)
-    let currPath = path.join(locaitons.resizedDir, filename)
+    let currPath = path.join(locations.resizedDir, filename)
     const jsonText = fs.readFileSync(currPath, "utf8")
     //parse based on storage type
     const obj = JSON.parse(jsonText, constants.transportBigIntRead)
@@ -48,6 +48,6 @@ async function renderScrollLists({ bigIntArray = [], bijectionType, verbose = tr
             break
         }
     }
-    let savefile = path.join(locaitons.scrollDir, filename)
+    let savefile = path.join(locations.scrollDir, filename)
     await saveJSON({ obj: bigIntArray, saveFile: savefile, verbose, codex: constants.transportBigIntWrite })
 }
