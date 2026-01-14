@@ -34,6 +34,7 @@ export class ScrollCamera {
             // set from InfiniteScrollCarousel.jsx,
             this.onResetFn()
         }
+        this.getMaxScroll()
     }
     updateScroll(p = this.getScroll()) {
         this.scrollPercentage = p
