@@ -91,8 +91,8 @@ export class settingsManager {
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionType = bijectionOptions.none
-        this.bijectionFunction = bijections.none
+        this.bijectionType = bijectionOptions.custom
+        this.bijectionFunction
 
         // REMOTE
         const cdnURL = ""
@@ -106,8 +106,9 @@ export class settingsManager {
             // { w: 1, h: 1 },
             // { w: 2, h: 2 },
             // { w: 3, h: 3 },
-            // { w: 4, h: 4 },
+            { w: 4, h: 4 },
             { w: 32, h: 32 },
+            { w: 63, h: 63 },
             { w: 64, h: 64 },
 
             // //2:1

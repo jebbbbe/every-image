@@ -2,7 +2,7 @@ import * as stride from "./stride.js"
 import * as affine from "./randomAffine.js"
 import { calculateOnFeild } from "./bijectionBuilder.js"
 const state = {
-    pattern: [0, 2],
+    pattern: [0, 2, 0, 4], //[0, 2],
 }
 
 export function setInverleaveState(constants) {
@@ -53,7 +53,6 @@ export function interleave(x, { affineArgs, common, fn } = state) {
 export function inverseInterleave(y, { affineArgs, common, fn } = state) {
     //affine on color
     y = calculateOnFeild(y, common.pixel, fn.inverseAffinePixel)
-
     // affine on whole range
     y = affine.invertAffine(y, affineArgs)
     return y
