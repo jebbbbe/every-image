@@ -15,6 +15,7 @@ build
 
 tmp
 # Editor directories and files
+.env
 .idea
 .DS_Store
 *.suo

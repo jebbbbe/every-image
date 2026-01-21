@@ -15,5 +15,9 @@ export default defineConfig({
     build: {
         outDir: "./build", // Ensure the output is still in `dist`
         emptyOutDir: true,
+        target: "esnext",
+    },
+    esbuild: {
+        target: "esnext",
     },
 })

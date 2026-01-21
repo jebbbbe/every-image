@@ -25,6 +25,7 @@
         "eslint-plugin-react-refresh": "^0.4.19",
         "globals": "^16.0.0",
         "sharp": "^0.34.4",
-        "vite": "^6.3.5"
+        "vite": "^6.3.5",
+        "bucket-sync": "github:jebbbbe/bucket-sync#main"
     }
 }
