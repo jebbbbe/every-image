@@ -1,8 +1,9 @@
 import * as imageCodec from "./utils/imageCodec.js"
 import * as transportCodec from "./utils/transportCodec.js"
 import * as bijections from "./utils/bijection.js"
-
 import { updateParams, customBijection } from "./utils/bijections/customBijection.js"
+
+const assetBase = import.meta.env.VITE_ASSET_BASE || ""
 
 const b8 = {
     bits: 8, // number of bits per chunk
@@ -95,7 +96,7 @@ export class settingsManager {
         this.bijectionFunction
 
         // REMOTE
-        const cdnURL = ""
+        const cdnURL = assetBase
         this.imageBasePath = cdnURL + "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
         this.scrollBasePath = cdnURL + "/json/scroll/"
         this.imageSrcDir = ""
