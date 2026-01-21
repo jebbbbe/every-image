@@ -15,6 +15,7 @@ build
 
 tmp
 # Editor directories and files
+.env
 .idea
 .DS_Store
 *.suo
@@ -22,3 +23,13 @@ tmp
 *.njsproj
 *.sln
 *.sw?
+
+# Img
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+public/rendered
+public/samples
+public/json
