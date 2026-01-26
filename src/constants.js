@@ -3,7 +3,7 @@ import * as transportCodec from "./utils/transportCodec.js"
 import * as bijections from "./utils/bijection.js"
 import { updateParams, customBijection } from "./utils/bijections/customBijection.js"
 
-const assetBase = import.meta.env.VITE_ASSET_BASE || ""
+const assetBase = import.meta?.env?.VITE_ASSET_BASE || ""
 
 const b8 = {
     bits: 8, // number of bits per chunk
