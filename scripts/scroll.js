@@ -38,10 +38,9 @@ async function renderScrollLists({ bigIntArray = [], bijectionType, verbose = tr
     // merge into sort
     const mergeResult = mergeSort(bigIntArray, sorted)
     let savefile = path.join(locations.scrollDir, filename)
-    console.log(savefile)
-    console.log(mergeResult)
+    // console.log(savefile)
+    // console.log(mergeResult)
     await saveJSON({ obj: mergeResult, saveFile: savefile, verbose, codex: constants.transportBigIntWrite })
-    ighwigwiugirwug
 }
 
 function mergeSort(target, overwrite, fmt = 0) {

@@ -21,13 +21,13 @@ export async function main({ verbose = true, renderPreVis = false }) {
         pathArray[i] = path.join(locations.sampleDir, assetsToRender[i])
         titles[i] = assetsToRender[i].split(".")[0] // remove ext
     }
-    if (renderPreVis) setupPreVis(constants)
+    if (renderPreVis !== false) setupPreVis(constants, renderPreVis)
     await core.renderFromCallback(renderJsonSlice, {
         pathArray: pathArray,
         titles: titles,
         verbose: verbose,
     })
-    if (renderPreVis) unSetPreVis(constants)
+    if (renderPreVis !== false) unSetPreVis(constants, renderPreVis)
 }
 
 async function pathToUintArray(filePath, width, height, fit = "cover") {
@@ -79,7 +79,7 @@ async function renderJsonSlice({
 }
 
 // add additional targets for previz of image samples
-const extraTargets = {
+const defaultExtraTargets = {
     renderManifest: [
         // //1:1
         { w: 128, h: 128 },
@@ -101,12 +101,14 @@ const extraTargets = {
     renderFormats: [], //[ 'r', 'rgb' ]
     renderBijecitons: [], //[ 'none', 'reverse', 'custom' ]
 }
-function setupPreVis(constants) {
+function setupPreVis(constants, extraTargets) {
+    if (typeof extraTargets !== "object") extraTargets = defaultExtraTargets
     constants.renderManifest = constants.renderManifest.concat(extraTargets.renderManifest)
     constants.renderFormats = constants.renderFormats.concat(extraTargets.renderFormats)
     constants.renderBijecitons = constants.renderBijecitons.concat(extraTargets.renderBijecitons)
 }
-function unSetPreVis(constants) {
+function unSetPreVis(constants, extraTargets) {
+    if (typeof extraTargets !== "object") extraTargets = defaultExtraTargets
     constants.renderManifest = constants.renderManifest.filter((el) => !extraTargets.renderManifest.includes(el))
     constants.renderFormats = constants.renderFormats.filter((el) => !extraTargets.renderFormats.includes(el))
     constants.renderBijecitons = constants.renderBijecitons.filter((el) => !extraTargets.renderBijecitons.includes(el))
