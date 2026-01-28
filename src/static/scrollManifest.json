@@ -1,26 +1,3 @@
 [
-  "none_r_4_4.json",
-  "none_r_32_32.json",
-  "none_r_63_63.json",
-  "none_r_64_64.json",
-  "none_rgb_4_4.json",
-  "none_rgb_32_32.json",
-  "none_rgb_63_63.json",
-  "none_rgb_64_64.json",
-  "reverse_r_4_4.json",
-  "reverse_r_32_32.json",
-  "reverse_r_63_63.json",
-  "reverse_r_64_64.json",
-  "reverse_rgb_4_4.json",
-  "reverse_rgb_32_32.json",
-  "reverse_rgb_63_63.json",
-  "reverse_rgb_64_64.json",
-  "custom_r_4_4.json",
-  "custom_r_32_32.json",
-  "custom_r_63_63.json",
-  "custom_r_64_64.json",
-  "custom_rgb_4_4.json",
-  "custom_rgb_32_32.json",
-  "custom_rgb_63_63.json",
-  "custom_rgb_64_64.json"
+  "none_r_4_4.json"
 ]
