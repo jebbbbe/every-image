@@ -5,7 +5,7 @@ import { main as render } from "../render.js"
 
 // update order:
 // update json of generated images
-await imageToBigInt({ verbose: true })
+await imageToBigInt({ verbose: true, renderPreVis: false })
 //  update scroll arrays
 await imageToScrollPos({ verbose: true })
 //  update render out srcs
