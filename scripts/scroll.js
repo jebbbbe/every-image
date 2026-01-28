@@ -33,21 +33,44 @@ async function renderScrollLists({ bigIntArray = [], bijectionType, verbose = tr
     const jsonText = fs.readFileSync(currPath, "utf8")
     //parse based on storage type
     const obj = JSON.parse(jsonText, constants.transportBigIntRead)
-    // validate keys
-    // tbd...
     // sort values
     const sorted = Object.values(obj).sort()
-    // determine addition order
-    // bigIntArray[0] = sorted[sIdx++] // test
-    let sIdx = 0
-    for (let i = 1; i < bigIntArray.length; i++) {
-        if (bigIntArray[i] > sorted[sIdx]) {
-            bigIntArray[i - 1] = sorted[sIdx++]
+    // merge into sort
+    const mergeResult = mergeSort(bigIntArray, sorted)
+    let savefile = path.join(locations.scrollDir, filename)
+    console.log(savefile)
+    console.log(mergeResult)
+    await saveJSON({ obj: mergeResult, saveFile: savefile, verbose, codex: constants.transportBigIntWrite })
+    ighwigwiugirwug
+}
+
+function mergeSort(target, overwrite, fmt = 0) {
+    // 0<=target[i]<=n
+    // 0<overwrite[i]<n
+    // target[0] = 0n
+    // target[-1] = n
+    /* 
+      wont inclued 0 or n in overwrite as we will always default to them being start/end of target.
+      script wont overwrite target[0] or target[-1]
+    */
+    if (overwrite[0] === 0n) {
+        overwrite.shift()
+        // not worried about overwrite[-1] case as we wont reach in algo
+    }
+
+    let idx = 0
+    let objMap = {}
+    for (let i = 1; i < target.length; i++) {
+        if (target[i] > overwrite[idx]) {
+            objMap[i - 1] = overwrite[idx]
+            target[i - 1] = overwrite[idx++]
         }
-        if (sIdx > sorted.length) {
+        if (idx > overwrite.length) {
             break
         }
     }
-    let savefile = path.join(locations.scrollDir, filename)
-    await saveJSON({ obj: bigIntArray, saveFile: savefile, verbose, codex: constants.transportBigIntWrite })
+    if (fmt === 0) {
+        return target
+    }
+    return objMap
 }
