@@ -10,7 +10,7 @@ const constants = share.constants
 const locations = core.locations
 const bijections = share.bijections
 
-export async function main({ verbose = true, renderPreVis = false }) {
+export async function main({ verbose = true, renderPreVis = false, exportDir = locations.resizedDir }) {
     verbose && console.log("")
     verbose && console.log("Converting custom images to json")
     constants.useCustomScrollImages = false // turn off
@@ -26,6 +26,7 @@ export async function main({ verbose = true, renderPreVis = false }) {
         pathArray: pathArray,
         titles: titles,
         verbose: verbose,
+        exportDir,
     })
     if (renderPreVis !== false) unSetPreVis(constants, renderPreVis)
 }
@@ -57,6 +58,7 @@ async function renderJsonSlice({
     bijectionType,
     verbose = true,
     renderTest = false,
+    exportDir = locations.resizedDir,
 }) {
     let bIntFiles = {}
     let bijInv = bijections.inverseMap.get(bijectionType)
@@ -74,7 +76,7 @@ async function renderJsonSlice({
         bIntFiles[titles[i]] = bInt
     }
     let saveFile = constants.getJsonFilePath()
-    saveFile = path.join(locations.resizedDir, saveFile)
+    saveFile = path.join(exportDir, saveFile)
     await saveJSON({ obj: bIntFiles, saveFile, verbose, codex: constants.transportBigIntWrite })
 }
 
@@ -82,6 +84,8 @@ async function renderJsonSlice({
 const defaultExtraTargets = {
     renderManifest: [
         // //1:1
+        { w: 8, h: 8 },
+        { w: 12, h: 12 },
         { w: 128, h: 128 },
         { w: 256, h: 256 },
         { w: 512, h: 512 },
@@ -98,18 +102,17 @@ const defaultExtraTargets = {
         // //1:2
         // { w: 16, h: 32 },
     ],
-    renderFormats: [], //[ 'r', 'rgb' ]
-    renderBijecitons: [], //[ 'none', 'reverse', 'custom' ]
+    renderFormats: ["rgb"], //[ 'r', 'rgb' ]
+    renderBijecitons: ["none"], //[ 'none', 'reverse', 'custom' ]
 }
 function setupPreVis(constants, extraTargets) {
-    if (typeof extraTargets !== "object") extraTargets = defaultExtraTargets
-    constants.renderManifest = constants.renderManifest.concat(extraTargets.renderManifest)
-    constants.renderFormats = constants.renderFormats.concat(extraTargets.renderFormats)
-    constants.renderBijecitons = constants.renderBijecitons.concat(extraTargets.renderBijecitons)
+    if (typeof extraTargets !== "object") {
+        extraTargets = defaultExtraTargets
+    }
+    ;[constants.renderManifest, extraTargets.renderManifest] = [extraTargets.renderManifest, constants.renderManifest]
+    ;[constants.renderFormats, extraTargets.renderFormats] = [extraTargets.renderFormats, constants.renderFormats]
+    ;[constants.renderBijecitons, extraTargets.renderBijecitons] = [extraTargets.renderBijecitons, constants.renderManifest]
 }
 function unSetPreVis(constants, extraTargets) {
-    if (typeof extraTargets !== "object") extraTargets = defaultExtraTargets
-    constants.renderManifest = constants.renderManifest.filter((el) => !extraTargets.renderManifest.includes(el))
-    constants.renderFormats = constants.renderFormats.filter((el) => !extraTargets.renderFormats.includes(el))
-    constants.renderBijecitons = constants.renderBijecitons.filter((el) => !extraTargets.renderBijecitons.includes(el))
+    setupPreVis(constants, extraTargets)
 }
