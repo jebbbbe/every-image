@@ -19,14 +19,15 @@ const date = getYYMMDD()
 const exportTargets = {
     renderManifest: [
         // //1:1
-        { w: 3, h: 3 },
-        { w: 4, h: 4 },
-        { w: 15, h: 15 },
-        { w: 16, h: 16 },
+        // { w: 3, h: 3 },
+        // { w: 4, h: 4 },
+        // { w: 15, h: 15 },
+        // { w: 16, h: 16 },
         { w: 31, h: 31 },
         { w: 32, h: 32 },
         { w: 63, h: 63 },
         { w: 64, h: 64 },
+        /*
         { w: 127, h: 127 },
         { w: 128, h: 128 },
         { w: 255, h: 255 },
@@ -47,6 +48,7 @@ const exportTargets = {
         { w: 18, h: 32 },
         // //1:2
         { w: 16, h: 32 },
+         */
     ],
     renderFormats: ["rgb"], // ["r", "rgb"]
     renderBijecitons: ["custom"], //[ 'none', 'reverse', 'custom' ]

@@ -47,11 +47,13 @@ export function interleave(x, { affineArgs, common, fn } = state) {
     // affine on whole range
     x = affine.affine(x, affineArgs)
     //affine on color
+    // fn.affinePixel = affine.randomAffine24BitRed
     x = calculateOnFeild(x, common.pixel, fn.affinePixel)
     return x
 }
 export function inverseInterleave(y, { affineArgs, common, fn } = state) {
     //affine on color
+    // fn.affinePixel = affine.invertAffine24BitRed
     y = calculateOnFeild(y, common.pixel, fn.inverseAffinePixel)
     // affine on whole range
     y = affine.invertAffine(y, affineArgs)
