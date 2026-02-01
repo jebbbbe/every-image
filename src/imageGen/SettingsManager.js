@@ -46,6 +46,7 @@ export class SettingsManager {
 
         // REMOTE
         const cdnURL = assetBase
+        this.isDev = cdnURL === "" 
         this.imageBasePath = cdnURL + "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
         this.scrollBasePath = cdnURL + "/json/scroll/"
         this.imageSrcDir = ""

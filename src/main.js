@@ -14,16 +14,30 @@ bijections.setConstantRef(constants)
 // SelectedImagesManager
 const selectedImages = new SelectedImagesManager(constants)
 await selectedImages.genBigInts() // dont do in node ctx
-
 const camera = new ScrollCamera(constants) // require refs...
 const cache = new CacheManager(constants.maxEntries)
-
 const queue = new ImageTaskQueue({
     maxConcurrency: constants.maxConcurrency,
     cacheManager: cache,
 })
-
 const imageGenerator = new ImageGenerator(constants)
+
+window.stuff = {
+    constants: constants,
+    cache: cache,
+    queue: queue,
+    camera: camera,
+    selectedImages: selectedImages,
+}
+
+if (constants.isDev) {
+    console.log(stuff)
+    console.log(constants)
+    console.log(cache)
+    console.log(queue)
+    console.log(camera)
+    console.log(selectedImages)
+}
 
 export { constants, selectedImages, camera, cache, queue, imageGenerator }
 
