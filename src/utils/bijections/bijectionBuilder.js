@@ -1,4 +1,4 @@
-import * as A from "./randomAffine.js"
+import * as affine from "./affineRandom.js"
 import { intToGrey, greyToInt } from "./packedGrey.js"
 import { getStrideFromChannel, getStrideCount } from "./stride.js"
 const params = {
@@ -6,8 +6,8 @@ const params = {
     greyFn: () => {},
     greyInvFn: () => {},
     bijSearch: {},
-    bijFn: A.randomAffine8Bit,
-    bijInvFn: A.invertRandomAffine8Bit,
+    bijFn: affine.randomAffine8Bit,
+    bijInvFn: affine.invertRandomAffine8Bit,
 }
 export function updateParams(constants) {
     const imageInfo = { bitWidth: BigInt(constants.absoluteMaxBitLength) }
@@ -28,17 +28,17 @@ export function updateParams(constants) {
     bijSearch.count = getStrideCount(bijSearch, imageInfo)
 
     if (cnt === 1) {
-        params.bijFn = A.randomAffine8Bit
-        params.bijInvFn = A.invertRandomAffine8Bit
+        params.bijFn = affine.randomAffine8Bit
+        params.bijInvFn = affine.invertRandomAffine8Bit
     } else if (cnt === 2) {
-        params.bijFn = A.randomAffine16Bit
-        params.bijInvFn = A.invertRandomAffine16Bit
+        params.bijFn = affine.randomAffine16Bit
+        params.bijInvFn = affine.invertRandomAffine16Bit
     } else if (cnt === 3) {
-        params.bijFn = A.randomAffine24Bit
-        params.bijInvFn = A.invertRandomAffine24Bit
+        params.bijFn = affine.randomAffine24Bit
+        params.bijInvFn = affine.invertRandomAffine24Bit
     } else if (cnt === 4) {
-        params.bijFn = A.randomAffine32Bit
-        params.bijInvFn = A.invertRandomAffine32Bit
+        params.bijFn = affine.randomAffine32Bit
+        params.bijInvFn = affine.invertRandomAffine32Bit
     }
     params.greySearch = greySearch
     params.greyRun = greyRun
@@ -75,5 +75,3 @@ export function calculateOnFeild(hexBigInt, params, calc) {
     }
     return result
 }
-
-

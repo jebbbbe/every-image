@@ -1,7 +1,6 @@
 import * as imageCodec from "../utils/imageCodec.js"
 import * as transportCodec from "../utils/transportCodec.js"
-import * as bijections from "../utils/bijection.js"
-import { updateParams, customBijection } from "../utils/bijections/customBijection.js"
+import * as bijections from "../utils/bijections/main.js"
 import { formatData, channelFormats, fileTypes, bijectionOptions } from "./options.js"
 
 const assetBase = import.meta?.env?.VITE_ASSET_BASE || ""
@@ -43,10 +42,11 @@ export class SettingsManager {
 
         this.bijectionType = bijectionOptions.custom
         this.bijectionFunction
+        this.bijectionCallback = undefined
 
         // REMOTE
         const cdnURL = assetBase
-        this.isDev = cdnURL === "" 
+        this.isDev = cdnURL === ""
         this.imageBasePath = cdnURL + "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
         this.scrollBasePath = cdnURL + "/json/scroll/"
         this.imageSrcDir = ""
@@ -92,7 +92,9 @@ export class SettingsManager {
         this.setImageSrcDir()
         this.updateBijection()
         //external
-        updateParams(this)
+        if (this.bijectionCallback) {
+            this.bijectionCallback()
+        }
     }
     updateImageDimentions(width = this.imageWidth, height = this.imageHeight) {
         this.imageWidth = width
@@ -184,29 +186,38 @@ export class SettingsManager {
         this.setBijection()
     }
     setBijection() {
+        this.bijectionCallback = undefined
         switch (this.bijectionType) {
             case bijectionOptions.none:
+                this.bijectionCallback = () => bijections.setConstantRef(this)
                 this.bijectionFunction = bijections.none
                 break
             case bijectionOptions.reverse:
+                this.bijectionCallback = () => bijections.setConstantRef(this)
                 this.bijectionFunction = bijections.reverse
                 break
             case bijectionOptions.randomAffine:
-                this.bijectionFunction = bijections.randomAffine
+                this.bijectionCallback = () => bijections.setConstantRef(this)
+                this.bijectionFunction = bijections.randomAffineImage
                 break
             case bijectionOptions.randomChunkAffine:
+                this.bijectionCallback = () => bijections.setConstantRef(this)
                 this.bijectionFunction = bijections.randomChunkAffine
                 break
             case bijectionOptions.rotateLeftByPixel:
+                this.bijectionCallback = () => bijections.setConstantRef(this)
                 this.bijectionFunction = bijections.rotateLeftByPixel
                 break
             case bijectionOptions.rotateRightByPixel:
+                this.bijectionCallback = () => bijections.setConstantRef(this)
                 this.bijectionFunction = bijections.rotateRightByPixel
                 break
             case bijectionOptions.custom:
-                this.bijectionFunction = customBijection
+                this.bijectionCallback = () => bijections.updateParams(this)
+                this.bijectionFunction = bijections.customBijection
                 break
             default:
+                this.bijectionCallback = () => bijections.setConstantRef(this)
                 this.bijectionFunction = bijections.none
         }
     }

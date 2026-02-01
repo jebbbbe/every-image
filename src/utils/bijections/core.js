@@ -1,20 +1,7 @@
-import { updateParams, customBijection, customInversion } from "./bijections/customBijection.js"
 let constants
 export function setConstantRef(c) {
     constants = c
 }
-
-export const inverseMap = new Map([
-    ["none", none], // reversable by default
-    ["reverse", reverse], // reversable by default
-    // ["rotateLeft", rotateRight],
-    // ["rotateRight", rotateLeft],
-    ["rotateLeftByPixel", rotateRightByPixel],
-    ["rotateRightByPixel", rotateLeftByPixel],
-
-    ["custom", customInversion],
-    // ["customInversion", customBijection],
-])
 
 /**
  * Identity bijection — returns the input unchanged.
@@ -34,23 +21,6 @@ export function none(x) {
  */
 export function reverse(x) {
     return constants.absoluteMax - x
-}
-
-/**
- * Affine Permutation — pseudo random mapping between 0 and absoluteMax.
- *
- * @param {bigint} x - Input value.
- * @param {bigint} a - Slope.
- * @param {bigint} b - Y intercept.
- * @param {bigint} n - absoluteMax.
- * @returns {bigint} The reversed value.
- */
-export function randomAffine(x = 0n, a = constants.absoluteMax / 256n - 1n, b = constants.absoluteMax / 256n, n = constants.absoluteMax) {
-    return (a * x + b) % n
-}
-
-export function InvertRandomAffine(x = 0n, a = constants.absoluteMax / 256n - 1n, b = constants.absoluteMax / 256n, n = constants.absoluteMax) {
-    return (a * x + b) % n
 }
 
 export function randomChunkAffine(

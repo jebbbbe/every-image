@@ -1,5 +1,3 @@
-import * as imageCodec from "./utils/imageCodec.js"
-import * as bijections from "./utils/bijection.js"
 import { SettingsManager } from "./imageGen/SettingsManager.js"
 import { SelectedImagesManager } from "./imageGen/SelectedImagesManager.js"
 import { ImageGenerator } from "./imageGen/ImageGenerator.js"
@@ -9,7 +7,6 @@ import ImageTaskQueue from "./imageGen/ImageTaskQueue.js"
 
 //settingsManager
 const constants = new SettingsManager()
-bijections.setConstantRef(constants)
 
 // SelectedImagesManager
 const selectedImages = new SelectedImagesManager(constants)

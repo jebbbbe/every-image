@@ -1,5 +1,5 @@
 import * as stride from "./stride.js"
-import * as affine from "./randomAffine.js"
+import * as affine from "./affineRandom.js"
 import { calculateOnFeild } from "./bijectionBuilder.js"
 const state = {
     pattern: [0, 2], //[0, 2], [0, 2, 0, 4],
@@ -86,10 +86,7 @@ function makeGoodA(arr = [0, 2], pix, img) {
     const n = Number(img.bitWidth) / 4
     substr = substr.padStart(n, substr)
     let a = BigInt("0x" + substr)
-    if (a % 2n === 0n) {
-        console.error("notOdd")
-        a++
-    }
+    a |= 1n; // force odd number
     return a
 }
 
