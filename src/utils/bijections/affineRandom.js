@@ -15,10 +15,10 @@ export const randomAffine8Bit = (x) => affine(x, affine8)
 export const randomAffine16Bit = (x) => affine(x, affine16)
 export const randomAffine24Bit = (x) => affine(x, affine24)
 export const randomAffine32Bit = (x) => affine(x, affine32)
-export const invertRandomAffine8Bit = (y) => invertAffine(y, affine8)
-export const invertRandomAffine16Bit = (y) => invertAffine(y, affine16)
-export const invertRandomAffine24Bit = (y) => invertAffine(y, affine24)
-export const invertRandomAffine32Bit = (y) => invertAffine(y, affine32)
+export const invertAffine8Bit = (y) => invertAffine(y, affine8)
+export const invertAffine16Bit = (y) => invertAffine(y, affine16)
+export const invertAffine24Bit = (y) => invertAffine(y, affine24)
+export const invertAffine32Bit = (y) => invertAffine(y, affine32)
 
 //used to get invA
 export function modInv({ a, n }) {

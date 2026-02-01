@@ -22,22 +22,22 @@ export function setInverleaveState(constants) {
     if (cpp === 1n) {
         fn = {
             affinePixel: affine.randomAffine8Bit,
-            inverseAffinePixel: affine.invertRandomAffine8Bit,
+            inverseAffinePixel: affine.invertAffine8Bit,
         }
     } else if (cpp === 2n) {
         fn = {
             affinePixel: affine.randomAffine16Bit,
-            inverseAffinePixel: affine.invertRandomAffine16Bit,
+            inverseAffinePixel: affine.invertAffine16Bit,
         }
     } else if (cpp === 3n) {
         fn = {
             affinePixel: affine.randomAffine24Bit,
-            inverseAffinePixel: affine.invertRandomAffine24Bit,
+            inverseAffinePixel: affine.invertAffine24Bit,
         }
     } else if (cpp === 4n) {
         fn = {
             affinePixel: affine.randomAffine24Bit,
-            inverseAffinePixel: affine.invertRandomAffine24Bit,
+            inverseAffinePixel: affine.invertAffine24Bit,
         }
     }
     state.fn = fn

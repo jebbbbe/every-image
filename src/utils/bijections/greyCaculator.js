@@ -129,7 +129,7 @@ b y int
 function randomAffine(x, a, b, n) {
     return (a * x + b) % n
 }
-function InvertRandomAffine(x, a, b, n) {
+function invertAffine(x, a, b, n) {
     return (a * x + b) % n
     y = (a * x + b) % n
 }

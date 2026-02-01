@@ -7,7 +7,7 @@ const params = {
     greyInvFn: () => {},
     bijSearch: {},
     bijFn: affine.randomAffine8Bit,
-    bijInvFn: affine.invertRandomAffine8Bit,
+    bijInvFn: affine.invertAffine8Bit,
 }
 export function updateParams(constants) {
     const imageInfo = { bitWidth: BigInt(constants.absoluteMaxBitLength) }
@@ -29,16 +29,16 @@ export function updateParams(constants) {
 
     if (cnt === 1) {
         params.bijFn = affine.randomAffine8Bit
-        params.bijInvFn = affine.invertRandomAffine8Bit
+        params.bijInvFn = affine.invertAffine8Bit
     } else if (cnt === 2) {
         params.bijFn = affine.randomAffine16Bit
-        params.bijInvFn = affine.invertRandomAffine16Bit
+        params.bijInvFn = affine.invertAffine16Bit
     } else if (cnt === 3) {
         params.bijFn = affine.randomAffine24Bit
-        params.bijInvFn = affine.invertRandomAffine24Bit
+        params.bijInvFn = affine.invertAffine24Bit
     } else if (cnt === 4) {
         params.bijFn = affine.randomAffine32Bit
-        params.bijInvFn = affine.invertRandomAffine32Bit
+        params.bijInvFn = affine.invertAffine32Bit
     }
     params.greySearch = greySearch
     params.greyRun = greyRun
