@@ -1,10 +1,10 @@
 import { shim } from "../scripts/shim.js"
-import { settingsManager } from "../src/constants.js"
+import { SettingsManager } from "../src/imageGen/settingsManager.js"
 import * as stride from "../src/utils/bijections/stride.js"
 import { Logger } from "./Logger.js"
 main()
 function main() {
-    const constants = new settingsManager()
+    const constants = new SettingsManager()
     console.log(constants)
     let common = stride.getCommonStrides(constants)
     // console.log(common)

@@ -14,7 +14,7 @@ import NavButton from "./buttons/NavButton"
 import SettingSlider from "./sliders/SettingSlider.jsx"
 import SettingsInputSlider from "./sliders/SettingsInputSlider.jsx"
 import { constants, selectedImages, camera, cache, queue, initCache } from "../../main"
-import { bijectionOptions } from "../../constants.js"
+import { bijectionOptions } from "../../imageGen/options.js"
 // import { selectedImages } from "../../imageGen/selectedImages.js"
 
 function Navigation() {

@@ -1,14 +1,14 @@
 import * as imageCodec from "./utils/imageCodec.js"
 import * as bijections from "./utils/bijection.js"
-import { settingsManager } from "./constants.js"
+import { SettingsManager } from "./imageGen/settingsManager.js"
 import { SelectedImagesManager } from "./imageGen/selectedImages.js"
 import { ImageGenerator } from "./imageGen/imageGenerator.js"
-import { ScrollCamera } from "./camera.js"
+import { ScrollCamera } from "./imageGen/camera.js"
 import CacheManager from "./imageGen/CacheManager.js"
 import ImageTaskQueue from "./imageGen/ImageTaskQueue.js"
 
 //settingsManager
-const constants = new settingsManager()
+const constants = new SettingsManager()
 bijections.setConstantRef(constants)
 
 // SelectedImagesManager

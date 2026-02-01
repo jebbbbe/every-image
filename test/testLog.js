@@ -1,5 +1,4 @@
 import { shim } from "../scripts/shim.js"
-import { settingsManager } from "../src/constants.js"
 import * as stride from "../src/utils/bijections/stride.js"
 import { Logger } from "./Logger.js"
 

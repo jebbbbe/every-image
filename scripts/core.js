@@ -2,16 +2,16 @@ import * as fs from "fs"
 import * as path from "path"
 import { fileURLToPath } from "url"
 import { shim } from "./shim.js"
-import { bijectionOptions, fileTypes, channelFormats } from "../src/constants.js"
+import { bijectionOptions, fileTypes, channelFormats } from "../src/imageGen/options.js"
 import * as imageCodec from "../src/utils/imageCodec.js"
 import * as transportCodec from "../src/utils/transportCodec.js"
 import * as bijections from "../src/utils/bijection.js"
-import { settingsManager } from "../src/constants.js"
+import { SettingsManager } from "../src/imageGen/settingsManager.js"
 import { SelectedImagesManager } from "../src/imageGen/selectedImages.js"
 import { ImageGenerator } from "../src/imageGen/imageGenerator.js"
 
 //constants init
-const constants = new settingsManager()
+const constants = new SettingsManager()
 bijections.setConstantRef(constants)
 
 // paths
