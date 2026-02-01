@@ -22,7 +22,7 @@
 // do we need to even worry about removal?
 // maybe jsut have a seperate map before enqueueing new iamges for generation?
 
-export default class CacheManager {
+export class CacheManager {
     /**
      * @param {number} maxEntries - maximum number of images to cache
      */

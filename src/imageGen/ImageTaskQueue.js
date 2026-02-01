@@ -3,7 +3,7 @@ const verbose = false
  * Concurrency-limited queue for generating and caching Blob URLs.
  * primary and secondary queue for snappy interaction
  */
-export default class ImageTaskQueue {
+export class ImageTaskQueue {
     /**
      * @param {object} options
      * @param {number} options.maxConcurrency
