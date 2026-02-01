@@ -14,20 +14,22 @@ const unSetPreVis = core.unSetPreVis
 
 const displayWidth = 512 //512 // default upscale value
 const renderPerSample = 10 // 10 due to miros default grid wrap
-const date = getMMDDYY()
+const date = getYYMMDD()
 
 const exportTargets = {
     renderManifest: [
         // //1:1
-        { w: 15, h: 15 },
-        { w: 16, h: 16 },
-        { w: 31, h: 31 },
-        { w: 32, h: 32 },
-        { w: 63, h: 63 },
-        { w: 64, h: 64 },
-        { w: 127, h: 127 },
-        { w: 128, h: 128 },
-        // { w: 256, h: 256 },
+        // { w: 15, h: 15 },
+        // { w: 16, h: 16 },
+        // { w: 31, h: 31 },
+        // { w: 32, h: 32 },
+        // { w: 63, h: 63 },
+        // { w: 64, h: 64 },
+        // { w: 127, h: 127 },
+        // { w: 128, h: 128 },
+        // { w: 255, h: 255 },
+        { w: 256, h: 256 },
+        // { w: 511, h: 511 },
         // { w: 512, h: 512 },
         // //2:1
         // { w: 32, h: 16 },
@@ -56,29 +58,22 @@ const exportDaily = path.join(locations.previs, `/${date}`)
 const exportJson = path.join(locations.previs, `/${date}/json`)
 fs.mkdirSync(exportJson, { recursive: true })
 
-// run render on resized
-await imageToBigInt({ verbose: true, exportDir: exportJson, renderPreVis: noneOnly })
+await main({})
+async function main({ verbose = true, oneLine = true }) {
+    // run render on resized to get json representation of normal images
 
-// upscale for web presentation and save with png format
-await main()
-async function main() {
+    await imageToBigInt({ verbose, exportDir: exportJson, renderPreVis: noneOnly })
+    // change constants to match render target and bulk export
+    verbose && console.log("setting up render...")
     setupPreVis(constants, exportTargets)
-    await core.renderFromCallback(wireFrame, {})
+    await core.renderFromCallback(stub, { verbose, oneLine })
     unSetPreVis(constants, exportTargets)
 }
 
-// await wireFrame()
-async function wireFrame() {
-    // constants.imageWidth = 64
-    // constants.imageHeight = 64
-    // constants.channelFormat = "rgb"
-    // constants.bijectionType = "custom" // none reverse rotateLeftByPixel custom
-    // constants.updateSettings()
-    console.log(constants.absoluteMax.toString(16).length)
-
+async function stub({ verbose, oneLine }) {
     // parse obj to big int
-    let baseFilename = constants.getJsonFilePath("") //"none_rgb_64_64.json"
-    let filename = constants.getJsonFilePath() //"none_rgb_64_64.json"
+    let baseFilename = constants.getJsonFilePath("")
+    let filename = constants.getJsonFilePath()
     // bijection must be none for file read here
     const parts = filename.split("_")
     parts[0] = "none"
@@ -90,11 +85,18 @@ async function wireFrame() {
     for (let i = 0; i < keys.length; i++) {
         const key = keys[i]
         const test = images[key]
-        await renderSample({ bigInt: test, imageTitle: `${baseFilename}_${key}`, width: 64, height: 64, oneLine: true })
+        await renderSample({
+            bigInt: test,
+            imageTitle: `${baseFilename}_${key}`,
+            width: constants.imageWidth,
+            height: constants.imageHeight,
+            verbose,
+            oneLine,
+        })
     }
 }
 
-async function renderSample({ bigInt, imageTitle, width, height, _displayWidth = displayWidth, oneLine = true }) {
+async function renderSample({ bigInt, imageTitle, width, height, _displayWidth = displayWidth, verbose = true, oneLine = true }) {
     const upscaleWidth = _displayWidth
     const upscaleHeight = Math.floor((_displayWidth / width) * height)
     const bij = constants.bijectionFunction
@@ -112,7 +114,7 @@ async function renderSample({ bigInt, imageTitle, width, height, _displayWidth =
             fileType: fileTypes.upscaledPng, // upscale
             upscaleWidth,
             upscaleHeight,
-            verbose: true,
+            verbose,
             oneLine,
         })
     }
@@ -121,9 +123,9 @@ async function renderSample({ bigInt, imageTitle, width, height, _displayWidth =
     }
 }
 
-function getMMDDYY(date = new Date()) {
+function getYYMMDD(date = new Date()) {
     const mm = String(date.getMonth() + 1).padStart(2, "0")
     const dd = String(date.getDate()).padStart(2, "0")
     const yy = String(date.getFullYear()).slice(-2)
-    return `${mm}${dd}${yy}`
+    return `${yy}${mm}${dd}`
 }
