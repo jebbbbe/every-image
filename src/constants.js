@@ -190,8 +190,8 @@ export class settingsManager {
         }
         return `${prefix}${this.imagePathSegment}/${idx}_${offset}.${ext}`
     }
-    getJsonFilePath(ext = "json") {
-        return this.imagePathSegment.replaceAll("/", "_") + "." + ext
+    getJsonFilePath(ext = ".json") {
+        return this.imagePathSegment.replaceAll("/", "_") + ext
     }
     //internal
     caculateAbsoluteMax() {

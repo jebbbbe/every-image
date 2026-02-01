@@ -9,6 +9,8 @@ const constants = share.constants
 const imageGenerator = share.imageGenerator
 const bijections = share.bijections
 const locations = core.locations
+const setupPreVis = core.setupPreVis
+const unSetPreVis = core.unSetPreVis
 
 const displayWidth = 512 //512 // default upscale value
 const renderPerSample = 10 // 10 due to miros default grid wrap
@@ -17,8 +19,14 @@ const date = getMMDDYY()
 const exportTargets = {
     renderManifest: [
         // //1:1
+        { w: 15, h: 15 },
+        { w: 16, h: 16 },
+        { w: 31, h: 31 },
+        { w: 32, h: 32 },
+        { w: 63, h: 63 },
         { w: 64, h: 64 },
-        // { w: 128, h: 128 },
+        { w: 127, h: 127 },
+        { w: 128, h: 128 },
         // { w: 256, h: 256 },
         // { w: 512, h: 512 },
         // //2:1
@@ -34,7 +42,7 @@ const exportTargets = {
         // //1:2
         // { w: 16, h: 32 },
     ],
-    renderFormats: ["rgb"],
+    renderFormats: ["rgb"], // ["r", "rgb"]
     renderBijecitons: ["custom"], //[ 'none', 'reverse', 'custom' ]
 }
 
@@ -49,28 +57,40 @@ const exportJson = path.join(locations.previs, `/${date}/json`)
 fs.mkdirSync(exportJson, { recursive: true })
 
 // run render on resized
-await imageToBigInt({ verbose: true, exportDir:exportJson, renderPreVis: noneOnly })
+await imageToBigInt({ verbose: true, exportDir: exportJson, renderPreVis: noneOnly })
 
 // upscale for web presentation and save with png format
+await main()
+async function main() {
+    setupPreVis(constants, exportTargets)
+    await core.renderFromCallback(wireFrame, {})
+    unSetPreVis(constants, exportTargets)
+}
 
-await wireFrame()
+// await wireFrame()
 async function wireFrame() {
+    // constants.imageWidth = 64
+    // constants.imageHeight = 64
+    // constants.channelFormat = "rgb"
+    // constants.bijectionType = "custom" // none reverse rotateLeftByPixel custom
+    // constants.updateSettings()
+    console.log(constants.absoluteMax.toString(16).length)
+
     // parse obj to big int
-    const filename = "none_rgb_64_64.json"
-    let currPath = path.join(exportJson, filename)
+    let baseFilename = constants.getJsonFilePath("") //"none_rgb_64_64.json"
+    let filename = constants.getJsonFilePath() //"none_rgb_64_64.json"
+    // bijection must be none for file read here
+    const parts = filename.split("_")
+    parts[0] = "none"
+    filename = parts.join("_")
+    const currPath = path.join(exportJson, filename)
     const jsonText = fs.readFileSync(currPath, "utf8")
     const images = JSON.parse(jsonText, constants.transportBigIntRead)
     const keys = Object.keys(images)
-
-    constants.imageWidth = 64
-    constants.imageHeight = 64
-    constants.channelFormat = "rgb"
-    constants.bijectionType = "custom" // none reverse rotateLeftByPixel custom
-    constants.updateSettings()
     for (let i = 0; i < keys.length; i++) {
         const key = keys[i]
         const test = images[key]
-        await renderSample({ bigInt: test, imageTitle: key, width: 64, height: 64, oneLine: true })
+        await renderSample({ bigInt: test, imageTitle: `${baseFilename}_${key}`, width: 64, height: 64, oneLine: true })
     }
 }
 
@@ -83,14 +103,6 @@ async function renderSample({ bigInt, imageTitle, width, height, _displayWidth =
     for (let i = 0; i < renderPerSample; i++) {
         const bInt2Render = inved + BigInt(i)
         const pixeldata = imageGenerator.bigIntToImageData(bInt2Render, width, height) // biject is called in here
-        // const saveFile = constants.createImageFilePath({
-        //     prefix: locations.previs,
-        //     idx: 0,
-        //     offset: i,
-        //     ext: fileTypes.png, // force for miro upload
-        // })
-        // console.log(saveFile)
-        // const saveFile = `${locations.previs}/${imageTitle}-${i}.${fileTypes.png}`
         const saveFile = `${exportDaily}/${imageTitle}-${i}.${fileTypes.png}`
         await saveUIntArray({
             width,

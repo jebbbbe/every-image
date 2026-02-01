@@ -9,6 +9,8 @@ const share = core.share
 const constants = share.constants
 const locations = core.locations
 const bijections = share.bijections
+const setupPreVis = core.setupPreVis
+const unSetPreVis = core.unSetPreVis
 
 export async function main({ verbose = true, renderPreVis = false, exportDir = locations.resizedDir }) {
     verbose && console.log("")
@@ -78,41 +80,4 @@ async function renderJsonSlice({
     let saveFile = constants.getJsonFilePath()
     saveFile = path.join(exportDir, saveFile)
     await saveJSON({ obj: bIntFiles, saveFile, verbose, codex: constants.transportBigIntWrite })
-}
-
-// add additional targets for previz of image samples
-const defaultExtraTargets = {
-    renderManifest: [
-        // //1:1
-        { w: 8, h: 8 },
-        { w: 12, h: 12 },
-        { w: 128, h: 128 },
-        { w: 256, h: 256 },
-        { w: 512, h: 512 },
-        // //2:1
-        // { w: 32, h: 16 },
-        // //16:9
-        // { w: 32, h: 18 },
-        // //3:4
-        // { w: 32, h: 24 },
-        // // 4:3
-        // { w: 24, h: 32 },
-        // //9:16
-        // { w: 18, h: 32 },
-        // //1:2
-        // { w: 16, h: 32 },
-    ],
-    renderFormats: ["rgb"], //[ 'r', 'rgb' ]
-    renderBijecitons: ["none"], //[ 'none', 'reverse', 'custom' ]
-}
-function setupPreVis(constants, extraTargets) {
-    if (typeof extraTargets !== "object") {
-        extraTargets = defaultExtraTargets
-    }
-    ;[constants.renderManifest, extraTargets.renderManifest] = [extraTargets.renderManifest, constants.renderManifest]
-    ;[constants.renderFormats, extraTargets.renderFormats] = [extraTargets.renderFormats, constants.renderFormats]
-    ;[constants.renderBijecitons, extraTargets.renderBijecitons] = [extraTargets.renderBijecitons, constants.renderManifest]
-}
-function unSetPreVis(constants, extraTargets) {
-    setupPreVis(constants, extraTargets)
 }
