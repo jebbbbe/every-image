@@ -1,9 +1,9 @@
 import * as imageCodec from "./utils/imageCodec.js"
 import * as bijections from "./utils/bijection.js"
-import { SettingsManager } from "./imageGen/settingsManager.js"
-import { SelectedImagesManager } from "./imageGen/selectedImages.js"
-import { ImageGenerator } from "./imageGen/imageGenerator.js"
-import { ScrollCamera } from "./imageGen/camera.js"
+import { SettingsManager } from "./imageGen/SettingsManager.js"
+import { SelectedImagesManager } from "./imageGen/SelectedImagesManager.js"
+import { ImageGenerator } from "./imageGen/ImageGenerator.js"
+import { ScrollCamera } from "./imageGen/ScrollCamera.js"
 import CacheManager from "./imageGen/CacheManager.js"
 import ImageTaskQueue from "./imageGen/ImageTaskQueue.js"
 

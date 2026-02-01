@@ -6,9 +6,9 @@ import { bijectionOptions, fileTypes, channelFormats } from "../src/imageGen/opt
 import * as imageCodec from "../src/utils/imageCodec.js"
 import * as transportCodec from "../src/utils/transportCodec.js"
 import * as bijections from "../src/utils/bijection.js"
-import { SettingsManager } from "../src/imageGen/settingsManager.js"
-import { SelectedImagesManager } from "../src/imageGen/selectedImages.js"
-import { ImageGenerator } from "../src/imageGen/imageGenerator.js"
+import { SettingsManager } from "../src/imageGen/SettingsManager.js"
+import { SelectedImagesManager } from "../src/imageGen/SelectedImagesManager.js"
+import { ImageGenerator } from "../src/imageGen/ImageGenerator.js"
 
 //constants init
 const constants = new SettingsManager()

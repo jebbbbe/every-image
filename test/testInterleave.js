@@ -1,5 +1,5 @@
 import { shim } from "../scripts/shim.js"
-import { SettingsManager } from "../src/imageGen/settingsManager.js"
+import { SettingsManager } from "../src/imageGen/SettingsManager.js"
 import * as stride from "../src/utils/bijections/stride.js"
 import { setInverleaveState, interleave, inverseInterleave } from "../src/utils/bijections/colorInterleave.js"
 import { Logger } from "./Logger.js"
