@@ -17,9 +17,10 @@ const date = getMMDDYY()
 const exportTargets = {
     renderManifest: [
         // //1:1
-        { w: 128, h: 128 },
-        { w: 256, h: 256 },
-        { w: 512, h: 512 },
+        { w: 64, h: 64 },
+        // { w: 128, h: 128 },
+        // { w: 256, h: 256 },
+        // { w: 512, h: 512 },
         // //2:1
         // { w: 32, h: 16 },
         // //16:9
@@ -33,32 +34,30 @@ const exportTargets = {
         // //1:2
         // { w: 16, h: 32 },
     ],
-    renderFormats: [  'rgb' ],
-    renderBijecitons: ['custom'], //[ 'none', 'reverse', 'custom' ]
+    renderFormats: ["rgb"],
+    renderBijecitons: ["custom"], //[ 'none', 'reverse', 'custom' ]
 }
 
 // export base images to big int only... for file read...
 const noneOnly = {
     ...exportTargets,
-    renderBijecitons: ['none']
+    renderBijecitons: ["none"],
 }
 
 const exportDaily = path.join(locations.previs, `/${date}`)
 const exportJson = path.join(locations.previs, `/${date}/json`)
 fs.mkdirSync(exportJson, { recursive: true })
 
-
 // run render on resized
 await imageToBigInt({ verbose: true, exportDir:exportJson, renderPreVis: noneOnly })
 
-
 // upscale for web presentation and save with png format
 
-wireFrame()
+await wireFrame()
 async function wireFrame() {
     // parse obj to big int
     const filename = "none_rgb_64_64.json"
-    let currPath = path.join(locations.resizedDir, filename)
+    let currPath = path.join(exportJson, filename)
     const jsonText = fs.readFileSync(currPath, "utf8")
     const images = JSON.parse(jsonText, constants.transportBigIntRead)
     const keys = Object.keys(images)
@@ -71,7 +70,7 @@ async function wireFrame() {
     for (let i = 0; i < keys.length; i++) {
         const key = keys[i]
         const test = images[key]
-        await renderSample({ bigInt: test, imageTitle: key, height: 64, height: 64, oneLine: true })
+        await renderSample({ bigInt: test, imageTitle: key, width: 64, height: 64, oneLine: true })
     }
 }
 
@@ -91,7 +90,8 @@ async function renderSample({ bigInt, imageTitle, width, height, _displayWidth =
         //     ext: fileTypes.png, // force for miro upload
         // })
         // console.log(saveFile)
-        const saveFile = `${locations.previs}/${imageTitle}-${i}.${fileTypes.png}`
+        // const saveFile = `${locations.previs}/${imageTitle}-${i}.${fileTypes.png}`
+        const saveFile = `${exportDaily}/${imageTitle}-${i}.${fileTypes.png}`
         await saveUIntArray({
             width,
             height,
@@ -110,8 +110,8 @@ async function renderSample({ bigInt, imageTitle, width, height, _displayWidth =
 }
 
 function getMMDDYY(date = new Date()) {
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const dd = String(date.getDate()).padStart(2, '0');
-  const yy = String(date.getFullYear()).slice(-2);
-  return `${mm}${dd}${yy}`;
+    const mm = String(date.getMonth() + 1).padStart(2, "0")
+    const dd = String(date.getDate()).padStart(2, "0")
+    const yy = String(date.getFullYear()).slice(-2)
+    return `${mm}${dd}${yy}`
 }
