@@ -1,9 +1,9 @@
-import { shim } from "./shim.js"
+import { shim } from "../shim.js"
 import * as fs from "fs"
 import * as path from "path"
 import sharp from "sharp"
-import * as core from "./core.js"
-import { saveJSON, readAllFiles } from "./saveAsset.js"
+import * as core from "../core.js"
+import { saveJSON, readAllFiles } from "../saveAsset.js"
 
 const share = core.share
 const constants = share.constants

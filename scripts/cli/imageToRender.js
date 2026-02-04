@@ -1,2 +1,2 @@
-import { main as render } from "../render.js"
+import { main as render } from "../renderBuild/render.js"
 await render({ verbose: true, useCustomScrollImages: true /*fileType: fileTypes.webp*/ })

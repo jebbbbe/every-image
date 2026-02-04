@@ -1,8 +1,8 @@
-import { shim } from "./shim.js"
+import { shim } from "../shim.js"
 import * as fs from "fs"
 import * as path from "path"
-import * as core from "./core.js"
-import { saveJSON } from "./saveAsset.js"
+import * as core from "../core.js"
+import { saveJSON } from "../saveAsset.js"
 import { log } from "console"
 
 const share = core.share

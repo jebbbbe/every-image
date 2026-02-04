@@ -1,7 +1,7 @@
 import * as fs from "fs"
 import * as path from "path"
 import * as core from "../core.js"
-import { main as imageToBigInt } from "../imageToBigInt.js"
+import { main as imageToBigInt } from "../renderBuild/imageToBigInt.js"
 import { saveUIntArray, fileTypes } from "../saveAsset.js"
 
 const share = core.share
