@@ -4,4 +4,4 @@ import { upload, remove } from "../cdn/cdn.js"
 // await remove()
 
 // upload rendered content to CDN
-await upload()
+await uploadBuild()

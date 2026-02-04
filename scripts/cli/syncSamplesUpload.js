@@ -1,4 +1,4 @@
-import { uploadSamples, removeRemoteSamples } from "../cdn/cdn.js"
+import { removeRemoteSamples, uploadSamples } from "../cdn/cdn.js"
 
 // remove old samples contenet
 // await removeRemoteSamples()

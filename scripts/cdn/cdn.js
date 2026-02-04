@@ -1,8 +1,8 @@
 import * as sync from "bucket-sync"
 import { paths } from "./paths.js"
 
-// remove rendered content from CDN
-export async function remove() {
+// Rendered Build Content
+export async function deleteBuild() {
     await sync.removeObject({
         remotePath: paths.json.dst,
         verbose: true,
@@ -14,9 +14,7 @@ export async function remove() {
         recursive: true,
     })
 }
-
-// upload rendered content to CDN
-export async function upload() {
+export async function uploadBuild() {
     sync.uploadFolder({
         localPath: paths.json.src,
         remotePath: paths.json.dst,
@@ -33,7 +31,7 @@ export async function upload() {
     })
 }
 
-// upload sample images to CDN
+// Sample Images
 export async function uploadSamples() {
     sync.uploadFolder({
         localPath: paths.samples.src,
@@ -48,5 +46,14 @@ export async function removeRemoteSamples() {
         remotePath: paths.samples.dst,
         verbose: true,
         recursive: true,
+    })
+}
+export async function downloadSamples() {
+    sync.downloadObject({
+        localPath: paths.samples.src,
+        remotePath: paths.samples.dst,
+        verbose: true,
+        recursive:true,
+        overwrite:true,
     })
 }

@@ -9,76 +9,29 @@ const constants = share.constants
 const imageGenerator = share.imageGenerator
 const bijections = share.bijections
 const locations = core.locations
-const setupPreVis = core.setupPreVis
-const unSetPreVis = core.unSetPreVis
 
-const displayWidth = 512 //512 // default upscale value
-const renderPerSample = 10 // 10 due to miros default grid wrap
 const date = getYYMMDD()
-
-const exportTargets = {
-    renderManifest: [
-        // //1:1
-        // { w: 3, h: 3 },
-        // { w: 4, h: 4 },
-        // { w: 15, h: 15 },
-        // { w: 16, h: 16 },
-        /*
-        { w: 31, h: 31 },
-        { w: 32, h: 32 },
-        { w: 63, h: 63 },
-        { w: 64, h: 64 },
-        { w: 127, h: 127 },
-        { w: 128, h: 128 },
-        { w: 255, h: 255 },
-        { w: 256, h: 256 },
-        { w: 511, h: 511 },
-        { w: 512, h: 512 },
-        */
-        { w: 1023, h: 1023 },
-        { w: 1024, h: 1024 },
-        /*
-        // //2:1
-        { w: 32, h: 16 },
-        // //16:9
-        { w: 32, h: 18 },
-        // //3:4
-        { w: 32, h: 24 },
-        // // 4:3
-        { w: 24, h: 32 },
-        // //9:16
-        { w: 18, h: 32 },
-        // //1:2
-        { w: 16, h: 32 },
-         */
-    ],
-    renderFormats: ["rgb"], // ["r", "rgb"]
-    renderBijecitons: ["custom"], //[ 'none', 'reverse', 'custom' ]
-}
-
-// export base images to big int only... for file read...
-const noneOnly = {
-    ...exportTargets,
-    renderBijecitons: ["none"],
-}
 
 const exportDaily = path.join(locations.previs, `/${date}`)
 const exportJson = path.join(locations.previs, `/${date}/json`)
 fs.mkdirSync(exportJson, { recursive: true })
 
-await main({})
-async function main({ verbose = true, oneLine = true }) {
-    // run render on resized to get json representation of normal images
+export async function main({ extraTargets = false, displayWidth = 512, renderPerSample = 10, verbose = true, oneLine = true }) {
+    // export base images to big int only... for file read...
+    const noneOnlyExtraTargets = {
+        ...extraTargets,
+        renderBijecitons: ["none"],
+    }
 
-    await imageToBigInt({ verbose, exportDir: exportJson, renderPreVis: noneOnly })
+    // run render on resized to get json representation of normal images
+    await imageToBigInt({ verbose, exportDir: exportJson, extraTargets: noneOnlyExtraTargets })
+
     // change constants to match render target and bulk export
     verbose && console.log("setting up render...")
-    setupPreVis(constants, exportTargets)
-    await core.renderFromCallback(stub, { verbose, oneLine })
-    unSetPreVis(constants, exportTargets)
+    await core.renderFromCallback(stub, { verbose, oneLine, displayWidth, renderPerSample }, extraTargets)
 }
 
-async function stub({ verbose, oneLine }) {
+async function stub({ verbose, oneLine, displayWidth, renderPerSample }) {
     // parse obj to big int
     let baseFilename = constants.getJsonFilePath("")
     let filename = constants.getJsonFilePath()
@@ -98,15 +51,17 @@ async function stub({ verbose, oneLine }) {
             imageTitle: `${baseFilename}_${key}`,
             width: constants.imageWidth,
             height: constants.imageHeight,
+            displayWidth,
+            renderPerSample,
             verbose,
             oneLine,
         })
     }
 }
 
-async function renderSample({ bigInt, imageTitle, width, height, _displayWidth = displayWidth, verbose = true, oneLine = true }) {
-    const upscaleWidth = _displayWidth
-    const upscaleHeight = Math.floor((_displayWidth / width) * height)
+async function renderSample({ bigInt, imageTitle, width, height, displayWidth, renderPerSample, verbose = true, oneLine = true }) {
+    const upscaleWidth = displayWidth
+    const upscaleHeight = Math.floor((displayWidth / width) * height)
     const bij = constants.bijectionFunction
     const inv = bijections.inverseMap.get(constants.bijectionType)
     let inved = inv(bigInt)

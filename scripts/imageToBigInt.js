@@ -9,10 +9,8 @@ const share = core.share
 const constants = share.constants
 const locations = core.locations
 const bijections = share.bijections
-const setupPreVis = core.setupPreVis
-const unSetPreVis = core.unSetPreVis
 
-export async function main({ verbose = true, renderPreVis = false, exportDir = locations.resizedDir }) {
+export async function main({ verbose = true, extraTargets = false, exportDir = locations.resizedDir }) {
     verbose && console.log("")
     verbose && console.log("Converting custom images to json")
     constants.useCustomScrollImages = false // turn off
@@ -23,14 +21,16 @@ export async function main({ verbose = true, renderPreVis = false, exportDir = l
         pathArray[i] = path.join(locations.sampleDir, assetsToRender[i])
         titles[i] = assetsToRender[i].split(".")[0] // remove ext
     }
-    if (renderPreVis !== false) setupPreVis(constants, renderPreVis)
-    await core.renderFromCallback(renderJsonSlice, {
-        pathArray: pathArray,
-        titles: titles,
-        verbose: verbose,
-        exportDir,
-    })
-    if (renderPreVis !== false) unSetPreVis(constants, renderPreVis)
+    await core.renderFromCallback(
+        renderJsonSlice,
+        {
+            pathArray: pathArray,
+            titles: titles,
+            verbose: verbose,
+            exportDir,
+        },
+        extraTargets
+    )
 }
 
 async function pathToUintArray(filePath, width, height, fit = "cover") {

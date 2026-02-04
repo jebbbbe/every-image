@@ -24,6 +24,9 @@ function main() {
     log.setColorMode(log.colorModes.foreground)
     // log.setColorMode(log.colorModes.randomForeground)
     // log.logAlignedColorBigInt(common.image.bitMask)
+    console.log("")
+    log.logAlignedColorBigInt(affineArgs.a)
+    console.log("")
     const maxIter = 100n
     const results = {
         invFail: 0,

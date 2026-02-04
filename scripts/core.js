@@ -64,7 +64,8 @@ const bijecitonMap = {
     reverse: "reverse",
 }
 
-export async function renderFromCallback(callback, args = {}) {
+export async function renderFromCallback(callback, args = {}, extraTargets = false) {
+    if (extraTargets !== false) swapRenderTargetArr(constants, extraTargets)
     const manifest = constants.renderManifest
     const formats = constants.renderFormats
     const bijectionArr = constants.renderBijecitons
@@ -93,6 +94,7 @@ export async function renderFromCallback(callback, args = {}) {
             }
         }
     }
+    if (extraTargets !== false) swapRenderTargetArr(constants, extraTargets)
 }
 
 export async function updateConstant(w, h, f, b, runGenBigInts = true) {
@@ -131,14 +133,12 @@ const defaultExtraTargets = {
     renderBijecitons: ["none"], //[ 'none', 'reverse', 'custom' ]
 }
 
-export function setupPreVis(constants, extraTargets) {
+function swapRenderTargetArr(constants, extraTargets) {
     if (typeof extraTargets !== "object") {
         extraTargets = defaultExtraTargets
     }
+    // can editing the props here cause an error when we try to load in josn data or validate prerendered content?
     ;[constants.renderManifest, extraTargets.renderManifest] = [extraTargets.renderManifest, constants.renderManifest]
     ;[constants.renderFormats, extraTargets.renderFormats] = [extraTargets.renderFormats, constants.renderFormats]
     ;[constants.renderBijecitons, extraTargets.renderBijecitons] = [extraTargets.renderBijecitons, constants.renderManifest]
-}
-export function unSetPreVis(constants, extraTargets) {
-    setupPreVis(constants, extraTargets)
 }
