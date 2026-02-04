@@ -23,16 +23,27 @@ export const invertAffine32Bit = (y) => invertAffine(y, affine32)
 // doesnt randomize the red channel
 export const randomAffine24BitRed = (x) => {
     const firstTwo = (x >> 16n) & 0xffn   // 0xFF0000
-    let lastFour = x & 0xffffn           // 0x00FFFF
-    lastFour = randomAffine16Bit(lastFour)
-    return (firstTwo << 16n) | lastFour
+    const lastFour = x & 0xffffn           // 0x00FFFF
+    return (firstTwo << 16n) | randomAffine16Bit(lastFour)
 }
 export const invertAffine24BitRed = (y) => {
     const firstTwo = (y >> 16n) & 0xffn   // 0xFF0000
-    let lastFour = y & 0xffffn           // 0x00FFFF
-    lastFour = invertAffine16Bit(lastFour)
-    return (firstTwo << 16n) | lastFour
+    const lastFour = y & 0xffffn           // 0x00FFFF
+    return (firstTwo << 16n) | invertAffine16Bit(lastFour)
 }
+// doesnt randomize the red channel
+export const randomAffine24BitRedRandomize = (x) => {
+    const firstTwo = (x >> 16n) & 0xffn   // 0xFF0000
+    const lastFour = x & 0xffffn           // 0x00FFFF
+    return (randomAffine8Bit(firstTwo) << 16n) | lastFour
+}
+export const invertAffine24BitRedRandomize = (y) => {
+    const firstTwo = (y >> 16n) & 0xffn   // 0xFF0000
+    const lastFour = y & 0xffffn           // 0x00FFFF
+    return (invertAffine8Bit(firstTwo) << 16n) | lastFour
+
+}
+
 //used to get invA
 export function modInv({ a, n }) {
     // Extended Euclid for BigInt
