@@ -1,6 +1,7 @@
 import * as fs from "fs"
 import * as path from "path"
 import * as core from "../core.js"
+import { getInverse } from "../../src/utils/bijections/inverseMap.js"
 import { main as imageToBigInt } from "../renderBuild/imageToBigInt.js"
 import { saveUIntArray, fileTypes } from "../saveAsset.js"
 
@@ -63,7 +64,7 @@ async function renderSample({ bigInt, imageTitle, width, height, displayWidth, r
     const upscaleWidth = displayWidth
     const upscaleHeight = Math.floor((displayWidth / width) * height)
     const bij = constants.bijectionFunction
-    const inv = bijections.inverseMap.get(constants.bijectionType)
+    const inv = getInverse(bij)
     let inved = inv(bigInt)
     for (let i = 0; i < renderPerSample; i++) {
         const bInt2Render = inved + BigInt(i)

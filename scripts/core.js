@@ -46,7 +46,7 @@ selectedImages._getData = function (url) {
     return obj
 }
 await selectedImages.genBigInts()
-const share = { constants, bijectionOptions, fileTypes, channelFormats, imageCodec, transportCodec, bijections, imageGenerator }
+const share = { constants, fileTypes, channelFormats, imageCodec, transportCodec, bijections, imageGenerator }
 export { share }
 
 const formatMap = {
@@ -58,10 +58,6 @@ const formatMap = {
     // rb: "rb",s
     rgb: "imageDataToRGB",
     rgba: "imageDataToRGBA",
-}
-const bijecitonMap = {
-    none: "none",
-    reverse: "reverse",
 }
 
 export async function renderFromCallback(callback, args = {}, extraTargets = false) {
@@ -83,7 +79,7 @@ export async function renderFromCallback(callback, args = {}, extraTargets = fal
                         channelFormat: constants.channelFormat,
                         formatFunction: imageCodec[formatMap[constants.channelFormat]],
                         bijectionType: constants.bijectionType,
-                        bijectFunction: bijections[bijecitonMap[constants.bijectionType]],
+                        bijectFunction: constants.bijectionFunction,
                         bigIntArray: bInts,
                         ...args,
                     })

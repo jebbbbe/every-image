@@ -155,7 +155,7 @@ function Navigation() {
                             <select id="bijectionSelect" value={bijectionType} onChange={handleBijectionChange}>
                                 {Object.entries(bijectionOptions).map(([key, value]) => (
                                     <option key={key} value={key}>
-                                        {value}
+                                        {value.title}
                                     </option>
                                 ))}
                             </select>

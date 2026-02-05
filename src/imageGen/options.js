@@ -1,3 +1,5 @@
+import * as bijection from "../utils/bijections/main.js"
+
 const b8 = {
     bits: 8, // number of bits per chunk
     valueCount: 256, //2^8 = 256^1
@@ -43,11 +45,46 @@ export const fileTypes = {
 }
 
 export const bijectionOptions = {
-    none: "none",
-    reverse: "reverse",
-    randomAffine: "randomAffine",
-    randomChunkAffine: "randomChunkAffine",
-    rotateLeftByPixel: "rotateLeftByPixel",
-    rotateRightByPixel: "rotateRightByPixel",
-    custom: "custom",
+    none: {
+        name: "none",
+        title: "None",
+        fn: bijection.none,
+        update: bijection.setConstantRef,
+    },
+    reverse: {
+        name: "reverse",
+        title: "Reverse",
+        fn: bijection.reverse,
+        update: bijection.setConstantRef,
+    },
+    randomAffine: {
+        name: "randomAffine",
+        title: "Random Image",
+        fn: bijection.randomAffineImage,
+        update: bijection.setConstantRef,
+    },
+    randomChunkAffine: {
+        name: "randomChunkAffine",
+        title: "Random Pixels",
+        fn: bijection.randomChunkAffine,
+        update: bijection.setConstantRef,
+    },
+    rotateLeftByPixel: {
+        name: "rotateLeftByPixel",
+        title: "Shift Left",
+        fn: bijection.rotateLeftByPixel,
+        update: bijection.setConstantRef,
+    },
+    rotateRightByPixel: {
+        name: "rotateRightByPixel",
+        title: "Shift Right",
+        fn: bijection.rotateRightByPixel,
+        update: bijection.setConstantRef,
+    },
+    custom: {
+        name: "custom",
+        title: "Custom",
+        fn: bijection.customBijection,
+        update: bijection.updateParams,
+    },
 }

@@ -40,7 +40,7 @@ export class SettingsManager {
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionType = bijectionOptions.custom
+        this.bijectionType = bijectionOptions.custom.name
         this.bijectionFunction
         this.bijectionCallback = undefined
 
@@ -76,7 +76,7 @@ export class SettingsManager {
             // { w: 16, h: 32 },
         ]
         this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
-        this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse, bijectionOptions.custom]
+        this.renderBijecitons = [bijectionOptions.none.name, bijectionOptions.reverse.name, bijectionOptions.custom.name]
         this.rendersInManifest = false
         this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
         this.transportBigIntRead = transportCodec.parseJsontoBigInt
@@ -180,46 +180,16 @@ export class SettingsManager {
     updateBijection(_bijectionType = this.bijectionType) {
         if (bijectionOptions[_bijectionType] === undefined) {
             console.error("unknown bijection format")
+            this.updateBijection(bijectionOptions.none.name)
             return
         }
         this.bijectionType = _bijectionType
         this.setBijection()
     }
     setBijection() {
-        this.bijectionCallback = undefined
-        switch (this.bijectionType) {
-            case bijectionOptions.none:
-                this.bijectionCallback = () => bijections.setConstantRef(this)
-                this.bijectionFunction = bijections.none
-                break
-            case bijectionOptions.reverse:
-                this.bijectionCallback = () => bijections.setConstantRef(this)
-                this.bijectionFunction = bijections.reverse
-                break
-            case bijectionOptions.randomAffine:
-                this.bijectionCallback = () => bijections.setConstantRef(this)
-                this.bijectionFunction = bijections.randomAffineImage
-                break
-            case bijectionOptions.randomChunkAffine:
-                this.bijectionCallback = () => bijections.setConstantRef(this)
-                this.bijectionFunction = bijections.randomChunkAffine
-                break
-            case bijectionOptions.rotateLeftByPixel:
-                this.bijectionCallback = () => bijections.setConstantRef(this)
-                this.bijectionFunction = bijections.rotateLeftByPixel
-                break
-            case bijectionOptions.rotateRightByPixel:
-                this.bijectionCallback = () => bijections.setConstantRef(this)
-                this.bijectionFunction = bijections.rotateRightByPixel
-                break
-            case bijectionOptions.custom:
-                this.bijectionCallback = () => bijections.updateParams(this)
-                this.bijectionFunction = bijections.customBijection
-                break
-            default:
-                this.bijectionCallback = () => bijections.setConstantRef(this)
-                this.bijectionFunction = bijections.none
-        }
+        const slice = bijectionOptions[this.bijectionType ]
+        this.bijectionCallback = () => slice.update(this)
+        this.bijectionFunction = slice.fn
     }
     setDecoder() {
         switch (this.channelFormat) {
