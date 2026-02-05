@@ -31,7 +31,8 @@ export const invertAffine24BitRed = (y) => {
     const lastFour = y & 0xffffn           // 0x00FFFF
     return (firstTwo << 16n) | invertAffine16Bit(lastFour)
 }
-// doesnt randomize the red channel
+
+// randomizes only the red channel
 export const randomAffine24BitRedRandomize = (x) => {
     const firstTwo = (x >> 16n) & 0xffn   // 0xFF0000
     const lastFour = x & 0xffffn           // 0x00FFFF
