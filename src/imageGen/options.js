@@ -57,11 +57,11 @@ export const bijectionOptions = {
         fn: bijection.reverse,
         update: bijection.setConstantRef,
     },
-    randomAffine: {
-        name: "randomAffine",
+    randomAffineImage: {
+        name: "randomAffineImage",
         title: "Random Image",
         fn: bijection.randomAffineImage,
-        update: bijection.setConstantRef,
+        update: bijection.updateAffineImage,
     },
     randomChunkAffine: {
         name: "randomChunkAffine",
@@ -81,10 +81,16 @@ export const bijectionOptions = {
         fn: bijection.rotateRightByPixel,
         update: bijection.setConstantRef,
     },
-    custom: {
-        name: "custom",
-        title: "Custom",
-        fn: bijection.customBijection,
-        update: bijection.updateParams,
+    greyAffine: {
+        name: "greyAffine",
+        title: "Grey Code Affine",
+        fn: bijection.greyAffine,
+        update: bijection.updateGreyAffine,
+    },
+    interleave: {
+        name: "interleave",
+        title: "Interleave",
+        fn: bijection.interleave,
+        update: bijection.setInverleaveState,
     },
 }

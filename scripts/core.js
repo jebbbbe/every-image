@@ -126,7 +126,7 @@ const defaultExtraTargets = {
         // { w: 16, h: 32 },
     ],
     renderFormats: ["rgb"], //[ 'r', 'rgb' ]
-    renderBijecitons: ["none"], //[ 'none', 'reverse', 'custom' ]
+    renderBijecitons: ["none"], //[ 'none', 'reverse', 'interleave' ]
 }
 
 function swapRenderTargetArr(constants, extraTargets) {

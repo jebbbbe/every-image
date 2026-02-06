@@ -9,7 +9,10 @@
         "lint": "eslint .",
         "preview": "vite preview",
         "test": "mocha \"test/**/*.test.js\"",
-        "bench": "ls test/*.bench.js | xargs -n 1 node"
+        "bench": "ls test/*.bench.js | xargs -n 1 node",
+        "render": "node scripts/cli/buildStaticAssets.js",
+        "syncCDN": "node scripts/cli/syncBuildToCDN.js",
+        "previs": "node scripts/cli/renderPrevis.js"
     },
     "dependencies": {
         "react": "^19.1.0",

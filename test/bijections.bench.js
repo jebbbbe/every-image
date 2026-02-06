@@ -47,9 +47,9 @@ function updateConstant(w, h, f, b) {
 addBenchWithConstants(constants, [3, 3, "rgb", "none", false])
 addBenchWithConstants(constants, [3, 3, "rgb", "reverse", false])
 addBenchWithConstants(constants, [3, 3, "rgb", "none", false])
-// addBenchWithConstants(constants, [32, 32, "rgb", "custom", false])
+// addBenchWithConstants(constants, [32, 32, "rgb", "interleave", false])
 // addBenchWithConstants(constants, [32, 32, "rgb", "reverse", false])
-// addBenchWithConstants(constants, [32, 32, "rgb", "custom", false])
+// addBenchWithConstants(constants, [32, 32, "rgb", "interleave", false])
 
 await bench.run()
 console.table(bench.table())

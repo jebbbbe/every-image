@@ -1,4 +1,5 @@
-import {affine, invertAffine} from"./affineRandom.js"
+import { affine, invertAffine, modInv } from "./affineRandom.js"
+
 const args = {}
 export function updateAffineImage(constants) {
     args.n = constants.absoluteMax + 1n

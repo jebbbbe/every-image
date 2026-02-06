@@ -1,3 +1,5 @@
+import { calculateOnFeild } from "./feild.js"
+
 let constants
 export function setConstantRef(c) {
     constants = c
