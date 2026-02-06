@@ -10,9 +10,9 @@ const extraTargets = {
         // { w: 15, h: 15 },
         // { w: 16, h: 16 },
         // { w: 31, h: 31 },
-        { w: 32, h: 32 },
+        // { w: 32, h: 32 },
         // { w: 63, h: 63 },
-        // { w: 64, h: 64 },
+        { w: 64, h: 64 },
         // { w: 127, h: 127 },
         // { w: 128, h: 128 },
         // { w: 255, h: 255 },
@@ -38,11 +38,11 @@ const extraTargets = {
     ],
     renderFormats: ["rgb"], // ["r", "rgb"]
     renderBijecitons: [
-        "none", 
-        "reverse", 
-        // "randomAffineImage", 
+        // "none", 
+        // "reverse", 
+        "randomAffineImage",
         // "greyAffine", 
-        "interleave"
+        // "interleave"
     ], // ["interleave"],
 }
 

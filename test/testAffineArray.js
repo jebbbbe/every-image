@@ -16,7 +16,7 @@ function main() {
     const testArgs = {
         a:[1n,2n,4n,6n],
         b:0n,
-        n:constants.absoluteMax + 1n
+        n:constants.absoluteMax
     }
     const biject = (x) => affineArray(x, testArgs)
     const invert = (y) => invertAffineArray(y, testArgs) 

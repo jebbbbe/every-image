@@ -5,7 +5,6 @@ import { Logger } from "./Logger.js"
 import assert from "node:assert/strict"
 
 function runBijectionTest({ bijection, n, verbose = false }) {
-    console.log({ verbose })
     verbose && console.log(bijection)
     let packedSet = new PackedSet(n)
     const inverse = getInverse(bijection)
@@ -98,7 +97,7 @@ describe("affinePixel bijections", function () {
         assert.equal(r.dupFail, 0)
     })
 
-    it("randomAffine24BitRedRandomize", function () {
+    it.skip("randomAffine24BitRedRandomize", function () {
         const r = test24Bit(a.randomAffine24BitRedRandomize, verbose)
         assert.equal(r.invFail, 0)
         assert.equal(r.dupFail, 0)

@@ -7,30 +7,27 @@ const share = core.share
 const constants = share.constants
 
 const verbose = true
-const bench = new Bench(benchPresets.low)
+const bench = new Bench(benchPresets.high)
 
 function addBenchWithConstants(constants, settings) {
     let x = 0n
     let fn
-    bench.add(settings[3] + Math.random().toString(), () => fn(x), {
+    bench.add(getName(settings), () => (x = fn(x)), {
         beforeAll: (mode) => {
-            // core.updateConstant(...settings)
             updateConstant(...settings)
+            x = constants.absoluteMax / 2n
             fn = constants.bijectionFunction
             if (verbose && mode === "run") {
-                // console.log("")
-                console.log(`starting ${fn.name}...`)
+                console.log(`starting ${constants.imagePathSegment}...`)
                 // console.log(constants.imageWidth)
                 // console.log(constants.channelFormat)
                 // console.log(constants.bijectionFunction)
-            } //  else {
-            // console.log(`warm up ${fn.name}...`)
-            // }
+            }
         },
         // too slow to test well :(
         // beforeEach: () => {
-            // x = constants.absoluteMax/2n
-            // x = randomBigInt(constants.absoluteMax)
+        // x = constants.absoluteMax / 2n
+        // x = randomBigInt(constants.absoluteMax)
         // },
     })
 }
@@ -43,13 +40,38 @@ function updateConstant(w, h, f, b) {
     constants.updateBijection(b)
     constants.updateSettings()
 }
+function getName(s) {
+    return s[0] + "_" + s[1] + "_" + s[2] + "_" + s[3]
+}
 
-addBenchWithConstants(constants, [3, 3, "rgb", "none", false])
-addBenchWithConstants(constants, [3, 3, "rgb", "reverse", false])
-addBenchWithConstants(constants, [3, 3, "rgb", "none", false])
-// addBenchWithConstants(constants, [32, 32, "rgb", "interleave", false])
-// addBenchWithConstants(constants, [32, 32, "rgb", "reverse", false])
-// addBenchWithConstants(constants, [32, 32, "rgb", "interleave", false])
+const testTargets = {
+    renderManifest: [
+        { w: 3, h: 3 },
+        { w: 32, h: 32 },
+        { w: 64, h: 64 },
+    ],
+    renderFormats: ["rgb"], // ["r", "rgb"]
+    renderBijecitons: [
+        "none",
+        "reverse",
+        // "randomAffineImage",
+        // "greyAffine",
+        "interleave",
+    ], // ["interleave"],
+}
+
+for (let i = 0; i < testTargets.renderManifest.length; i++) {
+    for (let j = 0; j < testTargets.renderFormats.length; j++) {
+        for (let k = 0; k < testTargets.renderBijecitons.length; k++) {
+            const b = testTargets.renderBijecitons[k]
+            const f = testTargets.renderFormats[j]
+            const w = testTargets.renderManifest[i].w
+            const h = testTargets.renderManifest[i].h
+            // console.log(b, f, w, h)
+            addBenchWithConstants(constants, [w, h, f, b])
+        }
+    }
+}
 
 await bench.run()
 console.table(bench.table())

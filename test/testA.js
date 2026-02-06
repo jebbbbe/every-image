@@ -20,7 +20,7 @@ const pix = {
 }
 
 let a = makeGoodA([0, 2, 0, 3, 0, 4], pix, img) //0x7fffffn
-const n = bitMask + 1n
+const n = bitMask
 const args = {
     a,
     n,

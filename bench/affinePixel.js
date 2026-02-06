@@ -3,7 +3,7 @@ import * as b from "../src/utils/bijections/main.js"
 import { randomBigInt, benchPresets } from "./utils.js"
 
 const verbose = true
-const bench = new Bench(benchPresets.low)
+const bench = new Bench(benchPresets.high)
 
 function addBench(fn, n) {
     let x = 0n
