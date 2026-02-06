@@ -38,4 +38,31 @@ export class PackedSet {
         const bit = Number(x & 31n)
         return ((this.packedBoolArray[w] >>> bit) & 1) !== 0
     }
+    destroy() {
+        this.packedBoolArray = null
+    }
+}
+
+export function randomBigInt(N) {
+    if (N <= 0n) throw new RangeError("N must be > 0n")
+    // bits needed
+    let bits = 0n
+    for (let t = N - 1n; t > 0n; t >>= 1n) bits++
+    const CHUNK = 53n
+    const chunks = Number((bits + CHUNK - 1n) / CHUNK)
+    const mask = (1n << bits) - 1n
+    while (true) {
+        let x = 0n
+        for (let i = 0; i < chunks; i++) {
+            x = (x << CHUNK) | BigInt(Math.floor(Math.random() * 2 ** 53))
+        }
+        x &= mask
+        if (x < N) return x
+    }
+}
+
+export const benchPresets = {
+    high: { time: 500, warmup: true, warmupTime: 60 },
+    medium: { time: 300, warmup: true, warmupTime: 30 },
+    low: { time: 30, warmup: false, warmupTime: 60 }, //iterations: 1
 }
