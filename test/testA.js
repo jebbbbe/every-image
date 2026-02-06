@@ -1,4 +1,4 @@
-import * as affine from "../src/utils/bijections/affineRandom.js"
+import * as affine from "../src/utils/bijections/affinePixel.js"
 import { Logger } from "./Logger.js"
 const channelSize = 24n
 const pixelCount = 16

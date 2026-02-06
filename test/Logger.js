@@ -1,5 +1,5 @@
 import chalk from "chalk"
-import { randomAffine8Bit, randomAffine16Bit, randomAffine24Bit, randomAffine32Bit } from "../src/utils/bijections/affineRandom.js"
+import { randomAffine8Bit, randomAffine16Bit, randomAffine24Bit, randomAffine32Bit } from "../src/utils/bijections/main.js"
 
 export class Logger {
     constructor({ width, split, colorFn } = {}) {

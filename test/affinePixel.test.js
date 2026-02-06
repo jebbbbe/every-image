@@ -1,6 +1,6 @@
 import { getInverse } from "../src/utils/bijections/inverseMap.js"
-import * as a from "../src/utils/bijections/affineRandom.js"
-import { PackedSet } from "./utils.js"
+import * as a from "../src/utils/bijections/main.js"
+import { PackedSet } from "../bench/utils.js"
 import { Logger } from "./Logger.js"
 import assert from "node:assert/strict"
 
@@ -72,7 +72,7 @@ const test32Bit = (bijection, verbose = false) => runBijectionTest({ bijection, 
 
 const verbose = false
 
-describe("affineRandom bijections", function () {
+describe("affinePixel bijections", function () {
     this.timeout(0)
 
     it("randomAffine8Bit", function () {

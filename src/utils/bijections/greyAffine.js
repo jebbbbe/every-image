@@ -1,6 +1,6 @@
-import * as affine from "./affineRandom.js"
+import * as affine from "./affinePixel.js"
 import { getStrideFromChannel, getStrideCount } from "./stride.js"
-import { calculateOnFeild } from "./feild.js"
+import { calculateOnFeild } from "./primitives.js"
 
 const params = {
     greySearch: {},
@@ -54,6 +54,7 @@ export function greyAffine(hexBigInt) {
     const bijeciton = calculateOnFeild(grey, bijSearch, bijFn)
     return bijeciton
 }
+
 export function inverseGreyAffine(hexBigInt) {
     const { greySearch, bijSearch, greyInvFn, bijInvFn } = params
     const invbij = calculateOnFeild(hexBigInt, bijSearch, bijInvFn)

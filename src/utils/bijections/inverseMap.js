@@ -11,7 +11,6 @@ export function getInverse(fn) {
 // we dont need inverse in client
 
 //small
-setInverse(b.affine, b.invertAffine)
 setInverse(b.randomAffine8Bit, b.invertAffine8Bit)
 setInverse(b.randomAffine24Bit, b.invertAffine24Bit)
 setInverse(b.randomAffine16Bit, b.invertAffine16Bit)
