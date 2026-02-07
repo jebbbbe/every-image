@@ -62,7 +62,7 @@ export function randomBigInt(N) {
 }
 
 export const benchPresets = {
-    high: { time: 500, warmup: true, warmupTime: 60 },
-    medium: { time: 300, warmup: true, warmupTime: 30 },
-    low: { time: 30, warmup: false, warmupTime: 60 }, //iterations: 1
+    high: { time: 1000, warmup: true, warmupTime: 100, iterations: 100 },
+    medium: { time: 300, warmup: true, warmupTime: 60, iterations: 50 },
+    low: { time: 30, warmup: false, warmupTime: 30, iterations: 25 }, //iterations: 1
 }

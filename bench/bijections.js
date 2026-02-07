@@ -46,9 +46,10 @@ function getName(s) {
 
 const testTargets = {
     renderManifest: [
-        { w: 3, h: 3 },
+        // { w: 3, h: 3 },
         { w: 32, h: 32 },
         { w: 64, h: 64 },
+        { w: 128, h: 128 },
     ],
     renderFormats: ["rgb"], // ["r", "rgb"]
     renderBijecitons: [
@@ -57,12 +58,19 @@ const testTargets = {
         // "randomAffineImage",
         // "greyAffine",
         "interleave",
+        "interleaveReverse",
+        "interleaveNoFeild",
+        "interleave02",
+        "interleave003",
+        "interleave0306",
+        "interleave030405",
     ], // ["interleave"],
 }
 
 for (let i = 0; i < testTargets.renderManifest.length; i++) {
     for (let j = 0; j < testTargets.renderFormats.length; j++) {
         for (let k = 0; k < testTargets.renderBijecitons.length; k++) {
+            // for (let i = 0; i < testTargets.renderManifest.length; i++) {
             const b = testTargets.renderBijecitons[k]
             const f = testTargets.renderFormats[j]
             const w = testTargets.renderManifest[i].w

@@ -93,4 +93,40 @@ export const bijectionOptions = {
         fn: bijection.interleave,
         update: bijection.setInverleaveState,
     },
+    interleaveReverse: {
+        name: "interleaveReverse",
+        title: "Interleave Reverse",
+        fn: bijection.interleaveReverse,
+        update: bijection.setInverleaveState,
+    },
+    interleaveNoFeild: {
+        name: "interleaveNoFeild",
+        title: "Tnterleave No Feild",
+        fn: bijection.interleaveNoFeild,
+        update: bijection.updateInterleaveNoFeild,
+    },
+    interleave02: {
+        name: "interleave02",
+        title: "Interleave02",
+        fn: bijection.interleave02,
+        update: bijection.updateInterleave02,
+    },
+    interleave003: {
+        name: "interleave003",
+        title: "Interleave003",
+        fn: bijection.interleave003,
+        update: bijection.updateInterleave003,
+    },
+    interleave0306: {
+        name: "interleave0306",
+        title: "interleave0306",
+        fn: bijection.interleave0306,
+        update: bijection.updateInterleave0306,
+    },
+    interleave030405: {
+        name: "interleave030405",
+        title: "interleave030405",
+        fn: bijection.interleave030405,
+        update: bijection.updateInterleave030405,
+    },
 }

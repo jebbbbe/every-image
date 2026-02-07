@@ -38,11 +38,18 @@ const extraTargets = {
     ],
     renderFormats: ["rgb"], // ["r", "rgb"]
     renderBijecitons: [
-        // "none", 
-        // "reverse", 
-        "randomAffineImage",
-        // "greyAffine", 
+        // "none",
+        // "reverse",
+        // "randomAffineImage",
+        // "greyAffine",
         // "interleave"
+        "interleave",
+        "interleaveReverse",
+        "interleaveNoFeild",
+        "interleave02",
+        "interleave003",
+        "interleave0306",
+        "interleave030405",
     ], // ["interleave"],
 }
 
