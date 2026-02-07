@@ -40,7 +40,7 @@ export class SettingsManager {
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionType = bijectionOptions.interleave.name
+        this.bijectionType = bijectionOptions.interleave02.name
         this.bijectionFunction
         this.bijectionCallback = undefined
 
@@ -76,7 +76,7 @@ export class SettingsManager {
             // { w: 16, h: 32 },
         ]
         this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
-        this.renderBijecitons = [bijectionOptions.none.name, bijectionOptions.reverse.name, bijectionOptions.interleave.name]
+        this.renderBijecitons = [bijectionOptions.none.name, bijectionOptions.reverse.name, bijectionOptions.interleave02.name]
         this.rendersInManifest = false
         this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
         this.transportBigIntRead = transportCodec.parseJsontoBigInt

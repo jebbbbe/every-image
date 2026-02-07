@@ -57,7 +57,6 @@ const testTargets = {
         "reverse",
         // "randomAffineImage",
         // "greyAffine",
-        "interleave",
         "interleaveReverse",
         "interleaveNoFeild",
         "interleave02",

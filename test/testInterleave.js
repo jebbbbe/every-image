@@ -1,7 +1,7 @@
 import { shim } from "../scripts/shim.js"
 import { SettingsManager } from "../src/imageGen/SettingsManager.js"
 import * as stride from "../src/utils/bijections/stride.js"
-import { setInverleaveState, interleave, inverseInterleave } from "../src/utils/bijections/colorInterleave.js"
+import { updateInterleave02, interleave02, inverseInterleave02 } from "../src/utils/bijections/colorInterleave.js"
 import { Logger } from "./Logger.js"
 
 main()
@@ -33,8 +33,8 @@ function main() {
     }
     for (let i = 0n; i < maxIter; i++) {
         const curr = i
-        const bij = interleave(curr)
-        const inv = inverseInterleave(bij)
+        const bij = interleave02(curr)
+        const inv = inverseInterleave02(bij)
         if (curr !== inv) {
             results.invFail++
             console.log("")

@@ -15,12 +15,12 @@
   "reverse_rgb_32_32.json",
   "reverse_rgb_63_63.json",
   "reverse_rgb_64_64.json",
-  "interleave_r_4_4.json",
-  "interleave_r_32_32.json",
-  "interleave_r_63_63.json",
-  "interleave_r_64_64.json",
-  "interleave_rgb_4_4.json",
-  "interleave_rgb_32_32.json",
-  "interleave_rgb_63_63.json",
-  "interleave_rgb_64_64.json"
+  "interleave02_r_4_4.json",
+  "interleave02_r_32_32.json",
+  "interleave02_r_63_63.json",
+  "interleave02_r_64_64.json",
+  "interleave02_rgb_4_4.json",
+  "interleave02_rgb_32_32.json",
+  "interleave02_rgb_63_63.json",
+  "interleave02_rgb_64_64.json"
 ]

@@ -2,14 +2,14 @@ import { shim } from "../scripts/shim.js"
 import { getInverse } from "../src/utils/bijections/inverseMap.js"
 import { SettingsManager } from "../src/imageGen/SettingsManager.js"
 import * as stride from "../src/utils/bijections/stride.js"
-import { setInverleaveState, interleave, inverseInterleave } from "../src/utils/bijections/colorInterleave.js"
+import { setInverleaveState, interleave02, inverseInterleave02, updateInterleave02 } from "../src/utils/bijections/colorInterleave.js"
 import { Logger } from "./Logger.js"
 import * as bijecitons from "../src/utils/bijections/main.js"
 
 const bij = {
-    bijectionFn: interleave,
-    inverseFn: inverseInterleave,
-    updateFN: setInverleaveState,
+    bijectionFn: interleave02,
+    inverseFn: inverseInterleave02,
+    updateFN: updateInterleave02,
 }
 
 main({ bij })
@@ -71,8 +71,8 @@ function testScrollPos({ constants, log, offset = 0, verbose = true }) {
     }
     const arr = constants.imageBigInts // ..?
     const n = arr.length
-    const bijFn = interleave
-    const invFn = inverseInterleave
+    const bijFn = interleave02
+    const invFn = inverseInterleave02
     for (let i = 0; i < n; i++) {
         for (let j = 0; j < offset; j++) {
             const curr = arr[i] + BigInt(n)

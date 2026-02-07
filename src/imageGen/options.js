@@ -87,12 +87,6 @@ export const bijectionOptions = {
         fn: bijection.greyAffine,
         update: bijection.updateGreyAffine,
     },
-    interleave: {
-        name: "interleave",
-        title: "Interleave",
-        fn: bijection.interleave,
-        update: bijection.setInverleaveState,
-    },
     interleaveReverse: {
         name: "interleaveReverse",
         title: "Interleave Reverse",

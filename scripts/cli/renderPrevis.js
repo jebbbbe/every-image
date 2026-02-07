@@ -42,8 +42,6 @@ const extraTargets = {
         // "reverse",
         // "randomAffineImage",
         // "greyAffine",
-        // "interleave"
-        "interleave",
         "interleaveReverse",
         "interleaveNoFeild",
         "interleave02",
