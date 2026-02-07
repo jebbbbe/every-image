@@ -123,4 +123,10 @@ export const bijectionOptions = {
         fn: bijection.interleave030405,
         update: bijection.updateInterleave030405,
     },
+    interleaveDoubleAffine: {
+        name: "interleaveDoubleAffine",
+        title: "interleaveDoubleAffine",
+        fn: bijection.interleaveDoubleAffine,
+        update: bijection.setInverleaveState,
+    },
 }

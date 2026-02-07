@@ -110,6 +110,21 @@ export function inverseInterleave(y, { affineArgs, common, fn } = _state) {
     return y
 }
 
+
+export function interleaveDoubleAffine(x, { affineArgs, common, fn } = _state) {
+    x = primitives.affine(x, affineArgs)
+    x = calculateOnFeild(x, common.pixel, fn.affinePixel)
+    x = calculateOnFeild(x, common.pixel, fn.affinePixel)
+    return x
+}
+
+export function inverseInterleaveDoubleAffine(y, { affineArgs, common, fn } = _state) {
+    y = calculateOnFeild(y, common.pixel, fn.inverseAffinePixel)
+    y = calculateOnFeild(y, common.pixel, fn.inverseAffinePixel)
+    y = primitives.invertAffine(y, affineArgs)
+    return y
+}
+
 function generateATerm({ common }, pattern) {
     const a = makeGoodA(pattern, common.pixel, common.image)
     return a

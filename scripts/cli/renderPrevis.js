@@ -42,12 +42,13 @@ const extraTargets = {
         // "reverse",
         // "randomAffineImage",
         // "greyAffine",
-        "interleaveReverse",
-        "interleaveNoFeild",
+        // "interleaveReverse",
+        // "interleaveNoFeild",
         "interleave02",
-        "interleave003",
-        "interleave0306",
-        "interleave030405",
+        // "interleave003",
+        // "interleave0306",
+        // "interleave030405",
+        "interleaveDoubleAffine",
     ], // ["interleave"],
 }
 const maxImages = 1
