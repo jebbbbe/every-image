@@ -2,9 +2,9 @@ import { affine, invertAffine, affineInline, invertAffineInline } from "./primit
 
 const affine8 = { a: 13n, b: 95n, n: 255n, invA: 197n }
 const affine16 = { a: 26125n, b: 62303n, n: 65535n, invA: 22725n }
-const affine24 = { a: 1664525n, b: 7271263n, n: 16777215n, invA: 14702789n }
+// const affine24 = { a: 1664525n, b: 7271263n, n: 16777215n, invA: 14702789n }
+const affine24 = { a: 7154553n, b: 7271263n, n: 16777215n, invA: 14307017n }
 const affine32 = { a: 1664525n, b: 1013904223n, n: 4294967295n, invA: 4276115653n }
-
 // function inlineAffineProps(args) {
 //     return (x) => affineInline(x, args.a, args.b, args.n)
 // }
