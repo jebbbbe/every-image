@@ -50,5 +50,6 @@ const extraTargets = {
         "interleave030405",
     ], // ["interleave"],
 }
+const maxImages = 1
 
-await previs({ extraTargets, displayWidth, renderPerSample, verbose: true, oneLine: true })
+await previs({ extraTargets, displayWidth, renderPerSample, imgCnt: maxImages, verbose: true, oneLine: true })

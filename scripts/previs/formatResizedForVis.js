@@ -17,7 +17,7 @@ const exportDaily = path.join(locations.previs, `/${date}`)
 const exportJson = path.join(locations.previs, `/${date}/json`)
 fs.mkdirSync(exportJson, { recursive: true })
 
-export async function main({ extraTargets = false, displayWidth = 512, renderPerSample = 10, verbose = true, oneLine = true }) {
+export async function main({ extraTargets = false, displayWidth = 512, renderPerSample = 10, imgCnt = 1000, verbose = true, oneLine = true }) {
     // export base images to big int only... for file read...
     const noneOnlyExtraTargets = {
         ...extraTargets,
@@ -29,10 +29,10 @@ export async function main({ extraTargets = false, displayWidth = 512, renderPer
 
     // change constants to match render target and bulk export
     verbose && console.log("setting up render...")
-    await core.renderFromCallback(stub, { verbose, oneLine, displayWidth, renderPerSample }, extraTargets)
+    await core.renderFromCallback(stub, { verbose, oneLine, displayWidth, imgCnt, renderPerSample }, extraTargets)
 }
 
-async function stub({ verbose, oneLine, displayWidth, renderPerSample }) {
+async function stub({ verbose, oneLine, displayWidth, imgCnt, renderPerSample }) {
     // parse obj to big int
     let baseFilename = constants.getJsonFilePath("")
     let filename = constants.getJsonFilePath()
@@ -44,7 +44,8 @@ async function stub({ verbose, oneLine, displayWidth, renderPerSample }) {
     const jsonText = fs.readFileSync(currPath, "utf8")
     const images = JSON.parse(jsonText, constants.transportBigIntRead)
     const keys = Object.keys(images)
-    for (let i = 0; i < keys.length; i++) {
+    const iter = Math.min(keys.length, imgCnt)
+    for (let i = 0; i < iter; i++) {
         const key = keys[i]
         const test = images[key]
         await renderSample({
