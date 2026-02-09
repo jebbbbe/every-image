@@ -3,6 +3,7 @@ export function getStrideFromChannel(size) {
     size = Number(size) * 8
     return getStride(size)
 }
+
 export function getStride(size) {
     const bitWidth = BigInt(size)
     return {
@@ -17,9 +18,11 @@ export function getStrideCount(a, b) {
     }
     return a.bitWidth / b.bitWidth
 }
+
 export function getPrintWidth(x) {
     return x / 4n
 }
+
 export function getCommonStrides(c) {
     const image = {
         bitWidth: BigInt(c.absoluteMaxBitLength),

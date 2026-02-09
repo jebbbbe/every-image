@@ -1,29 +1,40 @@
-import * as imageCodec from "./utils/imageCodec.js"
-import * as bijections from "./utils/bijection.js"
-import { settingsManager } from "./constants.js"
-import { SelectedImagesManager } from "./imageGen/selectedImages.js"
-import { ImageGenerator } from "./imageGen/imageGenerator.js"
-import { ScrollCamera } from "./camera.js"
-import CacheManager from "./imageGen/CacheManager.js"
-import ImageTaskQueue from "./imageGen/ImageTaskQueue.js"
+import { SettingsManager } from "./imageGen/SettingsManager.js"
+import { SelectedImagesManager } from "./imageGen/SelectedImagesManager.js"
+import { ImageGenerator } from "./imageGen/ImageGenerator.js"
+import { ScrollCamera } from "./imageGen/ScrollCamera.js"
+import { CacheManager } from "./imageGen/CacheManager.js"
+import { ImageTaskQueue } from "./imageGen/ImageTaskQueue.js"
 
 //settingsManager
-const constants = new settingsManager()
-bijections.setConstantRef(constants)
+const constants = new SettingsManager()
 
 // SelectedImagesManager
 const selectedImages = new SelectedImagesManager(constants)
 await selectedImages.genBigInts() // dont do in node ctx
-
 const camera = new ScrollCamera(constants) // require refs...
 const cache = new CacheManager(constants.maxEntries)
-
 const queue = new ImageTaskQueue({
     maxConcurrency: constants.maxConcurrency,
     cacheManager: cache,
 })
-
 const imageGenerator = new ImageGenerator(constants)
+
+window.stuff = {
+    constants: constants,
+    cache: cache,
+    queue: queue,
+    camera: camera,
+    selectedImages: selectedImages,
+}
+
+if (constants.isDev) {
+    console.log(stuff)
+    console.log(constants)
+    console.log(cache)
+    console.log(queue)
+    console.log(camera)
+    console.log(selectedImages)
+}
 
 export { constants, selectedImages, camera, cache, queue, imageGenerator }
 

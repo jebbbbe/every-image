@@ -1,63 +1,11 @@
-import * as imageCodec from "./utils/imageCodec.js"
-import * as transportCodec from "./utils/transportCodec.js"
-import * as bijections from "./utils/bijection.js"
-import { updateParams, customBijection } from "./utils/bijections/customBijection.js"
+import * as imageCodec from "../utils/imageCodec.js"
+import * as transportCodec from "../utils/transportCodec.js"
+import * as bijections from "../utils/bijections/main.js"
+import { formatData, channelFormats, fileTypes, bijectionOptions } from "./options.js"
 
-const assetBase = import.meta.env.VITE_ASSET_BASE || ""
+const assetBase = import.meta?.env?.VITE_ASSET_BASE || ""
 
-const b8 = {
-    bits: 8, // number of bits per chunk
-    valueCount: 256, //2^8 = 256^1
-}
-const b16 = {
-    bits: 16, // number of bits per chunk
-    valueCount: 65536, //2^16 = 256^2
-}
-const b24 = {
-    bits: 24, // number of bits per chunk
-    valueCount: 16777216, // total distinct values = 2^24 = 256^3
-}
-const b32 = {
-    bits: 32, // number of bits per chunk
-    valueCount: 4294967296, //2^32 = 256^4
-}
-
-export const formatData = {
-    r: { name: "r", ...b8 },
-    g: { name: "g", ...b8 },
-    b: { name: "b", ...b8 },
-    rg: { name: "rg", ...b16 },
-    gb: { name: "gb", ...b16 },
-    rb: { name: "rb", ...b16 },
-    rgb: { name: "rgb", ...b24 },
-    rgba: { name: "rgba", ...b32 },
-}
-export const channelFormats = {
-    r: "r",
-    // g: "g",
-    // b: "b",
-    // rg: "rg",
-    // gb: "gb",
-    // rb: "rb",
-    rgb: "rgb",
-    rgba: "rgba",
-}
-
-export const fileTypes = {
-    png: "png",
-    webp: "webp",
-}
-export const bijectionOptions = {
-    none: "none",
-    reverse: "reverse",
-    randomAffine: "randomAffine",
-    randomChunkAffine: "randomChunkAffine",
-    rotateLeftByPixel: "rotateLeftByPixel",
-    rotateRightByPixel: "rotateRightByPixel",
-    custom: "custom",
-}
-
-export class settingsManager {
+export class SettingsManager {
     constructor() {
         this.startRow = 0n
         this.rowCount = 20
@@ -66,8 +14,8 @@ export class settingsManager {
         this.maxImgElem = 500 // dont update...?
         this.pixelateImages = true
 
-        this.imageWidth = 32
-        this.imageHeight = 32
+        this.imageWidth = 64
+        this.imageHeight = 64
         this.imageAspect = 1
         this.pixelCount = this.imageWidth * this.imageHeight
         this.channelFormat = channelFormats.rgb
@@ -92,16 +40,18 @@ export class settingsManager {
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionType = bijectionOptions.custom
+        this.bijectionType = bijectionOptions.interleave003.name
         this.bijectionFunction
+        this.bijectionCallback = undefined
 
         // REMOTE
         const cdnURL = assetBase
+        this.isDev = cdnURL === ""
         this.imageBasePath = cdnURL + "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
         this.scrollBasePath = cdnURL + "/json/scroll/"
         this.imageSrcDir = ""
         this.imagePathSegment = ""
-        this.defaultScrollFile = "none_rgb_32_32.json"
+        this.defaultScrollFile = "interleave003_rgb_64_64.json" //must re render when we change this
         this.renderManifest = [
             // // 1:1
             // { w: 1, h: 1 },
@@ -126,7 +76,7 @@ export class settingsManager {
             // { w: 16, h: 32 },
         ]
         this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
-        this.renderBijecitons = [bijectionOptions.none, bijectionOptions.reverse, bijectionOptions.custom]
+        this.renderBijecitons = [bijectionOptions.none.name, bijectionOptions.reverse.name, bijectionOptions.interleave02.name, bijectionOptions.interleave003.name]
         this.rendersInManifest = false
         this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
         this.transportBigIntRead = transportCodec.parseJsontoBigInt
@@ -142,7 +92,9 @@ export class settingsManager {
         this.setImageSrcDir()
         this.updateBijection()
         //external
-        updateParams(this)
+        if (this.bijectionCallback) {
+            this.bijectionCallback()
+        }
     }
     updateImageDimentions(width = this.imageWidth, height = this.imageHeight) {
         this.imageWidth = width
@@ -190,8 +142,8 @@ export class settingsManager {
         }
         return `${prefix}${this.imagePathSegment}/${idx}_${offset}.${ext}`
     }
-    getJsonFilePath(ext = "json") {
-        return this.imagePathSegment.replaceAll("/", "_") + "." + ext
+    getJsonFilePath(ext = ".json") {
+        return this.imagePathSegment.replaceAll("/", "_") + ext
     }
     //internal
     caculateAbsoluteMax() {
@@ -228,37 +180,16 @@ export class settingsManager {
     updateBijection(_bijectionType = this.bijectionType) {
         if (bijectionOptions[_bijectionType] === undefined) {
             console.error("unknown bijection format")
+            this.updateBijection(bijectionOptions.none.name)
             return
         }
         this.bijectionType = _bijectionType
         this.setBijection()
     }
     setBijection() {
-        switch (this.bijectionType) {
-            case bijectionOptions.none:
-                this.bijectionFunction = bijections.none
-                break
-            case bijectionOptions.reverse:
-                this.bijectionFunction = bijections.reverse
-                break
-            case bijectionOptions.randomAffine:
-                this.bijectionFunction = bijections.randomAffine
-                break
-            case bijectionOptions.randomChunkAffine:
-                this.bijectionFunction = bijections.randomChunkAffine
-                break
-            case bijectionOptions.rotateLeftByPixel:
-                this.bijectionFunction = bijections.rotateLeftByPixel
-                break
-            case bijectionOptions.rotateRightByPixel:
-                this.bijectionFunction = bijections.rotateRightByPixel
-                break
-            case bijectionOptions.custom:
-                this.bijectionFunction = customBijection
-                break
-            default:
-                this.bijectionFunction = bijections.none
-        }
+        const slice = bijectionOptions[this.bijectionType ]
+        this.bijectionCallback = () => slice.update(this)
+        this.bijectionFunction = slice.fn
     }
     setDecoder() {
         switch (this.channelFormat) {

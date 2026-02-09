@@ -1,4 +1,4 @@
-import * as affine from "../src/utils/bijections/randomAffine.js"
+import * as affine from "../src/utils/bijections/affinePixel.js"
 import { Logger } from "./Logger.js"
 const channelSize = 24n
 const pixelCount = 16
@@ -20,7 +20,7 @@ const pix = {
 }
 
 let a = makeGoodA([0, 2, 0, 3, 0, 4], pix, img) //0x7fffffn
-const n = bitMask + 1n
+const n = bitMask
 const args = {
     a,
     n,
@@ -87,7 +87,7 @@ function makeGoodA(arr = [0, 2], pix, img) {
     const n = Number(img.bitWidth) / 4
     substr = substr.padStart(n, substr)
     const a = BigInt("0x" + substr)
-    if (a % 2n === 0n) console.error("notOdd")
+    a |= 1n; // force odd number
     return a
 }
 

@@ -1,15 +1,17 @@
-import * as A from "./randomAffine.js"
-import { intToGrey, greyToInt } from "./packedGrey.js"
+import * as affine from "./affinePixel.js"
 import { getStrideFromChannel, getStrideCount } from "./stride.js"
+import { calculateOnFeild } from "./primitives.js"
+
 const params = {
     greySearch: {},
     greyFn: () => {},
     greyInvFn: () => {},
     bijSearch: {},
-    bijFn: A.randomAffine8Bit,
-    bijInvFn: A.invertRandomAffine8Bit,
+    bijFn: affine.randomAffine8Bit,
+    bijInvFn: affine.invertAffine8Bit,
 }
-export function updateParams(constants) {
+
+export function updateGreyAffine(constants) {
     const imageInfo = { bitWidth: BigInt(constants.absoluteMaxBitLength) }
     // 4 pixels
     const pixelCount = 2
@@ -28,17 +30,17 @@ export function updateParams(constants) {
     bijSearch.count = getStrideCount(bijSearch, imageInfo)
 
     if (cnt === 1) {
-        params.bijFn = A.randomAffine8Bit
-        params.bijInvFn = A.invertRandomAffine8Bit
+        params.bijFn = affine.randomAffine8Bit
+        params.bijInvFn = affine.invertAffine8Bit
     } else if (cnt === 2) {
-        params.bijFn = A.randomAffine16Bit
-        params.bijInvFn = A.invertRandomAffine16Bit
+        params.bijFn = affine.randomAffine16Bit
+        params.bijInvFn = affine.invertAffine16Bit
     } else if (cnt === 3) {
-        params.bijFn = A.randomAffine24Bit
-        params.bijInvFn = A.invertRandomAffine24Bit
+        params.bijFn = affine.randomAffine24Bit
+        params.bijInvFn = affine.invertAffine24Bit
     } else if (cnt === 4) {
-        params.bijFn = A.randomAffine32Bit
-        params.bijInvFn = A.invertRandomAffine32Bit
+        params.bijFn = affine.randomAffine32Bit
+        params.bijInvFn = affine.invertAffine32Bit
     }
     params.greySearch = greySearch
     params.greyRun = greyRun
@@ -46,34 +48,45 @@ export function updateParams(constants) {
     // console.log({ params })
 }
 
-export function customBijection(hexBigInt) {
+export function greyAffine(hexBigInt) {
     const { greySearch, bijSearch, greyFn, bijFn } = params
     const grey = calculateOnFeild(hexBigInt, greySearch, greyFn)
     const bijeciton = calculateOnFeild(grey, bijSearch, bijFn)
     return bijeciton
 }
-export function customInversion(hexBigInt) {
+
+export function inverseGreyAffine(hexBigInt) {
     const { greySearch, bijSearch, greyInvFn, bijInvFn } = params
     const invbij = calculateOnFeild(hexBigInt, bijSearch, bijInvFn)
     const invGrey = calculateOnFeild(invbij, greySearch, greyInvFn)
     return invGrey
 }
 
-export function calculateOnFeild(hexBigInt, params, calc) {
-    const bitWidth = params.bitWidth
-    const bitMask = params.bitMask // 2*bitWidth -1
-    const count = params.count
-    let result = 0n
+export function intToGrey(value, { count, bitWidth, bitMask }) {
+    let out = 0n
     let shift = 0n
+    let parity = 0n
     for (let i = 0; i < count; i++) {
-        const val = (hexBigInt >> shift) & bitMask
-        const r = calc(val)
-        // logBigInts(val, r)
-        // console.log(i, val, r)
-        result |= r << shift
+        const v = value & bitMask
+        value >>= bitWidth
+        const id = parity === 0n ? v : bitMask - v
+        out |= (id & bitMask) << shift
+        parity ^= id & 1n
         shift += bitWidth
     }
-    return result
+    return out
 }
-
-
+export function greyToInt(value, { count, bitWidth, bitMask }) {
+    let out = 0n
+    let shift = 0n
+    let parity = 0n
+    for (let i = 0; i < count; i++) {
+        const id = value & bitMask
+        value >>= bitWidth
+        const v = parity === 0n ? id : bitMask - id
+        out |= (v & bitMask) << shift
+        parity ^= id & 1n
+        shift += bitWidth
+    }
+    return out
+}

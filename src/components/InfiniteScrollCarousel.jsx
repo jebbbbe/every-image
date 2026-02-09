@@ -332,20 +332,6 @@ function InfiniteScrollCarousel() {
         function setAllLoading() {
             setLoading(Array(constants.maxImgElem).fill(true))
         }
-        window.settings = {
-            constants: constants,
-            cache: cache,
-            queue: queue,
-            camera: camera,
-            selectedImages: selectedImages,
-        }
-        window.s = window.settings
-        console.log(settings)
-        console.log(constants)
-        console.log(cache)
-        console.log(queue)
-        console.log(camera)
-        console.log(selectedImages)
 
 
         // Cleanup: cancel all
@@ -356,7 +342,6 @@ function InfiniteScrollCarousel() {
             window.removeEventListener("keyup", onKeyUp)
             window.addEventListener("resize", resize)
             queue.clear()
-            window.settings = {}
         }
     }, [])
 

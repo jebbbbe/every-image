@@ -1,33 +1,37 @@
-import { shim } from "./shim.js"
+import { shim } from "../shim.js"
 import * as fs from "fs"
 import * as path from "path"
 import sharp from "sharp"
-import * as core from "./core.js"
-import { saveJSON, readAllFiles } from "./saveAsset.js"
+import * as core from "../core.js"
+import { getInverse } from "../../src/utils/bijections/inverseMap.js"
+import { saveJSON, readAllFiles } from "../saveAsset.js"
 
 const share = core.share
 const constants = share.constants
 const locations = core.locations
 const bijections = share.bijections
 
-export async function main({ verbose = true }) {
+export async function main({ verbose = true, extraTargets = false, exportDir = locations.resizedDir }) {
     verbose && console.log("")
     verbose && console.log("Converting custom images to json")
     constants.useCustomScrollImages = false // turn off
     const assetsToRender = readAllFiles(locations.sampleDir)
     const pathArray = new Array(assetsToRender.length)
     const titles = new Array(assetsToRender.length)
-
     for (let i = 0; i < assetsToRender.length; i++) {
         pathArray[i] = path.join(locations.sampleDir, assetsToRender[i])
         titles[i] = assetsToRender[i].split(".")[0] // remove ext
     }
-
-    await core.renderFromCallback(renderJsonSlice, {
-        pathArray: pathArray,
-        titles: titles,
-        verbose: verbose,
-    })
+    await core.renderFromCallback(
+        renderJsonSlice,
+        {
+            pathArray: pathArray,
+            titles: titles,
+            verbose: verbose,
+            exportDir,
+        },
+        extraTargets
+    )
 }
 
 async function pathToUintArray(filePath, width, height, fit = "cover") {
@@ -57,9 +61,10 @@ async function renderJsonSlice({
     bijectionType,
     verbose = true,
     renderTest = false,
+    exportDir = locations.resizedDir,
 }) {
     let bIntFiles = {}
-    let bijInv = bijections.inverseMap.get(bijectionType)
+    let bijInv = getInverse(bijectFunction)
     if (bijectionType === undefined) {
         console.error("couldnt find Inverse Bijeciton")
         bijInv = bijections.none
@@ -74,6 +79,6 @@ async function renderJsonSlice({
         bIntFiles[titles[i]] = bInt
     }
     let saveFile = constants.getJsonFilePath()
-    saveFile = path.join(locations.resizedDir, saveFile)
-    await saveJSON({ obj: bIntFiles, saveFile, verbose, codex:constants.transportBigIntWrite })
+    saveFile = path.join(exportDir, saveFile)
+    await saveJSON({ obj: bIntFiles, saveFile, verbose, codex: constants.transportBigIntWrite })
 }

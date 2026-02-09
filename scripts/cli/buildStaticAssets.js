@@ -1,11 +1,11 @@
 //re-renders everything
-import { main as imageToBigInt } from "../imageToBigInt.js"
-import { main as imageToScrollPos } from "../scroll.js"
-import { main as render } from "../render.js"
+import { main as imageToBigInt } from "../renderBuild/imageToBigInt.js"
+import { main as imageToScrollPos } from "../renderBuild/scroll.js"
+import { main as render } from "../renderBuild/render.js"
 
 // update order:
 // update json of generated images
-await imageToBigInt({ verbose: true })
+await imageToBigInt({ verbose: true, renderPreVis: false })
 //  update scroll arrays
 await imageToScrollPos({ verbose: true })
 //  update render out srcs

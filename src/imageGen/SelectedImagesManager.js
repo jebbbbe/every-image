@@ -1,4 +1,4 @@
-import { fileTypes } from "../constants.js"
+import { fileTypes } from "./options.js"
 import jsonScrollManifest from "../static/scrollManifest.json" with { type: "json" }
 import defaultScrollContent from "../static/defaultScroll.json" with { type: "json" }
 

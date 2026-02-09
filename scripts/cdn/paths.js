@@ -7,4 +7,8 @@ export const paths = {
         src: "public/rendered/",
         dst: "rendered/",
     },
+    samples : {
+        src: "public/samples/",
+        dst: "samples/",
+    }
 }
