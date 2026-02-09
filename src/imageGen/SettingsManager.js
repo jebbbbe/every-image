@@ -14,8 +14,8 @@ export class SettingsManager {
         this.maxImgElem = 500 // dont update...?
         this.pixelateImages = true
 
-        this.imageWidth = 32
-        this.imageHeight = 32
+        this.imageWidth = 64
+        this.imageHeight = 64
         this.imageAspect = 1
         this.pixelCount = this.imageWidth * this.imageHeight
         this.channelFormat = channelFormats.rgb
@@ -40,7 +40,7 @@ export class SettingsManager {
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionType = bijectionOptions.interleave02.name
+        this.bijectionType = bijectionOptions.interleave003.name
         this.bijectionFunction
         this.bijectionCallback = undefined
 
@@ -51,7 +51,7 @@ export class SettingsManager {
         this.scrollBasePath = cdnURL + "/json/scroll/"
         this.imageSrcDir = ""
         this.imagePathSegment = ""
-        this.defaultScrollFile = "none_rgb_32_32.json"
+        this.defaultScrollFile = "interleave003_rgb_64_64.json" //must re render when we change this
         this.renderManifest = [
             // // 1:1
             // { w: 1, h: 1 },
@@ -76,7 +76,7 @@ export class SettingsManager {
             // { w: 16, h: 32 },
         ]
         this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
-        this.renderBijecitons = [bijectionOptions.none.name, bijectionOptions.reverse.name, bijectionOptions.interleave02.name]
+        this.renderBijecitons = [bijectionOptions.none.name, bijectionOptions.reverse.name, bijectionOptions.interleave02.name, bijectionOptions.interleave003.name]
         this.rendersInManifest = false
         this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
         this.transportBigIntRead = transportCodec.parseJsontoBigInt

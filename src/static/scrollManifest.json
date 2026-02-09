@@ -22,5 +22,13 @@
   "interleave02_rgb_4_4.json",
   "interleave02_rgb_32_32.json",
   "interleave02_rgb_63_63.json",
-  "interleave02_rgb_64_64.json"
+  "interleave02_rgb_64_64.json",
+  "interleave003_r_4_4.json",
+  "interleave003_r_32_32.json",
+  "interleave003_r_63_63.json",
+  "interleave003_r_64_64.json",
+  "interleave003_rgb_4_4.json",
+  "interleave003_rgb_32_32.json",
+  "interleave003_rgb_63_63.json",
+  "interleave003_rgb_64_64.json"
 ]

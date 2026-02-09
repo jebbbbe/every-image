@@ -44,11 +44,11 @@ const extraTargets = {
         // "greyAffine",
         // "interleaveReverse",
         // "interleaveNoFeild",
-        "interleave02",
-        // "interleave003",
+        // "interleave02",
+        "interleave003",
         // "interleave0306",
         // "interleave030405",
-        "interleaveDoubleAffine",
+        // "interleaveDoubleAffine",
     ], // ["interleave"],
 }
 const maxImages = 1
