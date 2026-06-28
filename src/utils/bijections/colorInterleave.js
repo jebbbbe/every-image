@@ -2,6 +2,7 @@ import * as stride from "./stride.js"
 import * as affinePixel from "./affinePixel.js"
 import * as primitives from "./primitives.js"
 import { calculateOnFeild } from "./primitives.js"
+import { b } from "./bTerm.js"
 
 const state02 = {}
 export const updateInterleave02 = makeUpdate(state02, [0, 2])
@@ -19,7 +20,7 @@ export const interleave0306 = (x) => interleave(x, state0306)
 export const inverseInterleave0306 = (y) => inverseInterleave(y, state0306)
 
 const state030405 = {}
-export const updateInterleave030405 = makeUpdate(state030405, [0,3,0,4,0,5])
+export const updateInterleave030405 = makeUpdate(state030405, [0, 3, 0, 4, 0, 5])
 export const interleave030405 = (x) => interleave(x, state030405)
 export const inverseInterleave030405 = (y) => inverseInterleave(y, state030405)
 
@@ -58,7 +59,7 @@ export function setInverleaveState(constants, state = _state, pattern = [0, 2]) 
     state.common = stride.getCommonStrides(constants)
     // get affine args
     const affineArgs = {
-        b: 0n,
+        b,
         n: state.common.image.bitMask,
     }
     affineArgs.a = generateATerm(state, pattern)
@@ -93,6 +94,7 @@ export function setInverleaveState(constants, state = _state, pattern = [0, 2]) 
 }
 
 export function interleave(x, { affineArgs, common, fn } = _state) {
+    console.log(affineArgs)
     // affine on whole range
     x = primitives.affine(x, affineArgs)
     //affine on color
@@ -109,7 +111,6 @@ export function inverseInterleave(y, { affineArgs, common, fn } = _state) {
     y = primitives.invertAffine(y, affineArgs)
     return y
 }
-
 
 export function interleaveDoubleAffine(x, { affineArgs, common, fn } = _state) {
     x = primitives.affine(x, affineArgs)
