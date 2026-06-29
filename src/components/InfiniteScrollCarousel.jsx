@@ -4,8 +4,10 @@ import ImageItem from "./imageItem/ImageItem"
 import { constants, selectedImages, camera, cache, queue, imageGenerator, initCache } from "../main"
 
 function InfiniteScrollCarousel() {
+    const carouselRef = useRef(null)
     const trackRef = useRef(null)
     const dummyRef = useRef(null)
+    const lastTouchYRef = useRef(null)
     const [blobURLs, setBlobURLs] = useState(Array(constants.maxImgElem).fill(null)) // Store URLs for  slides
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
 
@@ -116,6 +118,7 @@ function InfiniteScrollCarousel() {
 
         window.addEventListener("scroll", onScroll)
         function onScroll() {
+            console.log("scroll")
             camera.alignRow()// adjust track to nearest row
             let p = camera.getScroll()
             let newPos = selectedImages.getNearestImgFromPercent(p)
@@ -149,6 +152,7 @@ function InfiniteScrollCarousel() {
         let ctrlPressed = false
         window.addEventListener("wheel", onWheel, { passive: false })
         function onWheel(e) {
+            console.log("wheel")
             if (ctrlPressed) return // keep cntril + szoom behavior?
             // console.log("")
             // console.log("WHEEL")
@@ -163,11 +167,33 @@ function InfiniteScrollCarousel() {
             resetActiveImgQueue()
         }
 
-        // touch events...
-        window.addEventListener("touchmove", onTouchmove, { passive: false })
+        // touch events
+        const carousel = carouselRef.current
+        carousel?.addEventListener("touchstart", onTouchstart, { passive: true })
+        carousel?.addEventListener("touchmove", onTouchmove, { passive: false })
+        carousel?.addEventListener("touchend", onTouchend)
+        carousel?.addEventListener("touchcancel", onTouchend)
+
+        function onTouchstart(e) {
+            const touch = e.touches[0]
+            lastTouchYRef.current = touch ? touch.clientY : null
+        }
+
         function onTouchmove(e) {
+            const touch = e.touches[0]
+            if (!touch || lastTouchYRef.current === null) return
+
             e.preventDefault()
-            // console.log(e);
+            const deltaY = lastTouchYRef.current - touch.clientY
+            lastTouchYRef.current = touch.clientY
+
+            const enqueueView = camera.processWheelEvent(deltaY)
+            if (!enqueueView) return
+            resetActiveImgQueue()
+        }
+
+        function onTouchend() {
+            lastTouchYRef.current = null
         }
 
         // Keyboard
@@ -340,7 +366,11 @@ function InfiniteScrollCarousel() {
             window.removeEventListener("wheel", onWheel)
             window.removeEventListener("keydown", onKeyDown)
             window.removeEventListener("keyup", onKeyUp)
-            window.addEventListener("resize", resize)
+            window.removeEventListener("resize", resize)
+            carousel?.removeEventListener("touchstart", onTouchstart)
+            carousel?.removeEventListener("touchmove", onTouchmove)
+            carousel?.removeEventListener("touchend", onTouchend)
+            carousel?.removeEventListener("touchcancel", onTouchend)
             queue.clear()
         }
     }, [])
@@ -350,7 +380,7 @@ function InfiniteScrollCarousel() {
         this seems sloq, doesnt react have to go over the entire loop everytime? even if no changes are made...?
         */
         <>
-            <div className="carousel">
+            <div className="carousel" ref={carouselRef}>
                 <div className="carousel-track" ref={trackRef}>
                     {Array.from({ length: constants.rowCount }, (_, i) => (
                         <div className="carousel-slide" key={i}>
