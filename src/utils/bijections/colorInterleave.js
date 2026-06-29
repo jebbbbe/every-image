@@ -94,7 +94,6 @@ export function setInverleaveState(constants, state = _state, pattern = [0, 2]) 
 }
 
 export function interleave(x, { affineArgs, common, fn } = _state) {
-    console.log(affineArgs)
     // affine on whole range
     x = primitives.affine(x, affineArgs)
     //affine on color

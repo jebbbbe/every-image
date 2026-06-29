@@ -28,9 +28,10 @@ export class ImageTaskQueue {
      * @param {function} generateBlob - async funciton to make the blob
      * @param {function} updateUI - update ui state
      */
-    setFunctionRefs(generateBlob, updateUI) {
+    setFunctionRefs(generateBlob, updateUI, updateError = () => { }) {
         this.generateBlob = generateBlob
         this.updateUI = updateUI
+        this.updateError = updateError
     }
 
     startNewBatch(length) {
@@ -144,6 +145,12 @@ export class ImageTaskQueue {
                     this.updateUI(url, rowIndex, renderCnt, this.renderBatchIndex, false)
                 } else {
                     this.logPos(data.b, data.r, "stale")
+                }
+            })
+            .catch((err) => {
+                console.error(err)
+                if (renderCnt === this.renderBatchIndex) {
+                    this.updateError(rowIndex, renderCnt, this.renderBatchIndex)
                 }
             })
             .finally(() => {

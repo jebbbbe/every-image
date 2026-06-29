@@ -10,11 +10,13 @@ function InfiniteScrollCarousel() {
     const lastTouchYRef = useRef(null)
     const [blobURLs, setBlobURLs] = useState(Array(constants.maxImgElem).fill(null)) // Store URLs for  slides
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
+    const [errors, setErrors] = useState(Array(constants.maxImgElem).fill(false))
 
     useEffect(() => {
         camera.setRefs(trackRef.current, dummyRef.current)
         cache.clear()
-        queue.setFunctionRefs(generateBlob, updateUI)
+        initCache() // testing
+        queue.setFunctionRefs(generateBlob, updateUI, updateError)
         camera.onResetFn = resetActiveImgQueue
         resetActiveImgQueue()
         function resetActiveImgQueue() {
@@ -324,6 +326,11 @@ function InfiniteScrollCarousel() {
                     next[rowIndex] = false
                     return next
                 })
+                setErrors((errs) => {
+                    const next = [...errs]
+                    next[rowIndex] = false
+                    return next
+                })
                 return true // return if cached
             } else {
                 queue.enqueue(imageIndex, rowIndex)
@@ -354,9 +361,27 @@ function InfiniteScrollCarousel() {
                 next[rowIndex] = false
                 return next
             })
+            setErrors((errs) => {
+                const next = [...errs]
+                next[rowIndex] = false
+                return next
+            })
+        }
+        function updateError(rowIndex) {
+            setLoading((load) => {
+                const next = [...load]
+                next[rowIndex] = false
+                return next
+            })
+            setErrors((errs) => {
+                const next = [...errs]
+                next[rowIndex] = true
+                return next
+            })
         }
         function setAllLoading() {
             setLoading(Array(constants.maxImgElem).fill(true))
+            setErrors(Array(constants.maxImgElem).fill(false))
         }
 
 
@@ -393,6 +418,7 @@ function InfiniteScrollCarousel() {
                                         src={blobURLs[idx]}
                                         alt={`Slide ${idx}`}
                                         blobLoading={loading[idx]}
+                                        blobError={errors[idx]}
                                         index={idx}
                                     />
                                 )

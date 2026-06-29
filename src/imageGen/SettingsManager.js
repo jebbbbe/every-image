@@ -31,7 +31,7 @@ export class SettingsManager {
         this.maxEntries = Math.floor((250 * 1024 * 1024) / 4096)
 
         // for image generation
-        this.maxConcurrency = navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4
+        this.maxConcurrency = navigator.hardwareConcurrency ? Math.max(navigator.hardwareConcurrency - 1, 1) : 4
         // this.maxConcurrency = 3
 
         this.usePreloadedScroll = true // quantize scroll position for rendered images
@@ -76,7 +76,12 @@ export class SettingsManager {
             // { w: 16, h: 32 },
         ]
         this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
-        this.renderBijecitons = [bijectionOptions.none.name, bijectionOptions.reverse.name, bijectionOptions.interleave02.name, bijectionOptions.interleave003.name]
+        this.renderBijecitons = [
+            bijectionOptions.none.name,
+            bijectionOptions.reverse.name,
+            bijectionOptions.interleave02.name,
+            bijectionOptions.interleave003.name,
+        ]
         this.rendersInManifest = false
         this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
         this.transportBigIntRead = transportCodec.parseJsontoBigInt
@@ -187,7 +192,7 @@ export class SettingsManager {
         this.setBijection()
     }
     setBijection() {
-        const slice = bijectionOptions[this.bijectionType ]
+        const slice = bijectionOptions[this.bijectionType]
         this.bijectionCallback = () => slice.update(this)
         this.bijectionFunction = slice.fn
     }
