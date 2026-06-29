@@ -65,5 +65,6 @@
 @media (max-width: 600px) {
     .carousel-slide {
         flex-direction: column;
+        max-height: none;
     }
 }
