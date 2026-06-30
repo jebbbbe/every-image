@@ -8,6 +8,9 @@ function InfiniteScrollCarousel() {
     const trackRef = useRef(null)
     const dummyRef = useRef(null)
     const lastTouchYRef = useRef(null)
+    const lastTouchTimeRef = useRef(null)
+    const touchVelocityRef = useRef(0)
+    const momentumFrameRef = useRef(null)
     const [blobURLs, setBlobURLs] = useState(Array(constants.maxImgElem).fill(null)) // Store URLs for  slides
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
     const [errors, setErrors] = useState(Array(constants.maxImgElem).fill(false))
@@ -171,14 +174,24 @@ function InfiniteScrollCarousel() {
 
         // touch events
         const carousel = carouselRef.current
+        function cancelMomentum() {
+            if (momentumFrameRef.current !== null) {
+                cancelAnimationFrame(momentumFrameRef.current)
+                momentumFrameRef.current = null
+            }
+        }
+
         carousel?.addEventListener("touchstart", onTouchstart, { passive: true })
         carousel?.addEventListener("touchmove", onTouchmove, { passive: false })
         carousel?.addEventListener("touchend", onTouchend)
         carousel?.addEventListener("touchcancel", onTouchend)
 
         function onTouchstart(e) {
+            cancelMomentum()
             const touch = e.touches[0]
             lastTouchYRef.current = touch ? touch.clientY : null
+            lastTouchTimeRef.current = performance.now()
+            touchVelocityRef.current = 0
         }
 
         function onTouchmove(e) {
@@ -187,7 +200,11 @@ function InfiniteScrollCarousel() {
 
             e.preventDefault()
             const deltaY = lastTouchYRef.current - touch.clientY
+            const now = performance.now()
+            const elapsed = Math.max(now - (lastTouchTimeRef.current ?? now), 1)
+            touchVelocityRef.current = (deltaY / elapsed) * 16.67
             lastTouchYRef.current = touch.clientY
+            lastTouchTimeRef.current = now
 
             const enqueueView = camera.processWheelEvent(deltaY)
             if (!enqueueView) return
@@ -196,6 +213,25 @@ function InfiniteScrollCarousel() {
 
         function onTouchend() {
             lastTouchYRef.current = null
+            lastTouchTimeRef.current = null
+
+            let velocity = touchVelocityRef.current
+            if (Math.abs(velocity) < 0.1) return
+
+            const step = () => {
+                velocity *= 0.95
+                if (Math.abs(velocity) < 0.1) {
+                    momentumFrameRef.current = null
+                    return
+                }
+
+                const enqueueView = camera.processWheelEvent(velocity)
+                if (enqueueView) resetActiveImgQueue()
+
+                momentumFrameRef.current = requestAnimationFrame(step)
+            }
+
+            momentumFrameRef.current = requestAnimationFrame(step)
         }
 
         // Keyboard
@@ -392,6 +428,7 @@ function InfiniteScrollCarousel() {
             window.removeEventListener("keydown", onKeyDown)
             window.removeEventListener("keyup", onKeyUp)
             window.removeEventListener("resize", resize)
+            cancelMomentum()
             carousel?.removeEventListener("touchstart", onTouchstart)
             carousel?.removeEventListener("touchmove", onTouchmove)
             carousel?.removeEventListener("touchend", onTouchend)
