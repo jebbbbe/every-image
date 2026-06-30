@@ -434,6 +434,7 @@ function InfiniteScrollCarousel() {
             carousel?.removeEventListener("touchend", onTouchend)
             carousel?.removeEventListener("touchcancel", onTouchend)
             queue.clear()
+            cache.clear()
         }
     }, [])
 
