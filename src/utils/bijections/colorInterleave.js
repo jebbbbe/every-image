@@ -9,7 +9,8 @@ export const updateInterleave02 = makeUpdate(state02, [0, 2])
 export const interleave02 = (x) => interleave(x, state02)
 export const inverseInterleave02 = (y) => inverseInterleave(y, state02)
 
-const state003 = {}
+const state003 = {b}
+// const state003 = {}
 export const updateInterleave003 = makeUpdate(state003, [0, 0, 3])
 export const interleave003 = (x) => interleave(x, state003)
 export const inverseInterleave003 = (y) => inverseInterleave(y, state003)
@@ -28,6 +29,11 @@ const stateNoFeild = {}
 export const updateInterleaveNoFeild = makeUpdate(stateNoFeild, [0, 2])
 export const interleaveNoFeild = (x) => simpleInterleave(x, stateNoFeild)
 export const inverseInterleaveNoFeild = (y) => inversesimpleInterleave(y, stateNoFeild)
+
+const state003BTerm = { b }
+export const updateInterleave003BTerm = makeUpdate(state003BTerm, [0, 0, 3])
+export const interleave003BTerm = (x) => interleave(x, state003BTerm)
+export const inverseInterleave003BTerm = (y) => inverseInterleave(y, state003BTerm)
 
 function makeUpdate(state, pattern) {
     return (constants) => setInverleaveState(constants, state, pattern)
@@ -59,7 +65,7 @@ export function setInverleaveState(constants, state = _state, pattern = [0, 2]) 
     state.common = stride.getCommonStrides(constants)
     // get affine args
     const affineArgs = {
-        b,
+        b: state.b ?? 0n,
         n: state.common.image.bitMask,
     }
     affineArgs.a = generateATerm(state, pattern)

@@ -40,7 +40,8 @@ export class SettingsManager {
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionType = bijectionOptions.interleave003.name
+        // this.bijectionType = bijectionOptions.interleave003.name
+        this.bijectionType = bijectionOptions.interleave003BTerm.name
         this.bijectionFunction
         this.bijectionCallback = undefined
 

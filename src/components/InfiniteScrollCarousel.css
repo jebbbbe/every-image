@@ -8,7 +8,7 @@
     overflow: hidden;
     touch-action: none;
     z-index: 100;
-    background-color: blue;
+    /* background-color: blue;   */
 }
 
 .carousel-track {
