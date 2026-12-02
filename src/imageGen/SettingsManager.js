@@ -3,7 +3,9 @@ import * as transportCodec from "../utils/transportCodec.js"
 import * as bijections from "../utils/bijections/main.js"
 import { formatData, channelFormats, fileTypes, bijectionOptions } from "./options.js"
 
-const assetBase = import.meta?.env?.VITE_ASSET_BASE || ""
+const isDev = import.meta.env ? import.meta.env.DEV : false
+// Vite serves public/ at the root in dev, regardless of the configured CDN.
+const assetBase = !isDev && import.meta.env ? import.meta.env.VITE_ASSET_BASE || "" : ""
 
 export class SettingsManager {
     constructor() {
@@ -45,9 +47,9 @@ export class SettingsManager {
         this.bijectionFunction
         this.bijectionCallback = undefined
 
-        // REMOTE
+        // Local public/ assets in dev; configured asset host in production.
         const cdnURL = assetBase
-        this.isDev = cdnURL === ""
+        this.isDev = isDev
         this.imageBasePath = cdnURL + "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
         this.scrollBasePath = cdnURL + "/json/scroll/"
         this.imageSrcDir = ""
@@ -82,6 +84,7 @@ export class SettingsManager {
             bijectionOptions.reverse.name,
             bijectionOptions.interleave02.name,
             bijectionOptions.interleave003.name,
+            bijectionOptions.interleave003BTerm.name,
         ]
         this.rendersInManifest = false
         this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
