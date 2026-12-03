@@ -1,5 +1,39 @@
 # todo
 
+- [x] bterm bijection
+- [x] b64 codec
+- [ ] scroll pegs load async
+- [ ] bterm resolution fix
+- [ ] search by camera
+- [ ] search by upload
+- [ ] more pegs
+- [ ] settings css
+- [ ] click to enlarge
+- [ ] mobile checks
+- [ ] async queue fix
+- [ ] test larger image default
+- [ ] css grid aspect
+- [ ] readme, www page
+- [ ] CDN fix
+
+# further
+
+- [ ] convert to tsx/ts
+- [ ] convert to NEXt for SSR
+- [ ] build tools
+- [ ] pagnation
+- [ ] url params
+- [ ] CDN/cache for sitemap
+- [ ] css grid?
+- [ ] muti thread asyc queue
+- [ ] bench codex
+- [ ] bench swar
+- [ ] bench threaded swar
+- [ ] bench wasm
+- [ ] bench threaded wasm
+
+### archive
+
 - [ ] pick final bijection type
 - [ ] bijection fn mapping...
 - [ ] find ~100 images for the scroll effects...
@@ -15,7 +49,7 @@
 - [x] grey + random bij
 - [x] pick little or big endian
 
-        for after making public:
+                  for after making public:
 
 - [ ] loading screen...?
 - [ ] load other prerendered data... (bij args...?), lets us set starting image
