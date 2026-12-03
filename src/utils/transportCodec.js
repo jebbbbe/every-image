@@ -1,4 +1,6 @@
 // shared for ssg and client
+const b64 = "b64:"
+const b64url = "b64url:"
 
 /// JSON
 export function stringifyBigIntToJson(key, value) {
@@ -8,6 +10,23 @@ export function parseJsontoBigInt(key, value) {
     // if (typeof value === "string" && /^-?\d+$/.test(value)) {
     if (typeof value === "string") {
         try {
+            return BigInt(value)
+        } catch {
+            return value
+        }
+    }
+    return value
+}
+
+export function parseJsonToBigIntAuto(key, value) {
+    if (typeof value === "string") {
+        try {
+            if (value.startsWith(b64)) {
+                return fromBase64(value)
+            }
+            if (value.startsWith(b64url)) {
+                return fromBase64URL(value)
+            }
             return BigInt(value)
         } catch {
             return value
@@ -50,6 +69,61 @@ export function parseJsonToBigIntOctal(key, value) {
     }
     return value
 }
+
+// BASE64
+
+function bigIntToBase64(value) {
+    let hex = value.toString(16)
+    if (hex.length % 2) hex = "0" + hex
+    let binary = ""
+    for (let i = 0; i < hex.length; i += 2) {
+        binary += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16))
+    }
+    return btoa(binary)
+}
+
+function base64ToBigInt(value) {
+    const binary = atob(value)
+    let hex = ""
+    for (let i = 0; i < binary.length; i++) {
+        hex += binary.charCodeAt(i).toString(16).padStart(2, "0")
+    }
+    return BigInt("0x" + hex)
+}
+
+// prefixes for types
+function toBase64Prefixed(prefix = "", value) {
+    return prefix + bigIntToBase64(value)
+}
+
+function fromBase64Prefixed(prefix = "", value) {
+    return base64ToBigInt(value.slice(prefix.length))
+}
+
+const base64 = (value) => toBase64Prefixed(b64, value)
+const base64URL = (value) => toBase64Prefixed(b64url, value).replaceAll("+", "-").replaceAll("/", "_")
+const base64raw = (value) => toBase64Prefixed("", value)
+
+const fromBase64 = (value) => fromBase64Prefixed(b64, value)
+const fromBase64URL = (value) => fromBase64Prefixed(b64url, value.replaceAll("-", "+").replaceAll("_", "/"))
+const fromBase64Raw = (value) => fromBase64Prefixed("", value)
+
+// read/write json parser
+function isBigint(code, key, value) {
+    return typeof value === "bigint" ? code(value) : value
+}
+
+function isString(code, key, value) {
+    return typeof value === "string" ? code(value) : value
+}
+
+export const stringifyBigIntToJsonBase64 = (key, value) => isBigint(base64, key, value)
+export const stringifyBigIntToJsonBase64UrlPrefixed = (key, value) => isBigint(base64URL, key, value)
+export const stringifyBigIntToJsonBase64Raw = (key, value) => isBigint(base64raw, key, value)
+
+export const parseJsonToBigIntBase64 = (key, value) => isString(fromBase64, key, value)
+export const parseJsonToBigIntBase64UrlPrefixed = (key, value) => isString(fromBase64URL, key, value)
+export const parseJsonToBigIntBase64Raw = (key, value) => isString(fromBase64Raw, key, value)
 
 /// BUFFER
 

@@ -87,8 +87,8 @@ export class SettingsManager {
             bijectionOptions.interleave003BTerm.name,
         ]
         this.rendersInManifest = false
-        this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
-        this.transportBigIntRead = transportCodec.parseJsontoBigInt
+        this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonBase64
+        this.transportBigIntRead = transportCodec.parseJsonToBigIntAuto
 
         this.updateSettings()
     }
