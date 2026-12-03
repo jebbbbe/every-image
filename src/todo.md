@@ -2,6 +2,7 @@
 
 - [x] bterm bijection
 - [x] b64 codec
+- [ ] can i use img fiels for pegs?
 - [ ] scroll pegs load async
 - [ ] bterm resolution fix
 - [ ] search by camera
@@ -34,13 +35,13 @@
 
 ### archive
 
-- [ ] pick final bijection type
-- [ ] bijection fn mapping...
+- [x] pick final bijection type
+- [x] bijection fn mapping...
 - [ ] find ~100 images for the scroll effects...
 - [ ] settings css and buttons
 - [ ] mobile debugging
-- [ ] resize page, add more row count
-- [ ] website...
+- [x] resize page, add more row count
+- [x] website...
 - [x] write up
 - [x] previs render
 - [x] how to get intreseting bijeciton effects with scrolling?
@@ -49,7 +50,7 @@
 - [x] grey + random bij
 - [x] pick little or big endian
 
-                  for after making public:
+# for after making public:
 
 - [ ] loading screen...?
 - [ ] load other prerendered data... (bij args...?), lets us set starting image
