@@ -2,6 +2,14 @@
 const b64 = "b64:"
 const b64url = "b64url:"
 
+// todo
+/*
+index file
+seperate parses and logic
+ts
+Uint8 Methods with base64, etc.
+*/
+
 /// JSON
 export function stringifyBigIntToJson(key, value) {
     return typeof value === "bigint" ? value.toString() : value
@@ -75,20 +83,30 @@ export function parseJsonToBigIntOctal(key, value) {
 function bigIntToBase64(value) {
     let hex = value.toString(16)
     if (hex.length % 2) hex = "0" + hex
-    let binary = ""
+    const binary = new Array(hex.length / 2)
     for (let i = 0; i < hex.length; i += 2) {
-        binary += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16))
+        binary[i / 2] = String.fromCharCode(parseInt(hex.slice(i, i + 2), 16))
     }
-    return btoa(binary)
+    return btoa(binary.join(""))
 }
 
 function base64ToBigInt(value) {
     const binary = atob(value)
-    let hex = ""
+    const hex = new Array(binary.length)
     for (let i = 0; i < binary.length; i++) {
-        hex += binary.charCodeAt(i).toString(16).padStart(2, "0")
+        hex[i] = binary.charCodeAt(i).toString(16).padStart(2, "0")
     }
-    return BigInt("0x" + hex)
+    return BigInt("0x" + hex.join(""))
+}
+
+function bigIntToBase64Uint8Array(value) {
+    let hex = value.toString(16)
+    if (hex.length & 1) hex = "0" + hex
+    return Uint8Array.fromHex(hex).toBase64()
+}
+
+function base64ToBigIntUint8Array(value) {
+    return BigInt("0x" + Uint8Array.fromBase64(value).toHex())
 }
 
 // prefixes for types
