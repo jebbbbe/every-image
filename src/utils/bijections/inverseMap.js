@@ -20,6 +20,7 @@ setInverse(b.randomAffine24BitRedRandomize, b.randomAffine24BitRedRandomize)
 
 //large
 setInverse(b.none, b.none)
+setInverse(b.pixelOnlyBijection, b.inversePixelOnlyBijection)
 setInverse(b.reverse, b.reverse)
 setInverse(b.rotateLeftByPixel, b.rotateRightByPixel)
 setInverse(b.rotateRightByPixel, b.rotateLeftByPixel)

@@ -45,6 +45,12 @@ export const fileTypes = {
 }
 
 export const bijectionOptions = {
+    pixelOnlyBijection: {
+        name: "pixelOnlyBijection",
+        title: "Pixel Only",
+        fn: bijection.pixelOnlyBijection,
+        update: bijection.updatePixelOnlyBijection,
+    },
     none: {
         name: "none",
         title: "None",
