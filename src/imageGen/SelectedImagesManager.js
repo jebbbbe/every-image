@@ -1,6 +1,6 @@
 import { fileTypes } from "./options.js"
-import jsonScrollManifest from "../static/scrollManifest.json" with { type: "json" }
-import defaultScrollContent from "../static/defaultScroll.json" with { type: "json" }
+import jsonScrollManifest from "../generated/scrollManifest.json" with { type: "json" }
+import defaultScrollContent from "../generated/defaultScroll.json" with { type: "json" }
 
 export class SelectedImagesManager {
     constructor(constants) {

@@ -2,7 +2,7 @@ import * as fs from "node:fs/promises"
 import * as path from "node:path"
 import { fileURLToPath } from "node:url"
 import sharp from "sharp"
-import manifest from "../../src/static/scrollManifest.json" with { type: "json" }
+import manifest from "../../src/generated/scrollManifest.json" with { type: "json" }
 import * as imageCodec from "../../src/utils/imageCodec.js"
 import { stringifyBigIntToJsonBase64 } from "../../src/utils/transportCodec.js"
 import { inversePixelOnlyBijection, updatePixelOnlyBijection } from "../../src/utils/bijections/pixelOnlyBijection.js"
@@ -20,7 +20,7 @@ const pixelBits = { r: 8, rgb: 24, rgba: 32 }
 // inverse-pixel-transformed image for interleave(0) to display the source.
 export async function main({
     source = path.join(root, "public/samples/street.jpg"),
-    exportDir = path.join(root, "src/static/strings"),
+    exportDir = path.join(root, "src/generated/strings"),
     verbose = true,
 } = {}) {
     const targets = new Map()

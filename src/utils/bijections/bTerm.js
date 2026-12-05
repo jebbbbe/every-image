@@ -1,4 +1,4 @@
-import imageValue from "../../static/strings/pixelOnlyBijection_rgb_64_64.json" with { type: "json" }
+import imageValue from "../../generated/strings/pixelOnlyBijection_rgb_64_64.json" with { type: "json" }
 import { parseJsonToBigIntAuto } from "../transportCodec.js"
 
 // Inverse-pixel-transformed street.jpg offset, independent of scroll pegs.
