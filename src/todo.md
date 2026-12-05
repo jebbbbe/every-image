@@ -2,13 +2,17 @@
 
 - [x] bterm bijection
 - [x] b64 codec
-- [ ] can i use img fiels for pegs?
+- [x] base 64 fix
+- [x] cli updates
+- [x] json gen git
+- [ ] can i use img files for pegs?
 - [ ] scroll pegs load async
 - [ ] bterm resolution fix
 - [ ] search by camera
 - [ ] search by upload
 - [ ] more pegs
 - [ ] settings css
+- [ ] remove unused settings
 - [ ] click to enlarge
 - [ ] mobile checks
 - [ ] async queue fix
