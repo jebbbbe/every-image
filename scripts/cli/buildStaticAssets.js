@@ -1,6 +1,6 @@
 //re-renders everything
 import { main as imageToBigInt } from "../renderBuild/imageToBigInt.js"
-import { main as imageToScrollPos } from "../renderBuild/scroll.js"
+import { main as imageToScrollPos } from "../renderBuild/imageToScrollPos.js"
 import { main as render } from "../renderBuild/render.js"
 
 // update order:
