@@ -6,7 +6,9 @@
     width: 100%;
     height: 100vh;
     overflow: hidden;
+    touch-action: none;
     z-index: 100;
+    /* background-color: blue;   */
 }
 
 .carousel-track {
@@ -45,6 +47,17 @@
     opacity: 0;
 }
 
+.footer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--image-gap);
+    box-sizing: border-box;
+    visibility: hidden;
+    z-index: 1;
+}
+
 @keyframes scroll {
     from {
         transform: translateY(0);
@@ -63,5 +76,6 @@
 @media (max-width: 600px) {
     .carousel-slide {
         flex-direction: column;
+        max-height: none;
     }
 }

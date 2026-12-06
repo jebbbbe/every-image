@@ -1,7 +1,7 @@
-import { upload, remove } from "../cdn/cdn.js"
+import { uploadBuild, deleteBuild } from "../cdn/cdn.js"
 
 //remove old rendered contenet
-// await remove()
+// await deleteBuild()
 
 // upload rendered content to CDN
 await uploadBuild()

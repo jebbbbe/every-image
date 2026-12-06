@@ -96,8 +96,18 @@ function Navigation() {
                 <div className="row-box">
                     <h1 className="title">EVERY IMAGE</h1>
                     <nav className="icon-tray">
-                        {/* <NavIcon src={searchIcon} id="search-images" alt="Search Button" aria-label="Search" onClick={logImage} /> */}
-                        {/* <NavIcon src={cameraIcon} id="search-webcam" alt="Search with camera Button" aria-label="Search with camera" onClick={logWebcam} /> */}
+                        <NavIcon
+                            src={searchIcon}
+                            id="search-images"
+                            alt="Search Button"
+                            aria-label="Search"
+                            onClick={logImage} />
+                        <NavIcon
+                            src={cameraIcon}
+                            id="search-webcam"
+                            alt="Search with camera Button"
+                            aria-label="Search with camera"
+                            onClick={logWebcam} />
                         <NavLink
                             src={descriptionIcon}
                             id="desciption-button"
@@ -139,14 +149,14 @@ function Navigation() {
                             label="Width"
                             value={imageWidth}
                             min={3}
-                            max={64}
+                            max={64*2}
                             onChange={handleWidthChange}
                         />
                         <SettingsInputSlider
                             label="Height"
                             value={imageHeight}
                             min={3}
-                            max={64}
+                            max={64*2}
                             onChange={handleHeightChange}
                         />
                         {/* BIJECTION DROPDOWN */}

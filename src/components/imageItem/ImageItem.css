@@ -26,7 +26,7 @@
     }
 
     .carousel-img {
-        width: var(--image-render-width);
+        width: var(--image-width);
         height: var(--image-height);
         left: 50%;
         transform: translateX(-50%); /* keep narrower images centered */

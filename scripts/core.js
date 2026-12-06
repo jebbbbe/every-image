@@ -23,7 +23,7 @@ const locations = {
     renderedDir: path.join(__dirname, "../public/rendered"),
     manifestFile: path.join(__dirname, "../src/static/scrollManifest.json"),
     defaultCopySrc: path.join(__dirname, "../public/json/scroll/" + constants.defaultScrollFile),
-    defaultCopyDst: path.join(__dirname, "../src/static/defaultScroll.json"),
+    defaultCopyDst: path.join(__dirname, "../src/generated/defaultScroll.json"),
     previs: path.join(__dirname, "../public/previs"),
 }
 fs.mkdirSync(locations.sampleDir, { recursive: true })
@@ -31,7 +31,7 @@ fs.mkdirSync(locations.resizedDir, { recursive: true })
 fs.mkdirSync(locations.scrollDir, { recursive: true })
 fs.mkdirSync(locations.renderedDir, { recursive: true })
 fs.mkdirSync(locations.previs, { recursive: true })
-fs.mkdirSync(path.join(__dirname, "../src/static"), { recursive: true })
+fs.mkdirSync(path.join(__dirname, "../src/generated"), { recursive: true })
 export { locations }
 
 // shared ctx setup
@@ -45,7 +45,6 @@ selectedImages._getData = function (url) {
     const obj = JSON.parse(jsonText, constants.transportBigIntRead)
     return obj
 }
-await selectedImages.genBigInts()
 const share = { constants, fileTypes, channelFormats, imageCodec, transportCodec, bijections, imageGenerator }
 export { share }
 

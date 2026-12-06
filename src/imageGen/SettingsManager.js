@@ -3,7 +3,9 @@ import * as transportCodec from "../utils/transportCodec.js"
 import * as bijections from "../utils/bijections/main.js"
 import { formatData, channelFormats, fileTypes, bijectionOptions } from "./options.js"
 
-const assetBase = import.meta?.env?.VITE_ASSET_BASE || ""
+const isDev = import.meta.env ? import.meta.env.DEV : false
+// Vite serves public/ at the root in dev, regardless of the configured CDN.
+const assetBase = !isDev && import.meta.env ? import.meta.env.VITE_ASSET_BASE || "" : ""
 
 export class SettingsManager {
     constructor() {
@@ -14,8 +16,8 @@ export class SettingsManager {
         this.maxImgElem = 500 // dont update...?
         this.pixelateImages = true
 
-        this.imageWidth = 64
-        this.imageHeight = 64
+        this.imageWidth = 100
+        this.imageHeight = 100
         this.imageAspect = 1
         this.pixelCount = this.imageWidth * this.imageHeight
         this.channelFormat = channelFormats.rgb
@@ -31,7 +33,7 @@ export class SettingsManager {
         this.maxEntries = Math.floor((250 * 1024 * 1024) / 4096)
 
         // for image generation
-        this.maxConcurrency = navigator.hardwareConcurrency ? navigator.hardwareConcurrency - 1 : 4
+        this.maxConcurrency = navigator.hardwareConcurrency ? Math.max(navigator.hardwareConcurrency - 1, 1) : 4
         // this.maxConcurrency = 3
 
         this.usePreloadedScroll = true // quantize scroll position for rendered images
@@ -40,13 +42,14 @@ export class SettingsManager {
         this.scrollbarSegmentCount = 50
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
-        this.bijectionType = bijectionOptions.interleave003.name
+        // this.bijectionType = bijectionOptions.interleave003.name
+        this.bijectionType = bijectionOptions.interleave003BTerm.name
         this.bijectionFunction
         this.bijectionCallback = undefined
 
-        // REMOTE
+        // Local public/ assets in dev; configured asset host in production.
         const cdnURL = assetBase
-        this.isDev = cdnURL === ""
+        this.isDev = isDev
         this.imageBasePath = cdnURL + "/rendered" // if srcs are on a cdn later, I did str adds instead of bloating the cache with url base in every entry.
         this.scrollBasePath = cdnURL + "/json/scroll/"
         this.imageSrcDir = ""
@@ -57,10 +60,14 @@ export class SettingsManager {
             // { w: 1, h: 1 },
             // { w: 2, h: 2 },
             // { w: 3, h: 3 },
+            /*
             { w: 4, h: 4 },
             { w: 32, h: 32 },
             { w: 63, h: 63 },
             { w: 64, h: 64 },
+             */
+            { w: 100, h: 100 },
+            // { w: 128, h: 128 },
 
             // //2:1
             // { w: 32, h: 16 },
@@ -75,11 +82,17 @@ export class SettingsManager {
             // //1:2
             // { w: 16, h: 32 },
         ]
-        this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
-        this.renderBijecitons = [bijectionOptions.none.name, bijectionOptions.reverse.name, bijectionOptions.interleave02.name, bijectionOptions.interleave003.name]
+        this.renderFormats = ["rgb"] //["r", "rgb"] //Object.keys(channelFormats)
+        this.renderBijecitons = [
+            bijectionOptions.none.name,
+            // bijectionOptions.reverse.name,
+            // bijectionOptions.interleave02.name,
+            // bijectionOptions.interleave003.name,
+            bijectionOptions.interleave003BTerm.name,
+        ]
         this.rendersInManifest = false
-        this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonOctal // stringifyBigIntToJson
-        this.transportBigIntRead = transportCodec.parseJsontoBigInt
+        this.transportBigIntWrite = transportCodec.stringifyBigIntToJsonBase64
+        this.transportBigIntRead = transportCodec.parseJsonToBigIntAuto
 
         this.updateSettings()
     }
@@ -187,7 +200,7 @@ export class SettingsManager {
         this.setBijection()
     }
     setBijection() {
-        const slice = bijectionOptions[this.bijectionType ]
+        const slice = bijectionOptions[this.bijectionType]
         this.bijectionCallback = () => slice.update(this)
         this.bijectionFunction = slice.fn
     }

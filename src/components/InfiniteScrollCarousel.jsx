@@ -1,18 +1,27 @@
 import "./InfiniteScrollCarousel.css"
 import React, { useEffect, useRef, useState } from "react"
 import ImageItem from "./imageItem/ImageItem"
+import Footer from "./Footer"
 import { constants, selectedImages, camera, cache, queue, imageGenerator, initCache } from "../main"
 
 function InfiniteScrollCarousel() {
+    const carouselRef = useRef(null)
     const trackRef = useRef(null)
     const dummyRef = useRef(null)
+    const footerRef = useRef(null)
+    const lastTouchYRef = useRef(null)
+    const lastTouchTimeRef = useRef(null)
+    const touchVelocityRef = useRef(0)
+    const momentumFrameRef = useRef(null)
     const [blobURLs, setBlobURLs] = useState(Array(constants.maxImgElem).fill(null)) // Store URLs for  slides
     const [loading, setLoading] = useState(Array(constants.maxImgElem).fill(true)) // Track loading state
+    const [errors, setErrors] = useState(Array(constants.maxImgElem).fill(false))
 
     useEffect(() => {
-        camera.setRefs(trackRef.current, dummyRef.current)
+        camera.setRefs(trackRef.current, dummyRef.current, footerRef.current)
         cache.clear()
-        queue.setFunctionRefs(generateBlob, updateUI)
+        initCache() // testing
+        queue.setFunctionRefs(generateBlob, updateUI, updateError)
         camera.onResetFn = resetActiveImgQueue
         resetActiveImgQueue()
         function resetActiveImgQueue() {
@@ -83,7 +92,7 @@ function InfiniteScrollCarousel() {
         window.addEventListener("resize", resize)
         function resize() {
             console.log("reseize Event")
-            // camera.resize()
+            camera.resize()
         }
 
         // Interaction
@@ -116,6 +125,7 @@ function InfiniteScrollCarousel() {
 
         window.addEventListener("scroll", onScroll)
         function onScroll() {
+            console.log("scroll")
             camera.alignRow()// adjust track to nearest row
             let p = camera.getScroll()
             let newPos = selectedImages.getNearestImgFromPercent(p)
@@ -149,6 +159,7 @@ function InfiniteScrollCarousel() {
         let ctrlPressed = false
         window.addEventListener("wheel", onWheel, { passive: false })
         function onWheel(e) {
+            // console.log("wheel")
             if (ctrlPressed) return // keep cntril + szoom behavior?
             // console.log("")
             // console.log("WHEEL")
@@ -163,11 +174,66 @@ function InfiniteScrollCarousel() {
             resetActiveImgQueue()
         }
 
-        // touch events...
-        window.addEventListener("touchmove", onTouchmove, { passive: false })
+        // touch events
+        const carousel = carouselRef.current
+        function cancelMomentum() {
+            if (momentumFrameRef.current !== null) {
+                cancelAnimationFrame(momentumFrameRef.current)
+                momentumFrameRef.current = null
+            }
+        }
+
+        carousel?.addEventListener("touchstart", onTouchstart, { passive: true })
+        carousel?.addEventListener("touchmove", onTouchmove, { passive: false })
+        carousel?.addEventListener("touchend", onTouchend)
+        carousel?.addEventListener("touchcancel", onTouchend)
+
+        function onTouchstart(e) {
+            cancelMomentum()
+            const touch = e.touches[0]
+            lastTouchYRef.current = touch ? touch.clientY : null
+            lastTouchTimeRef.current = performance.now()
+            touchVelocityRef.current = 0
+        }
+
         function onTouchmove(e) {
+            const touch = e.touches[0]
+            if (!touch || lastTouchYRef.current === null) return
+
             e.preventDefault()
-            // console.log(e);
+            const deltaY = lastTouchYRef.current - touch.clientY
+            const now = performance.now()
+            const elapsed = Math.max(now - (lastTouchTimeRef.current ?? now), 1)
+            touchVelocityRef.current = (deltaY / elapsed) * 16.67
+            lastTouchYRef.current = touch.clientY
+            lastTouchTimeRef.current = now
+
+            const enqueueView = camera.processWheelEvent(deltaY)
+            if (!enqueueView) return
+            resetActiveImgQueue()
+        }
+
+        function onTouchend() {
+            lastTouchYRef.current = null
+            lastTouchTimeRef.current = null
+
+            let velocity = touchVelocityRef.current
+            if (Math.abs(velocity) < 0.1) return
+
+            const step = () => {
+                velocity *= 0.95
+                if (Math.abs(velocity) < 0.1) {
+                    momentumFrameRef.current = null
+                    return
+                }
+
+                const enqueueView = camera.processWheelEvent(velocity)
+                if (enqueueView) resetActiveImgQueue()
+
+                momentumFrameRef.current = requestAnimationFrame(step)
+            }
+
+            momentumFrameRef.current = requestAnimationFrame(step)
         }
 
         // Keyboard
@@ -248,8 +314,7 @@ function InfiniteScrollCarousel() {
                     enqueueView = true
                     break
                 case "End":
-                    camera.alignRow()
-                    camera.updatePosition(constants.absoluteMax - BigInt(camera.rowsInView))
+                    camera.setEndState()
                     enqueueView = true
                     break
                 // other
@@ -298,6 +363,11 @@ function InfiniteScrollCarousel() {
                     next[rowIndex] = false
                     return next
                 })
+                setErrors((errs) => {
+                    const next = [...errs]
+                    next[rowIndex] = false
+                    return next
+                })
                 return true // return if cached
             } else {
                 queue.enqueue(imageIndex, rowIndex)
@@ -328,9 +398,27 @@ function InfiniteScrollCarousel() {
                 next[rowIndex] = false
                 return next
             })
+            setErrors((errs) => {
+                const next = [...errs]
+                next[rowIndex] = false
+                return next
+            })
+        }
+        function updateError(rowIndex) {
+            setLoading((load) => {
+                const next = [...load]
+                next[rowIndex] = false
+                return next
+            })
+            setErrors((errs) => {
+                const next = [...errs]
+                next[rowIndex] = true
+                return next
+            })
         }
         function setAllLoading() {
             setLoading(Array(constants.maxImgElem).fill(true))
+            setErrors(Array(constants.maxImgElem).fill(false))
         }
 
 
@@ -340,8 +428,14 @@ function InfiniteScrollCarousel() {
             window.removeEventListener("wheel", onWheel)
             window.removeEventListener("keydown", onKeyDown)
             window.removeEventListener("keyup", onKeyUp)
-            window.addEventListener("resize", resize)
+            window.removeEventListener("resize", resize)
+            cancelMomentum()
+            carousel?.removeEventListener("touchstart", onTouchstart)
+            carousel?.removeEventListener("touchmove", onTouchmove)
+            carousel?.removeEventListener("touchend", onTouchend)
+            carousel?.removeEventListener("touchcancel", onTouchend)
             queue.clear()
+            cache.clear()
         }
     }, [])
 
@@ -350,7 +444,7 @@ function InfiniteScrollCarousel() {
         this seems sloq, doesnt react have to go over the entire loop everytime? even if no changes are made...?
         */
         <>
-            <div className="carousel">
+            <div className="carousel" ref={carouselRef}>
                 <div className="carousel-track" ref={trackRef}>
                     {Array.from({ length: constants.rowCount }, (_, i) => (
                         <div className="carousel-slide" key={i}>
@@ -363,6 +457,7 @@ function InfiniteScrollCarousel() {
                                         src={blobURLs[idx]}
                                         alt={`Slide ${idx}`}
                                         blobLoading={loading[idx]}
+                                        blobError={errors[idx]}
                                         index={idx}
                                     />
                                 )
@@ -370,6 +465,7 @@ function InfiniteScrollCarousel() {
                         </div>
                     ))}
                 </div>
+                <Footer ref={footerRef} />
             </div>
             <div className="dummy" ref={dummyRef} />
         </>

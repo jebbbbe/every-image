@@ -20,7 +20,7 @@ export async function main({ verbose = true, extraTargets = false, exportDir = l
     const titles = new Array(assetsToRender.length)
     for (let i = 0; i < assetsToRender.length; i++) {
         pathArray[i] = path.join(locations.sampleDir, assetsToRender[i])
-        titles[i] = assetsToRender[i].split(".")[0] // remove ext
+        titles[i] = path.parse(assetsToRender[i]).name // remove ext
     }
     await core.renderFromCallback(
         renderJsonSlice,

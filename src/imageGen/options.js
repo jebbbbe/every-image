@@ -45,6 +45,12 @@ export const fileTypes = {
 }
 
 export const bijectionOptions = {
+    pixelOnlyBijection: {
+        name: "pixelOnlyBijection",
+        title: "Pixel Only",
+        fn: bijection.pixelOnlyBijection,
+        update: bijection.updatePixelOnlyBijection,
+    },
     none: {
         name: "none",
         title: "None",
@@ -128,5 +134,11 @@ export const bijectionOptions = {
         title: "interleaveDoubleAffine",
         fn: bijection.interleaveDoubleAffine,
         update: bijection.setInverleaveState,
+    },
+    interleave003BTerm: {
+        name: "interleave003BTerm",
+        title: "interleave003BTerm",
+        fn: bijection.interleave003BTerm,
+        update: bijection.updateInterleave003BTerm,
     },
 }

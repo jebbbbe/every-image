@@ -7,7 +7,7 @@ const statusLoading = "loading"
 const statusLoaded = "loaded"
 const statusError = "error"
 
-function ImageItem({ src = undefined, alt = undefined, blobLoading = true, index = -1 }) {
+function ImageItem({ src = undefined, alt = undefined, blobLoading = true, blobError = false, index = -1 }) {
     const [staus, setStatus] = useState(statusLoading)
 
     useEffect(() => {
@@ -39,15 +39,15 @@ function ImageItem({ src = undefined, alt = undefined, blobLoading = true, index
     let imgClass = "is-hidden"
     // let imgClass = ""
 
-    if (staus === statusLoading || blobLoading) {
+    if (blobError || staus === statusError) {
+        imgClass = "is-hidden"
+        loaderClass = "is-error"
+    } else if (staus === statusLoading || blobLoading) {
         loaderClass = ""
         imgClass = "is-hidden"
     } else if (staus === statusLoaded) {
         loaderClass = "is-hidden"
         imgClass = ""
-    } else if (staus === statusError) {
-        imgClass = "is-hidden"
-        loaderClass = "is-error"
     }
 
     return (

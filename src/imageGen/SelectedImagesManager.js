@@ -1,25 +1,25 @@
 import { fileTypes } from "./options.js"
-import jsonScrollManifest from "../static/scrollManifest.json" with { type: "json" }
-import defaultScrollContent from "../static/defaultScroll.json" with { type: "json" }
+import scrollManifestJson from "../static/scrollManifest.json" with { type: "json" }
 
 export class SelectedImagesManager {
-    constructor(constants) {
+    constructor(constants, defaultScrollJson) {
         // compare passing constants v import singleton
         this.constants = constants
         this.sampleCount = constants.scrollbarSegmentCount
         this.imageBigInts // holds sccrollable indexes
-        this.jsonScrollManifest = new Set(jsonScrollManifest)
+        this.scrollManifestJson = new Set(scrollManifestJson)
         this.fetchCache = new Map()
-        for(let i = 0; i < defaultScrollContent.length ; i ++){
-            defaultScrollContent[i] = constants.transportBigIntRead(undefined, defaultScrollContent[i])
+        if (defaultScrollJson === undefined) return
+        for (let i = 0; i < defaultScrollJson.length; i++) {
+            defaultScrollJson[i] = constants.transportBigIntRead(undefined, defaultScrollJson[i])
         }
-        this.fetchCache.set(constants.defaultScrollFile,defaultScrollContent)
+        this.fetchCache.set(constants.defaultScrollFile, defaultScrollJson)
     }
 
     async genBigInts() {
         let bInts;
         let jsonURL = this.constants.getJsonFilePath()
-        if (this.constants.useCustomScrollImages && this.jsonScrollManifest.has(jsonURL)) {
+        if (this.constants.useCustomScrollImages && this.scrollManifestJson.has(jsonURL)) {
             // check if render path should exist
             const fetched = this.fetchCache.get(jsonURL)
             if(fetched === undefined){

@@ -4,13 +4,15 @@
     "version": "0.0.0",
     "type": "module",
     "scripts": {
-        "dev": "vite",
+        "postinstall": "npm run generate",
+        "dev": "vite --host --port 5500",
         "build": "vite build",
         "lint": "eslint .",
         "preview": "vite preview",
         "test": "mocha \"test/**/*.test.js\"",
         "bench": "ls bench/*.js | xargs -n 1 node",
-        "render": "node scripts/cli/buildStaticAssets.js",
+        "generate": "bash scripts/buildGenerated.sh",
+        "render": "bash scripts/buildRender.sh",
         "syncCDN": "node scripts/cli/syncBuildToCDN.js",
         "previs": "node scripts/cli/renderPrevis.js"
     },

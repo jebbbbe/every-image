@@ -1,12 +1,53 @@
 # todo
 
-- [ ] pick final bijection type
-- [ ] bijection fn mapping...
+- [x] bterm bijection
+- [x] b64 codec
+- [x] base 64 fix
+- [x] cli updates
+- [x] json gen git
+- [ ] bterm resolution fix
+- [ ] search by camera
+- [ ] search by upload
+- [ ] more pegs
+- [ ] settings css
+- [ ] remove unused settings
+- [ ] click to enlarge
+- [ ] mobile checks
+- [ ] async queue fix
+- [ ] test larger image default
+- [ ] css grid aspect
+- [ ] readme, www page
+- [ ] CDN fix
+
+# further
+
+- [ ] can i use img files for pegs?
+- [ ] scroll pegs load async
+- [ ] redo cli
+- [ ] move to next.js
+- [ ] convert to tsx/ts
+- [ ] convert to NEXt for SSR
+- [ ] build tools
+- [ ] pagnation
+- [ ] url params
+- [ ] CDN/cache for sitemap
+- [ ] css grid?
+- [ ] muti thread asyc queue
+- [ ] bench codex
+- [ ] bench swar
+- [ ] bench threaded swar
+- [ ] bench wasm
+- [ ] bench threaded wasm
+
+### archive
+
+- [x] pick final bijection type
+- [x] bijection fn mapping...
 - [ ] find ~100 images for the scroll effects...
 - [ ] settings css and buttons
 - [ ] mobile debugging
-- [ ] resize page, add more row count
-- [ ] website...
+- [x] resize page, add more row count
+- [x] website...
 - [x] write up
 - [x] previs render
 - [x] how to get intreseting bijeciton effects with scrolling?
@@ -15,7 +56,7 @@
 - [x] grey + random bij
 - [x] pick little or big endian
 
-        for after making public:
+# for after making public:
 
 - [ ] loading screen...?
 - [ ] load other prerendered data... (bij args...?), lets us set starting image

@@ -95,5 +95,6 @@ body::-webkit-scrollbar {
     :root {
         --base-width: 80vw;
         --image-gap: 10vw;
+        --row-height: calc((var(--image-height) + var(--image-gap)) * 3);
     }
 }

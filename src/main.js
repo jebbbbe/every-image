@@ -4,12 +4,13 @@ import { ImageGenerator } from "./imageGen/ImageGenerator.js"
 import { ScrollCamera } from "./imageGen/ScrollCamera.js"
 import { CacheManager } from "./imageGen/CacheManager.js"
 import { ImageTaskQueue } from "./imageGen/ImageTaskQueue.js"
+import defaultScrollJson from "./generated/defaultScroll.json" with { type: "json" }
 
 //settingsManager
 const constants = new SettingsManager()
 
 // SelectedImagesManager
-const selectedImages = new SelectedImagesManager(constants)
+const selectedImages = new SelectedImagesManager(constants, defaultScrollJson)
 await selectedImages.genBigInts() // dont do in node ctx
 const camera = new ScrollCamera(constants) // require refs...
 const cache = new CacheManager(constants.maxEntries)
