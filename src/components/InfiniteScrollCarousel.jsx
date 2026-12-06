@@ -90,7 +90,7 @@ function InfiniteScrollCarousel() {
         window.addEventListener("resize", resize)
         function resize() {
             console.log("reseize Event")
-            // camera.resize()
+            camera.resize()
         }
 
         // Interaction

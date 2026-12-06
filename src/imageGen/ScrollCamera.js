@@ -58,6 +58,7 @@ export class ScrollCamera {
         return numScaled / denScaled
     }
     resize() {
+        const wasAtEnd = this.maxScroll !== undefined && this.position === this.maxScroll
         this.viewHeight = this.getViewHeight()
         this.trackHeight = this.getTrackHeight()
         this.rowHeight = this.getRowHeight()
@@ -69,6 +70,11 @@ export class ScrollCamera {
         this.viewBounds.height = this.viewBounds.count * this.rowHeight
         this.viewBounds.usableRatio = this.viewBounds.height / this.trackHeight
         this.getMaxScroll()
+        if (wasAtEnd) {
+            this.showAllRows()
+            this.setEndState()
+            this.onResetFn?.()
+        }
     }
 
     getViewHeight() {
@@ -192,10 +198,11 @@ export class ScrollCamera {
             // positionShift = 0
             newPos = this.maxScroll
             slideIndex = this.viewBounds.count - 1
-            trackScrollHeight = slideIndex * this.rowHeight
+            trackScrollHeight = (slideIndex + this.rowsInView) * this.rowHeight - this.viewHeight
             p = trackScrollHeight / this.trackHeight
+            this.hideRows(this.viewBounds.count + this.rowsInView - 1)
         } else if (newPos > this.maxScrollInView) {
-            this.hideRows(this.viewBounds.count + this.rowsInView - 2) // this might not work in all cases...
+            this.hideRows(this.viewBounds.count + this.rowsInView - 1) // this might not work in all cases...
         } else {
             this.showAllRows()
         }
@@ -229,7 +236,7 @@ export class ScrollCamera {
     }
 
     getMaxScroll() {
-        this.maxScroll = this.constants.absoluteMax - BigInt((this.rowsInView - 1) * this.constants.colCount) + 1n
+        this.maxScroll = this.constants.absoluteMax - BigInt(this.rowsInView * this.constants.colCount) + 1n
         this.maxScrollInView = this.constants.absoluteMax - BigInt(this.constants.rowCount * this.constants.colCount)
         return this.maxScroll
     }
@@ -246,9 +253,9 @@ export class ScrollCamera {
         this.position = this.maxScroll
         this.slideIndex = this.viewBounds.count - 1
         this.slidePosIdx = this.slideIndex * this.constants.colCount
-        this.trackScrollHeight = this.slideIndex * this.rowHeight
+        this.trackScrollHeight = (this.slideIndex + this.rowsInView) * this.rowHeight - this.viewHeight
         this.setTrackAnimationDelay(this.trackScrollHeight / this.trackHeight)
-        this.hideRows(this.viewBounds.count + this.rowsInView - 2) // this.hideRows(this.slideIndex + this.rowsInView - 1)
+        this.hideRows(this.viewBounds.count + this.rowsInView - 1)
         this.updatePosition()
     }
 }
