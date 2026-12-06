@@ -139,14 +139,14 @@ function Navigation() {
                             label="Width"
                             value={imageWidth}
                             min={3}
-                            max={64}
+                            max={64*2}
                             onChange={handleWidthChange}
                         />
                         <SettingsInputSlider
                             label="Height"
                             value={imageHeight}
                             min={3}
-                            max={64}
+                            max={64*2}
                             onChange={handleHeightChange}
                         />
                         {/* BIJECTION DROPDOWN */}
