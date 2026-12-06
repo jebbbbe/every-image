@@ -34,7 +34,7 @@ async function renderScrollLists({ bigIntArray = [], bijectionType, verbose = tr
     //parse based on storage type
     const obj = JSON.parse(jsonText, constants.transportBigIntRead)
     // sort values
-    const sorted = Object.values(obj).sort()
+    const sorted = Object.values(obj).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
     // merge into sort
     const mergeResult = mergeSort(bigIntArray, sorted)
     let savefile = path.join(locations.scrollDir, filename)
@@ -52,21 +52,23 @@ function mergeSort(target, overwrite, fmt = 0) {
       wont inclued 0 or n in overwrite as we will always default to them being start/end of target.
       script wont overwrite target[0] or target[-1]
     */
-    if (overwrite[0] === 0n) {
-        overwrite.shift()
-        // not worried about overwrite[-1] case as we wont reach in algo
+    const min = target[0]
+    const max = target[target.length - 1]
+    const samples = [...new Set(overwrite)].filter((value) => value > min && value < max)
+    if (samples.length > target.length - 2) {
+        throw new Error(`Not enough scroll slots for ${samples.length} samples; increase scrollbarSegmentCount`)
     }
-
-    let idx = 0
+    const pegs = [...target]
+    let previousSlot = 0
     let objMap = {}
-    for (let i = 1; i < target.length; i++) {
-        if (target[i] > overwrite[idx]) {
-            objMap[i - 1] = overwrite[idx]
-            target[i - 1] = overwrite[idx++]
-        }
-        if (idx > overwrite.length) {
-            break
-        }
+    for (let i = 0; i < samples.length; i++) {
+        const nextPeg = pegs.findIndex((value) => value > samples[i])
+        const preferredSlot = nextPeg - 1
+        const lastAvailableSlot = target.length - 1 - (samples.length - i)
+        const slot = Math.max(previousSlot + 1, Math.min(preferredSlot, lastAvailableSlot))
+        objMap[slot] = samples[i]
+        target[slot] = samples[i]
+        previousSlot = slot
     }
     if (fmt === 0) {
         return target
