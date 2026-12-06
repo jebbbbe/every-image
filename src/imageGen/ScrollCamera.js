@@ -3,8 +3,9 @@ const verbose = false
 export class ScrollCamera {
     constructor(constants) {
         this.constants = constants
+        this.footerHeight = 0
     }
-    setRefs(track, dummy) {
+    setRefs(track, dummy, footer) {
         this.position = this.constants.startRow
         this.scrollPercentage = Number(this.constants.startRow / this.constants.absoluteMax)
         try {
@@ -13,6 +14,7 @@ export class ScrollCamera {
         } catch (e) {}
         this.track = track
         this.dummy = dummy
+        this.footer = footer
 
         this.slideIndex = 0
         this.slidePosIdx = 0
@@ -46,6 +48,7 @@ export class ScrollCamera {
     updatePosition(bigint = this.position) {
         this.position = bigint
         this.scrollPercentage = this.bigIntToPercent()
+        this.updateFooter()
         // this.debugHighlight()
     }
     percentToBigIntRange(p = this.scrollPercentage) {
@@ -63,6 +66,7 @@ export class ScrollCamera {
         this.trackHeight = this.getTrackHeight()
         this.rowHeight = this.getRowHeight()
         this.dummyHeight = this.getDummyHeight()
+        this.footerHeight = this.footer?.offsetHeight ?? 0
 
         const rowCount = this.constants.rowCount
         this.rowsInView = Math.ceil(this.viewHeight / this.rowHeight)
@@ -115,6 +119,26 @@ export class ScrollCamera {
     setTrackAnimationDelay(p) {
         // animation should run from 0 to 1 second
         this.track.style.animationDelay = `-${p}s`
+        this.updateFooter()
+    }
+    updateFooter() {
+        if (!this.footer) return
+        if (this.position <= this.maxScrollInView) {
+            if (this.footer.style.visibility === "visible") {
+                this.footer.style.visibility = "hidden"
+            }
+            return
+        }
+        const cols = BigInt(this.constants.colCount)
+        const remainingRows = (this.constants.absoluteMax - this.position + cols) / cols
+        const visible = remainingRows > 0n && remainingRows <= BigInt(this.constants.rowCount - this.slideIndex)
+        this.footer.style.visibility = visible ? "visible" : "hidden"
+        if (visible) {
+            const endRow = this.slideIndex + Number(remainingRows)
+            this.footer.style.transform = `translateY(${endRow * this.rowHeight - this.trackScrollHeight}px)`
+            this.showAllRows()
+            this.hideRows(endRow)
+        }
     }
     debugHighlight() {
         const track = document.querySelector(".carousel-track")
@@ -154,6 +178,17 @@ export class ScrollCamera {
     }
 
     processWheelEvent(deltaY = 0) {
+        // Keep scrolling the final images and footer without wrapping the virtual track.
+        if (this.position === this.maxScroll) {
+            const nextHeight = this.trackScrollHeight + deltaY
+            const rowTop = this.slideIndex * this.rowHeight
+            if (nextHeight >= rowTop) {
+                const endHeight = (this.slideIndex + this.rowsInView) * this.rowHeight + this.footerHeight - this.viewHeight
+                this.trackScrollHeight = Math.min(nextHeight, endHeight)
+                this.setTrackAnimationDelay(this.trackScrollHeight / this.trackHeight)
+                return false
+            }
+        }
         let positionShift = 0
         let trackScrollHeight = this.trackScrollHeight
         let slideIndex = this.slideIndex
@@ -195,10 +230,14 @@ export class ScrollCamera {
             p = 0 //trackScrollHeight / this.trackHeight
             this.showAllRows()
         } else if (newPos >= this.maxScroll) {
-            // positionShift = 0
+            const extraHeight = Number(newPos - this.maxScroll) / this.constants.colCount * this.rowHeight + trackScrollHeight - slideIndex * this.rowHeight
+            positionShift = 1
             newPos = this.maxScroll
             slideIndex = this.viewBounds.count - 1
-            trackScrollHeight = (slideIndex + this.rowsInView) * this.rowHeight - this.viewHeight
+            trackScrollHeight = Math.min(
+                slideIndex * this.rowHeight + extraHeight,
+                (slideIndex + this.rowsInView) * this.rowHeight + this.footerHeight - this.viewHeight,
+            )
             p = trackScrollHeight / this.trackHeight
             this.hideRows(this.viewBounds.count + this.rowsInView - 1)
         } else if (newPos > this.maxScrollInView) {
@@ -253,7 +292,7 @@ export class ScrollCamera {
         this.position = this.maxScroll
         this.slideIndex = this.viewBounds.count - 1
         this.slidePosIdx = this.slideIndex * this.constants.colCount
-        this.trackScrollHeight = (this.slideIndex + this.rowsInView) * this.rowHeight - this.viewHeight
+        this.trackScrollHeight = (this.slideIndex + this.rowsInView) * this.rowHeight + this.footerHeight - this.viewHeight
         this.setTrackAnimationDelay(this.trackScrollHeight / this.trackHeight)
         this.hideRows(this.viewBounds.count + this.rowsInView - 1)
         this.updatePosition()

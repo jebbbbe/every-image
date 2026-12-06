@@ -47,6 +47,17 @@
     opacity: 0;
 }
 
+.footer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--image-gap);
+    box-sizing: border-box;
+    visibility: hidden;
+    z-index: 1;
+}
+
 @keyframes scroll {
     from {
         transform: translateY(0);

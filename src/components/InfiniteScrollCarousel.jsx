@@ -1,12 +1,14 @@
 import "./InfiniteScrollCarousel.css"
 import React, { useEffect, useRef, useState } from "react"
 import ImageItem from "./imageItem/ImageItem"
+import Footer from "./Footer"
 import { constants, selectedImages, camera, cache, queue, imageGenerator, initCache } from "../main"
 
 function InfiniteScrollCarousel() {
     const carouselRef = useRef(null)
     const trackRef = useRef(null)
     const dummyRef = useRef(null)
+    const footerRef = useRef(null)
     const lastTouchYRef = useRef(null)
     const lastTouchTimeRef = useRef(null)
     const touchVelocityRef = useRef(0)
@@ -16,7 +18,7 @@ function InfiniteScrollCarousel() {
     const [errors, setErrors] = useState(Array(constants.maxImgElem).fill(false))
 
     useEffect(() => {
-        camera.setRefs(trackRef.current, dummyRef.current)
+        camera.setRefs(trackRef.current, dummyRef.current, footerRef.current)
         cache.clear()
         initCache() // testing
         queue.setFunctionRefs(generateBlob, updateUI, updateError)
@@ -312,8 +314,7 @@ function InfiniteScrollCarousel() {
                     enqueueView = true
                     break
                 case "End":
-                    camera.alignRow()
-                    camera.updatePosition(constants.absoluteMax - BigInt(camera.rowsInView))
+                    camera.setEndState()
                     enqueueView = true
                     break
                 // other
@@ -464,6 +465,7 @@ function InfiniteScrollCarousel() {
                         </div>
                     ))}
                 </div>
+                <Footer ref={footerRef} />
             </div>
             <div className="dummy" ref={dummyRef} />
         </>
