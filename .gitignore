@@ -31,7 +31,8 @@ tmp
 *.webp
 
 public/rendered
-public/samples
+public/samples/*
+!public/samples/Cornell_box.png
 public/json
 public/previs
 src/generated
