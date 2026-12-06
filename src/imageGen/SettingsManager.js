@@ -54,7 +54,8 @@ export class SettingsManager {
         this.scrollBasePath = cdnURL + "/json/scroll/"
         this.imageSrcDir = ""
         this.imagePathSegment = ""
-        this.defaultScrollFile = "interleave003_rgb_64_64.json" //must re render when we change this
+        // this.defaultScrollFile = `${this.bijectionType}_${this.channelFormat}_${this.imageWidth}_${this.imageHeight}.json`
+        this.defaultScrollFile = "interleave003BTerm_rgb_100_100.json"
         this.renderManifest = [
             // // 1:1
             // { w: 1, h: 1 },
