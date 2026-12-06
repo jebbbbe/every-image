@@ -16,8 +16,8 @@ export class SettingsManager {
         this.maxImgElem = 500 // dont update...?
         this.pixelateImages = true
 
-        this.imageWidth = 128
-        this.imageHeight = 128
+        this.imageWidth = 100
+        this.imageHeight = 100
         this.imageAspect = 1
         this.pixelCount = this.imageWidth * this.imageHeight
         this.channelFormat = channelFormats.rgb
@@ -60,12 +60,14 @@ export class SettingsManager {
             // { w: 1, h: 1 },
             // { w: 2, h: 2 },
             // { w: 3, h: 3 },
+            /*
             { w: 4, h: 4 },
             { w: 32, h: 32 },
             { w: 63, h: 63 },
             { w: 64, h: 64 },
+             */
             { w: 100, h: 100 },
-            { w: 128, h: 128 },
+            // { w: 128, h: 128 },
 
             // //2:1
             // { w: 32, h: 16 },
@@ -80,7 +82,7 @@ export class SettingsManager {
             // //1:2
             // { w: 16, h: 32 },
         ]
-        this.renderFormats = ["r", "rgb"] //Object.keys(channelFormats)
+        this.renderFormats = ["rgb"] //["r", "rgb"] //Object.keys(channelFormats)
         this.renderBijecitons = [
             bijectionOptions.none.name,
             // bijectionOptions.reverse.name,

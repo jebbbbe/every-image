@@ -1,26 +1,4 @@
 [
-  "none_r_4_4.json",
-  "none_r_32_32.json",
-  "none_r_63_63.json",
-  "none_r_64_64.json",
-  "none_r_100_100.json",
-  "none_r_128_128.json",
-  "none_rgb_4_4.json",
-  "none_rgb_32_32.json",
-  "none_rgb_63_63.json",
-  "none_rgb_64_64.json",
   "none_rgb_100_100.json",
-  "none_rgb_128_128.json",
-  "interleave003BTerm_r_4_4.json",
-  "interleave003BTerm_r_32_32.json",
-  "interleave003BTerm_r_63_63.json",
-  "interleave003BTerm_r_64_64.json",
-  "interleave003BTerm_r_100_100.json",
-  "interleave003BTerm_r_128_128.json",
-  "interleave003BTerm_rgb_4_4.json",
-  "interleave003BTerm_rgb_32_32.json",
-  "interleave003BTerm_rgb_63_63.json",
-  "interleave003BTerm_rgb_64_64.json",
-  "interleave003BTerm_rgb_100_100.json",
-  "interleave003BTerm_rgb_128_128.json"
+  "interleave003BTerm_rgb_100_100.json"
 ]
