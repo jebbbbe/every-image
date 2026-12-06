@@ -5,5 +5,5 @@ set -euo pipefail
 node scripts/cli/imageToStrings.js
 # Convert sample images into positions under each configured bijection.
 node scripts/cli/imageToBigInt.js
-# Generate scroll pegs and update the default scroll data and manifest.
+# Generate scroll pegs and the default scroll data.
 node scripts/cli/imageToScrollPos.js

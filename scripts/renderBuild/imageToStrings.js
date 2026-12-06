@@ -2,7 +2,7 @@ import * as fs from "node:fs/promises"
 import * as path from "node:path"
 import { fileURLToPath } from "node:url"
 import sharp from "sharp"
-import manifest from "../../src/generated/scrollManifest.json" with { type: "json" }
+import manifest from "../../src/static/scrollManifest.json" with { type: "json" }
 import * as imageCodec from "../../src/utils/imageCodec.js"
 import { stringifyBigIntToJsonBase64 } from "../../src/utils/transportCodec.js"
 import { inversePixelOnlyBijection, updatePixelOnlyBijection } from "../../src/utils/bijections/pixelOnlyBijection.js"

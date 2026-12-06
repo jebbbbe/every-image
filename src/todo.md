@@ -5,8 +5,6 @@
 - [x] base 64 fix
 - [x] cli updates
 - [x] json gen git
-- [ ] can i use img files for pegs?
-- [ ] scroll pegs load async
 - [ ] bterm resolution fix
 - [ ] search by camera
 - [ ] search by upload
@@ -23,6 +21,10 @@
 
 # further
 
+- [ ] can i use img files for pegs?
+- [ ] scroll pegs load async
+- [ ] redo cli
+- [ ] move to next.js
 - [ ] convert to tsx/ts
 - [ ] convert to NEXt for SSR
 - [ ] build tools

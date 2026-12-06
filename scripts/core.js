@@ -21,7 +21,7 @@ const locations = {
     resizedDir: path.join(__dirname, "../public/json/resized"),
     scrollDir: path.join(__dirname, "../public/json/scroll"),
     renderedDir: path.join(__dirname, "../public/rendered"),
-    manifestFile: path.join(__dirname, "../src/generated/scrollManifest.json"),
+    manifestFile: path.join(__dirname, "../src/static/scrollManifest.json"),
     defaultCopySrc: path.join(__dirname, "../public/json/scroll/" + constants.defaultScrollFile),
     defaultCopyDst: path.join(__dirname, "../src/generated/defaultScroll.json"),
     previs: path.join(__dirname, "../public/previs"),
@@ -45,7 +45,6 @@ selectedImages._getData = function (url) {
     const obj = JSON.parse(jsonText, constants.transportBigIntRead)
     return obj
 }
-await selectedImages.genBigInts()
 const share = { constants, fileTypes, channelFormats, imageCodec, transportCodec, bijections, imageGenerator }
 export { share }
 
