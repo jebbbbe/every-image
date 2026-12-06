@@ -1,7 +1,7 @@
 import { main as previs } from "../previs/formatResizedForVis.js"
 
 const displayWidth = 512 //512 // default upscale value
-const renderPerSample = 10 // 10 due to miros default grid wrap
+const renderPerSample = 1 // 10 due to miros default grid wrap
 const extraTargets = {
     renderManifest: [
         // //1:1
@@ -12,7 +12,8 @@ const extraTargets = {
         // { w: 31, h: 31 },
         // { w: 32, h: 32 },
         // { w: 63, h: 63 },
-        { w: 64, h: 64 },
+        // { w: 64, h: 64 },
+        { w: 100, h: 100 },
         // { w: 127, h: 127 },
         // { w: 128, h: 128 },
         // { w: 255, h: 255 },
@@ -45,12 +46,13 @@ const extraTargets = {
         // "interleaveReverse",
         // "interleaveNoFeild",
         // "interleave02",
-        "interleave003",
+        // "interleave003",
         // "interleave0306",
         // "interleave030405",
         // "interleaveDoubleAffine",
+        "interleave003BTerm",
     ], // ["interleave"],
 }
-const maxImages = 1
+const maxImages = 50
 
 await previs({ extraTargets, displayWidth, renderPerSample, imgCnt: maxImages, verbose: true, oneLine: true })

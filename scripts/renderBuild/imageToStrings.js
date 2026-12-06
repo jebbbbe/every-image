@@ -7,6 +7,10 @@ import * as imageCodec from "../../src/utils/imageCodec.js"
 import { stringifyBigIntToJsonBase64 } from "../../src/utils/transportCodec.js"
 import { inversePixelOnlyBijection, updatePixelOnlyBijection } from "../../src/utils/bijections/pixelOnlyBijection.js"
 
+
+// const targetImage = "public/samples/street.jpg"
+const targetImage = "public/samples/Cornell_box.png"
+
 const root = fileURLToPath(new URL("../../", import.meta.url))
 const encoders = {
     r: imageCodec.imageDataToR,
@@ -19,7 +23,7 @@ const pixelBits = { r: 8, rgb: 24, rgba: 32 }
 // Interleave applies a pixel transform after a*x+b, so b must contain the
 // inverse-pixel-transformed image for interleave(0) to display the source.
 export async function main({
-    source = path.join(root, "public/samples/street.jpg"),
+    source = path.join(root, targetImage),
     exportDir = path.join(root, "src/generated/strings"),
     verbose = true,
 } = {}) {

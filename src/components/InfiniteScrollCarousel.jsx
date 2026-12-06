@@ -157,7 +157,7 @@ function InfiniteScrollCarousel() {
         let ctrlPressed = false
         window.addEventListener("wheel", onWheel, { passive: false })
         function onWheel(e) {
-            console.log("wheel")
+            // console.log("wheel")
             if (ctrlPressed) return // keep cntril + szoom behavior?
             // console.log("")
             // console.log("WHEEL")
