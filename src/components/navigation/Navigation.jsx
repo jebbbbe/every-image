@@ -96,24 +96,27 @@ function Navigation() {
                 <div className="row-box">
                     <h1 className="title">EVERY IMAGE</h1>
                     <nav className="icon-tray">
-                        <NavIcon
+                        {/* <NavIcon
                             src={searchIcon}
                             id="search-images"
                             alt="Search Button"
                             aria-label="Search"
-                            onClick={logImage} />
-                        <NavIcon
+                            onClick={logImage} 
+                        /> */}
+                        {/* <NavIcon
                             src={cameraIcon}
                             id="search-webcam"
                             alt="Search with camera Button"
                             aria-label="Search with camera"
-                            onClick={logWebcam} />
+                            onClick={logWebcam} 
+                        /> */}
                         <NavLink
                             src={descriptionIcon}
                             id="desciption-button"
                             target="_blank"
                             rel="noopener noreferrer"
                             href="https://jessebassett.com"
+                            // href="https://jessebassett.com/every-image"
                             alt="Desciption Icon"
                             aria-label="Enter FullScreen"
                         />
@@ -122,18 +125,19 @@ function Navigation() {
                             id="code-button"
                             target="_blank"
                             rel="noopener noreferrer"
-                            href="https://github.com/jebbbbe/every-color"
+                            // href="https://github.com/jebbbbe/every-color"
+                            href="https://github.com/jebbbbe/every-color.com"
                             alt="Code Icon"
                             aria-label="View Code Source"
                         />
-                        <NavButton
+                        {/* <NavButton
                             src={settingsIcon}
                             id="openSettings"
                             // className="settings-btn"
                             aria-label="Open Settings"
                             alt="Settings Icon"
                             onClick={logSettings}
-                        />
+                        /> */}
                     </nav>
                 </div>
             </header>
