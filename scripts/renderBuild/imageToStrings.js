@@ -24,7 +24,7 @@ const pixelBits = { r: 8, rgb: 24, rgba: 32 }
 // inverse-pixel-transformed image for interleave(0) to display the source.
 export async function main({
     source = path.join(root, targetImage),
-    exportDir = path.join(root, "src/generated/strings"),
+    exportDir = path.join(root, "public/generated/strings"),
     verbose = true,
 } = {}) {
     const targets = new Map()

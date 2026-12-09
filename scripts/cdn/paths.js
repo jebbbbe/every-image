@@ -1,4 +1,8 @@
 export const paths = {
+    generated: {
+        src: "public/generated/",
+        dst: "generated/",
+    },
     json: {
         src: "public/json/",
         dst: "json/",

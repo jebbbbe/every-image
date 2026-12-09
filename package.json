@@ -4,7 +4,6 @@
     "version": "0.0.0",
     "type": "module",
     "scripts": {
-        "postinstall": "npm run generate",
         "dev": "vite --host --port 5500",
         "build": "vite build",
         "lint": "eslint .",

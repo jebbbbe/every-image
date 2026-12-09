@@ -4,6 +4,11 @@ import { paths } from "./paths.js"
 // Rendered Build Content
 export async function deleteBuild() {
     await sync.removeObject({
+        remotePath: paths.generated.dst,
+        verbose: true,
+        recursive: true,
+    })
+    await sync.removeObject({
         remotePath: paths.json.dst,
         verbose: true,
         recursive: true,
@@ -15,6 +20,13 @@ export async function deleteBuild() {
     })
 }
 export async function uploadBuild() {
+    await sync.uploadFolder({
+        localPath: paths.generated.src,
+        remotePath: paths.generated.dst,
+        isPublic: true,
+        verbose: true,
+        override: true,
+    })
     await sync.uploadFolder({
         localPath: paths.json.src,
         remotePath: paths.json.dst,

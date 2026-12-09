@@ -3,9 +3,7 @@ import * as transportCodec from "../utils/transportCodec.js"
 import * as bijections from "../utils/bijections/main.js"
 import { formatData, channelFormats, fileTypes, bijectionOptions } from "./options.js"
 
-const isDev = import.meta.env ? import.meta.env.DEV : false
-// Vite serves public/ at the root in dev, regardless of the configured CDN.
-const assetBase = !isDev && import.meta.env ? import.meta.env.VITE_ASSET_BASE || "" : ""
+import { isDev, assetBase } from "../utils/assets.js"
 
 export class SettingsManager {
     constructor() {

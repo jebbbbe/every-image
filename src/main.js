@@ -4,7 +4,9 @@ import { ImageGenerator } from "./imageGen/ImageGenerator.js"
 import { ScrollCamera } from "./imageGen/ScrollCamera.js"
 import { CacheManager } from "./imageGen/CacheManager.js"
 import { ImageTaskQueue } from "./imageGen/ImageTaskQueue.js"
-import defaultScrollJson from "./generated/defaultScroll.json" with { type: "json" }
+import { loadGeneratedJson } from "./utils/assets.js"
+
+const defaultScrollJson = await loadGeneratedJson("defaultScroll.json")
 
 //settingsManager
 const constants = new SettingsManager()
