@@ -37,7 +37,7 @@ export class SettingsManager {
         this.usePreloadedScroll = true // quantize scroll position for rendered images
         this.usePreloadedCache = true // put rendered Images in cache
         this.useCustomScrollImages = true // enable/ disable custom images for the scroll bar
-        this.scrollbarSegmentCount = 50
+        this.scrollbarSegmentCount = 75
         this.scrollbarSegmentRangeOffset = this.colCount * 3 // n rows * colCount
 
         // this.bijectionType = bijectionOptions.interleave003.name
