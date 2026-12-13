@@ -115,8 +115,7 @@ function Navigation() {
                             id="desciption-button"
                             target="_blank"
                             rel="noopener noreferrer"
-                            href="https://jessebassett.com"
-                            // href="https://jessebassett.com/every-image"
+                            href="https://jessebassett.com/every-image"
                             alt="Desciption Icon"
                             aria-label="Enter FullScreen"
                         />
@@ -125,8 +124,7 @@ function Navigation() {
                             id="code-button"
                             target="_blank"
                             rel="noopener noreferrer"
-                            // href="https://github.com/jebbbbe/every-color"
-                            href="https://github.com/jebbbbe/every-color.com"
+                            href="https://github.com/jebbbbe/every-image"
                             alt="Code Icon"
                             aria-label="View Code Source"
                         />
